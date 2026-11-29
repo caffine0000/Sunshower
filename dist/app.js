@@ -415,6 +415,7 @@ function choiceRipple(button,tone){
 }
 const rippleHolds=new Map();
 let mysticProposalHold=null;
+let suppressMysticReleaseClick=false;
 function endRippleHold(id){const hold=rippleHolds.get(id);if(!hold)return;clearTimeout(hold.timer);rippleHolds.delete(id);hold.lifecycle?.release?.()}
 function endAllRippleHolds(){for(const id of rippleHolds.keys())endRippleHold(id)}
 function resetDialogTouchEffects(){
@@ -450,6 +451,8 @@ function beginRippleHold(e){
 function moveRippleHold(e){const hold=rippleHolds.get(e.pointerId);if(!hold)return;if(e.pointerType==='mouse'&&e.buttons===0){endRippleHold(e.pointerId);return}hold.clientX=e.clientX;hold.clientY=e.clientY;hold.target=e.target}
 
 const actions={
+ 'confirm-mystic-proposal'(){finishMysticProposal(true)},
+ 'cancel-mystic-proposal'(){finishMysticProposal(false)},
  'reset-site-data'(){resetCurrentSiteData()},
  'thought-assist'(){if(busy||screen!=='game'||playerTab!=='building'||!canReceiveThoughtGift())return;try{const candidate=grantThoughtGift(save);if(!put(playerSaveKey(),candidate))return;const dialog=$('#modal'),inPopup=dialog.open&&dialog.classList.contains('customization-dialog');save=candidate;clearTimeout(thoughtGiftTimer);thoughtGiftPresentation={started:Date.now()};const scene=thoughtGiftPresentation;refreshBuildingPoints();if(inPopup)document.querySelector('.custom-popup-heading button')?.focus({preventScroll:true});thoughtGiftTimer=setTimeout(()=>finishThoughtGiftPresentation(scene),3600)}catch(e){toast(e.message)}},
  'identity-trait':changeIdentityTrait,
@@ -530,9 +533,16 @@ function move(d){const i=project.scenes.findIndex(s=>s.id===selected),j=i+d;if(j
 document.addEventListener('pointerdown',beginRippleHold,{passive:true});
 document.addEventListener('pointermove',moveRippleHold,{passive:true});
 document.addEventListener('pointerdown',e=>{
+ suppressMysticReleaseClick=false;
  const button=e.target.closest?.('#mysticProposalHold');
  if(button&&e.button===0&&e.isPrimary)beginMysticProposalHold(button,'pointerId',e.pointerId);
 });
+document.addEventListener('click',e=>{
+ if(!suppressMysticReleaseClick||e.detail===0)return;
+ suppressMysticReleaseClick=false;
+ e.preventDefault();
+ e.stopImmediatePropagation();
+},true);
 document.addEventListener('pointermove',e=>{
  const hold=mysticProposalHold;
  if(!hold||hold.pointerId!==e.pointerId)return;
@@ -1067,14 +1077,14 @@ const authorizationTiers=[
 ];
 const MYSTIC_PROPOSAL_HOLD_MS=800;
 function beginMysticProposalHold(button,source,value){
- if(mysticProposalHold||!editableCustomization('authorization'))return;
+ if(button.disabled||mysticProposalHold||!editableCustomization('authorization'))return;
  const hold={button,[source]:value};
  mysticProposalHold=hold;
  button.classList.add('is-holding');
  hold.timer=setTimeout(()=>{
   if(mysticProposalHold!==hold)return;
   cancelMysticProposalHold();
-  if(button.isConnected)submitMysticProposal();
+  if(button.isConnected&&requestMysticProposalConfirmation())suppressMysticReleaseClick=source==='pointerId';
  },MYSTIC_PROPOSAL_HOLD_MS);
 }
 function cancelMysticProposalHold(){
@@ -1083,24 +1093,48 @@ function cancelMysticProposalHold(){
  mysticProposalHold.button.classList.remove('is-holding');
  mysticProposalHold=null;
 }
-function submitMysticProposal(){
+function syncMysticProposalButton(input){
+ const button=$('#mysticProposalHold');
+ button.disabled=!input.value.trim();
+ if(button.disabled)cancelMysticProposalHold();
+}
+document.addEventListener('input',e=>{
+ if(e.target.id==='mysticProposal')syncMysticProposalButton(e.target);
+});
+function requestMysticProposalConfirmation(){
  if(!editableCustomization('authorization'))return;
  const input=$('#mysticProposal'),status=$('#mysticProposalStatus');
  const mysticProposal=input.value.trim();
- if(!mysticProposal){
-  status.textContent='제언할 신비술을 적어 주세요.';
-  input.focus();
-  return;
- }
+ if(!mysticProposal)return;
  if(mysticProposal.length>MYSTIC_PROPOSAL_MAX_LENGTH){
   status.textContent=`제언은 ${MYSTIC_PROPOSAL_MAX_LENGTH}자 이내로 적어 주세요.`;
   input.focus();
   return;
  }
- const candidate=normalizePlayer({...save,build:{...save.build,mysticProposal}});
+ const form=$('#mysticProposalForm');
+ form.hidden=true;
+ form.insertAdjacentHTML('afterend',mysticProposalConfirmationUI());
+ $('#mysticProposalQuestion').focus({preventScroll:true});
+ return true;
+}
+function finishMysticProposal(confirmed){
+ const panel=$('#mysticProposalConfirmation');
+ if(!panel||!editableCustomization('authorization'))return;
+ const form=$('#mysticProposalForm'),input=$('#mysticProposal');
+ if(!confirmed){
+  panel.remove();
+  form.hidden=false;
+  input.value='';
+  $('#mysticProposalStatus').textContent='';
+  syncMysticProposalButton(input);
+  input.focus({preventScroll:true});
+  return;
+ }
+ const candidate=normalizePlayer({...save,build:{...save.build,mysticProposal:input.value.trim()}});
  if(!put(playerSaveKey(),candidate))return;
  save=candidate;
- $('#mysticProposalForm').outerHTML=mysticProposalRecordUI();
+ form.remove();
+ panel.outerHTML=mysticProposalRecordUI();
  $('#mysticProposalRecord').focus({preventScroll:true});
 }
 function mysticProposalRecordUI(){
@@ -1112,17 +1146,29 @@ function mysticProposalRecordUI(){
   </details>
  </div>`;
 }
-function mysticProposalUI(){
- const sigil=crystalFlowerMarkup().split('<div class="prism-magic">')[0]
+function mysticProposalSigil(id){
+ return crystalFlowerMarkup().split('<div class="prism-magic">')[0]
   .replace('class="prism-sigil crystal-flower"','class="mystic-proposal-sigil"')
-  .replaceAll('id="crystal-','id="proposal-crystal-')
-  .replaceAll('url(#crystal-','url(#proposal-crystal-');
+  .replaceAll('id="crystal-',`id="${id}-crystal-`)
+  .replaceAll('url(#crystal-',`url(#${id}-crystal-`);
+}
+function mysticProposalConfirmationUI(){
+ return `<section id="mysticProposalConfirmation" class="mystic-proposal-confirmation" aria-labelledby="mysticProposalQuestion">
+  ${mysticProposalSigil('proposal-confirm')}
+  <h4 id="mysticProposalQuestion" tabindex="-1">${displayText('정말 [플레이어 이름]의 기억이야?')}</h4>
+  <div class="mystic-proposal-decisions">
+   <button type="button" data-action="confirm-mystic-proposal"><strong>그렇다고 답한다</strong><small>신비술을 확정합니다</small></button>
+   <button type="button" data-action="cancel-mystic-proposal"><strong>다시 고민한다</strong><small>제언을 중단합니다</small></button>
+  </div>
+ </section>`;
+}
+function mysticProposalUI(){
  return `<form id="mysticProposalForm" class="mystic-proposal" aria-labelledby="authorization-mystic">
   <label class="field" for="mysticProposal">신비 제언</label>
   <input type="text" id="mysticProposal" maxlength="${MYSTIC_PROPOSAL_MAX_LENGTH}" placeholder="기억을 인양한다." value="${esc(save.build.mysticProposal)}">
   <div class="mystic-proposal-actions">
-   <button type="button" id="mysticProposalHold" aria-description="길게 눌러 제언을 완료합니다." style="--proposal-duration:${MYSTIC_PROPOSAL_HOLD_MS}ms">
-    ${sigil}<span>제언</span>
+   <button type="button" id="mysticProposalHold" disabled aria-description="길게 눌러 제언을 검토합니다." style="--proposal-duration:${MYSTIC_PROPOSAL_HOLD_MS}ms">
+    ${mysticProposalSigil('proposal-hold')}<span>제언</span>
     <svg class="mystic-proposal-edge" viewBox="0 0 142 66" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="140" height="64" rx="6" pathLength="1" vector-effect="non-scaling-stroke"/></svg>
    </button>
    <span id="mysticProposalStatus" role="status"></span>

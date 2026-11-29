@@ -2001,6 +2001,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  background:color-mix(in srgb,var(--mint) 30%,transparent);
  text-align:center;
 }
+.mystic-proposal[hidden]{display:none}
 .mystic-proposal label{
  margin:0;
  color:var(--ink);
@@ -2027,7 +2028,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  place-items:center;
  width:min(100%,142px);
  min-height:66px;
- overflow:hidden;
+ overflow:visible;
  border-color:var(--line);
  background:color-mix(in srgb,var(--paper) 82%,var(--mint));
  color:var(--ink);
@@ -2035,17 +2036,31 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  user-select:none;
  touch-action:none;
 }
+#mysticProposalHold:disabled{opacity:.48;cursor:not-allowed}
+#mysticProposalHold::before{
+ content:"";
+ position:absolute;
+ z-index:-1;
+ inset:-5px;
+ border-radius:inherit;
+ box-shadow:0 9px 16px -5px #a067f7,inset 0 -4px 9px -6px #d0abff;
+ opacity:0;
+ transform:translateY(8px);
+ pointer-events:none;
+}
+#mysticProposalHold.is-holding::before{animation:mystic-proposal-aura var(--proposal-duration) ease-out both}
 .mystic-proposal-edge{
  position:absolute;
- inset:0;
- width:100%;
- height:100%;
+ inset:-4px;
+ width:calc(100% + 8px);
+ height:calc(100% + 8px);
+ overflow:visible;
  fill:none;
  stroke:#bc91ff;
  stroke-width:2;
  stroke-dasharray:1;
  stroke-dashoffset:1;
- filter:drop-shadow(0 0 4px #a46af7);
+ filter:drop-shadow(0 0 3px #a46af7) drop-shadow(0 0 8px #a46af7);
  opacity:0;
  pointer-events:none;
 }
@@ -2058,8 +2073,8 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  position:absolute;
  z-index:-1;
  inset:50% auto auto 50%;
- width:77px;
- height:77px;
+ width:65px;
+ height:65px;
  color:var(--theme-accent,var(--green));
  opacity:.44;
  transform:translate(-50%,-50%) scale(.87);
@@ -2068,10 +2083,59 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 }
 #mysticProposalHold.is-holding .mystic-proposal-sigil{animation:mystic-proposal-illuminate var(--proposal-duration) ease-out both}
 @keyframes mystic-proposal-charge{to{stroke-dashoffset:0}}
+@keyframes mystic-proposal-aura{to{opacity:1;transform:translateY(0)}}
 @keyframes mystic-proposal-illuminate{
  to{opacity:.96;filter:blur(0) drop-shadow(0 0 5px currentColor)}
 }
 #mysticProposalStatus{color:var(--ink);font-size:12px}
+.mystic-proposal-confirmation{
+ position:relative;
+ isolation:isolate;
+ display:grid;
+ width:100%;
+ min-width:0;
+ gap:14px;
+ padding:18px 10px 12px;
+ overflow:hidden;
+ border:1px solid #c8a3fb66;
+ border-radius:9px;
+ background:linear-gradient(155deg,#24203b,#191830 68%,#282040);
+}
+.mystic-proposal-confirmation .mystic-proposal-sigil{
+ inset:43% auto auto 50%;
+ width:clamp(135px,80%,220px);
+ height:auto;
+ color:#d9b8ff;
+ opacity:.36;
+ filter:drop-shadow(0 0 9px #a97eed);
+}
+#mysticProposalQuestion{
+ margin:0;
+ font:700 clamp(18px,3vw,23px)/1.44 'Gowun Batang',serif;
+ overflow-wrap:anywhere;
+ color:#eedaff;
+}
+@supports(background-clip:text){
+ #mysticProposalQuestion{
+  background:linear-gradient(115deg,#c5f2ff,#e8c6ff 36%,#ffcee6 65%,#ffe5b7 88%,#d5f8f2);
+  background-clip:text;
+  color:transparent;
+ }
+}
+.mystic-proposal-decisions{display:grid;gap:7px}
+.mystic-proposal-decisions button{
+ display:grid;
+ gap:3px;
+ min-height:45px;
+ padding:8px 4px;
+ border:1px solid #b9a6e870;
+ background:#211c38ed;
+ color:#fbf2ff;
+ font:700 13px/1.35 'Noto Sans KR',sans-serif;
+}
+.mystic-proposal-decisions button:hover:not(:disabled){background:#382957;color:#fff4ff}
+.mystic-proposal-decisions small{color:#decff1;font-size:11px;font-weight:400}
+@media(forced-colors:active){#mysticProposalQuestion{background:none;color:CanvasText}}
 .mystic-proposal-record{
  display:grid;
  width:100%;
@@ -2110,6 +2174,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  .authorization-emblem{width:106px}
 }
 @media(prefers-reduced-motion:reduce){
+ #mysticProposalHold.is-holding::before{opacity:1;transform:none}
  #mysticProposalHold.is-holding .mystic-proposal-edge{stroke-dashoffset:0}
  #mysticProposalHold.is-holding .mystic-proposal-sigil{animation:none;opacity:.75;filter:none}
  .authorization-emblem img,.authorization-halo,.authorization-halo::before,.authorization-halo::after,.authorization-halo i,.authorization-scramble i{animation:none}
