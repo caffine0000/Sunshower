@@ -1027,7 +1027,22 @@ function identityEditorUI(){
   </article>`;
  }).join('')}</div>`;
 }
-function customizationPopup(id,revealImmortal=false){const category=customCategories.find(item=>item.id===id);if(!category)return;modal(`<div class="custom-popup-heading"><div><span class="custom-popup-english" role="img" aria-label="${category.english}">${geometricGlyphs(category.english).replace('<svg ','<svg preserveAspectRatio="xMinYMid" ')}</span><h2>${category.name}</h2></div><button type="button" class="quiet" data-action="close" aria-label="${category.name} 선택 창 닫기">✕</button></div><div class="custom-popup-options">${id==='profile'?profileEditorUI():id==='race'?raceEditorUI(revealImmortal):id==='identity'?identityEditorUI():'<p>세부 항목은 아직 준비되지 않았습니다.</p>'}</div>${buildingPointsUI('popup')}`);$('#modal').classList.add('customization-dialog');$('#modal').setAttribute('aria-label',category.name+' 선택')}
+const authorizationTiers=[
+ {id:'mystic',rank:1,name:'신비술',image:'assets/authorization-mystic.webp'},
+ {id:'magic',rank:2,name:'마법',image:'assets/authorization-magic.webp'},
+ {id:'authority',rank:3,name:'권능',image:'assets/authorization-authority.webp'}
+];
+function authorizationEditorUI(){
+ return `<div class="authorization-tiers">${authorizationTiers.map(({id,rank,name,image})=>`
+  <section class="authorization-tier" aria-labelledby="authorization-${id}">
+   <div class="authorization-emblem" aria-hidden="true">
+    <div class="authorization-halo"><i></i></div>
+    <img src="${image}" alt="" width="128" height="128" decoding="async">
+   </div>
+   <h3 id="authorization-${id}"><span>${rank}위계</span> ${name}</h3>
+  </section>`).join('')}</div>`;
+}
+function customizationPopup(id,revealImmortal=false){const category=customCategories.find(item=>item.id===id);if(!category)return;const content={profile:profileEditorUI,race:()=>raceEditorUI(revealImmortal),identity:identityEditorUI,authorization:authorizationEditorUI};modal(`<div class="custom-popup-heading"><div><span class="custom-popup-english" role="img" aria-label="${category.english}">${geometricGlyphs(category.english).replace('<svg ','<svg preserveAspectRatio="xMinYMid" ')}</span><h2>${category.name}</h2></div><button type="button" class="quiet" data-action="close" aria-label="${category.name} 선택 창 닫기">✕</button></div><div class="custom-popup-options">${content[id]?.()??'<p>세부 항목은 아직 준비되지 않았습니다.</p>'}</div>${buildingPointsUI('popup')}`);$('#modal').classList.add('customization-dialog');$('#modal').setAttribute('aria-label',category.name+' 선택')}
 function customizationUI(){return `<article class="customization-hub"><div class="cutscene-top"><span>SHAPE / SOLIPISIS</span></div><div class="customization-heading"><p class="cutscene-speaker">${displayText(save.build.name)}</p><h1>커스터마이징</h1></div><div class="custom-category-grid" role="group" aria-label="커스터마이징 종류">${customCategories.map(item=>`<button type="button" class="custom-category ${item.id==='profile'?'custom-profile-wide':''}" data-action="custom-section" data-id="${item.id}" aria-haspopup="dialog" aria-controls="modal"><span class="custom-category-mark" aria-hidden="true">◇</span><strong>${item.name}</strong><span class="custom-category-english" role="img" aria-label="${item.english}">${geometricGlyphs(item.english)}</span></button>`).join('')}</div><div class="customization-footer"><button class="quiet" data-action="build-back">← 이전 장면</button><button class="primary" data-action="build-next">프로필 작성 계속 <span aria-hidden="true">→</span></button></div></article>`}
 function buildingUI(){if(save.build.completed)return `<div class="tab-heading"><span class="eyebrow">PERSONNEL FILE</span><h1>수사관의 인적 정보</h1><p>확정한 프로필을 살펴봅니다.</p></div>${buildSummary()}<p class="thought-limit-archived">${thoughtUsageLabel}: ${save.build.thoughtLimit}/${thoughtMaximumUI()}</p><div class="profile-actions"><button data-action="build-reopen">인적 정보 다시 작성</button><button class="primary" data-action="player-tab" data-id="story">진술 내용으로 →</button></div>`;
  const {stages,index,stage}=buildingPosition(project,save.build),icon=investigatorTabs.find(tab=>tab.id==='building').icon;

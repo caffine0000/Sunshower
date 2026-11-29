@@ -1813,3 +1813,105 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  .radio-broadcast i:nth-child(2){transform:scale(.75)}
  .radio-broadcast i:nth-child(3){transform:scale(.95)}
 }
+
+.authorization-tiers{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:clamp(10px,2.4vw,22px);
+ padding-block:6px 14px;
+}
+.authorization-tier{
+ --tier-light:var(--green);
+ --tier-delay:0ms;
+ position:relative;
+ isolation:isolate;
+ display:grid;
+ align-content:center;
+ justify-items:center;
+ gap:12px;
+ min-width:0;
+ padding:22px 8px 20px;
+ border-block:1px solid var(--line);
+ background:linear-gradient(0deg,color-mix(in srgb,var(--tier-light) 7%,transparent),transparent 42%);
+ text-align:center;
+}
+.authorization-tier:nth-child(2){
+ --tier-light:var(--theme-accent,var(--green));
+ --tier-delay:100ms;
+}
+.authorization-tier:nth-child(3){
+ --tier-light:var(--amber);
+ --tier-delay:200ms;
+}
+.authorization-emblem{
+ position:relative;
+ isolation:isolate;
+ display:grid;
+ place-items:center;
+ width:min(100%,142px);
+ aspect-ratio:1;
+}
+.authorization-emblem img{
+ display:block;
+ width:90%;
+ height:auto;
+ filter:invert(var(--menu-symbol-invert,0)) drop-shadow(0 0 12px color-mix(in srgb,var(--tier-light) 58%,transparent));
+ animation:immortal-rise .68s var(--tier-delay) cubic-bezier(.18,.72,.32,1) both;
+}
+.authorization-halo{
+ position:absolute;
+ inset:-8%;
+ z-index:-1;
+ border-radius:50%;
+ background:radial-gradient(circle,color-mix(in srgb,var(--tier-light) 29%,transparent),transparent 68%);
+ animation:immortal-rise .82s var(--tier-delay) cubic-bezier(.18,.72,.32,1) both;
+ pointer-events:none;
+}
+.authorization-halo::before,.authorization-halo::after{
+ content:"";
+ position:absolute;
+ inset:11%;
+ border:1px solid color-mix(in srgb,var(--tier-light) 50%,transparent);
+ border-radius:50%;
+ animation:authorization-wave 4.2s var(--tier-delay) cubic-bezier(.16,.63,.32,1) infinite backwards;
+}
+.authorization-halo::after{animation-delay:calc(var(--tier-delay) + 1.4s)}
+.authorization-halo i{
+ position:absolute;
+ inset:8%;
+ background:
+  radial-gradient(circle at 19% 65%,var(--tier-light) 0 1px,transparent 2.4px),
+  radial-gradient(circle at 72% 27%,var(--tier-light) 0 1px,transparent 2.4px),
+  radial-gradient(circle at 81% 62%,var(--tier-light) 0 .8px,transparent 2px),
+  radial-gradient(circle at 45% 41%,var(--tier-light) 0 .8px,transparent 2px);
+ animation:aeon-mist-rise 5.5s var(--tier-delay) ease-out infinite backwards;
+}
+.authorization-tier h3{
+ display:grid;
+ gap:5px;
+ justify-items:center;
+ margin:0;
+ color:var(--ink);
+ font:400 clamp(21px,4vw,28px) 'Gowun Batang',serif;
+}
+.authorization-tier h3 span{
+ color:var(--muted);
+ font:600 10px/1.5 'Noto Sans KR',sans-serif;
+ letter-spacing:.16em;
+}
+@keyframes authorization-wave{
+ 0%{opacity:0;transform:scale(.54)}
+ 20%{opacity:.75}
+ 68%,100%{opacity:0;transform:scale(1.16)}
+}
+@media(max-width:520px){
+ .authorization-tiers{grid-template-columns:1fr}
+ .authorization-tier{gap:8px;padding:13px 8px 14px}
+ .authorization-emblem{width:106px}
+}
+@media(prefers-reduced-motion:reduce){
+ .authorization-emblem img,.authorization-halo,.authorization-halo::before,.authorization-halo::after,.authorization-halo i{animation:none}
+ .authorization-halo::before,.authorization-halo::after{opacity:.2}
+ .authorization-halo::after{inset:20%}
+ .authorization-halo i{opacity:.4}
+}
