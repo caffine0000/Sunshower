@@ -419,14 +419,15 @@ function velvetTrainTouchImpact(event){
  const ticket='<i class="velvet-ticket velvet-ticket-main"></i><i class="velvet-ticket velvet-ticket-stub"></i>';
  const burst=stamp=>{
   const start=Math.random()*Math.PI*2;
-  const sparks=Array.from({length:stamp?12:7},(_,i)=>{
-   const angle=start+i*2.4,distance=20+Math.random()*56;
+  const firstColor=Math.floor(Math.random()*velvetTrainStarColors.length);
+  const sparks=Array.from({length:stamp?6:4},(_,i)=>{
+   const angle=start+i*2.4,distance=14+Math.random()*34;
    const x=Math.round(Math.cos(angle)*distance),y=Math.round(Math.sin(angle)*distance);
-   const color=velvetTrainStarColors[i%velvetTrainStarColors.length];
-   const delay=(stamp?105:0)+Math.round(Math.random()*110);
-   return `<i class="velvet-ticket-spark" style="--spark-x:${x}px;--spark-y:${y}px;--spark-size:${5+i%4*2}px;--spark-color:${color};--spark-delay:${delay}ms"></i>`;
+   const color=velvetTrainStarColors[(firstColor+i)%velvetTrainStarColors.length];
+   const delay=(stamp?55:0)+Math.round(Math.random()*65);
+   return `<i class="velvet-ticket-spark" style="--spark-x:${x}px;--spark-y:${y}px;--spark-size:${4+i%3}px;--spark-color:${color};--spark-delay:${delay}ms"></i>`;
   }).join('');
-  appendTouchImpact(...origin,'velvet-train-touch',(stamp?ticket:'')+sparks,950);
+  appendTouchImpact(...origin,'velvet-train-touch',(stamp?ticket:'')+sparks,640);
  };
  burst(true);
  let timer;

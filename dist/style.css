@@ -2306,45 +2306,30 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 .velvet-ticket{
  left:0;
  top:0;
- width:78px;
- height:44px;
- border:2px solid #edcb87;
- border-radius:10px;
- background:repeating-linear-gradient(138deg,#ffffff0b 0 1px,transparent 1px 4px),linear-gradient(140deg,#59403f,#281c2a 45%,#191627);
- box-shadow:inset 0 0 0 2px #191525,inset 0 0 0 3px #e9c37a92;
+ width:44px;
+ height:25px;
+ border-radius:4px;
+ background:#ffdfa0;
  transform:translate(-50%,-50%);
- animation:velvet-ticket-tear .76s cubic-bezier(.18,.64,.35,1) both;
-}
-.velvet-ticket::before{
- content:"";
- position:absolute;
- inset:8px 31% 8px 9px;
- background:linear-gradient(90deg,#cbe88f,#98d5ff) left 32%/90% 2px no-repeat,linear-gradient(90deg,#bd9c63,#f8dd9f) left 66%/66% 1px no-repeat;
-}
-.velvet-ticket::after{
- content:"";
- position:absolute;
- inset:5px 4px;
- background:radial-gradient(circle,#ffe5ad 0 1px,transparent 2px) 96% center/8px 8px no-repeat,
-  repeating-linear-gradient(0deg,#efce8f 0 2px,transparent 2px 5px) 67% top/1px 100% no-repeat;
+ animation:velvet-ticket-tear .44s cubic-bezier(.18,.64,.35,1) both;
 }
 .velvet-ticket-main{
- --ticket-x:-26px;
- --ticket-y:4px;
- --ticket-turn:-23deg;
+ --ticket-x:-11px;
+ --ticket-y:2px;
+ --ticket-turn:-16deg;
  clip-path:polygon(0 0,66% 0,69% 15%,64% 32%,69% 49%,64% 67%,68% 82%,64% 100%,0 100%,0 62%,7% 57%,7% 43%,0 38%);
 }
 .velvet-ticket-stub{
- --ticket-x:27px;
- --ticket-y:-10px;
- --ticket-turn:29deg;
+ --ticket-x:12px;
+ --ticket-y:-5px;
+ --ticket-turn:20deg;
  clip-path:polygon(66% 0,100% 0,100% 38%,93% 43%,93% 57%,100% 62%,100% 100%,64% 100%,68% 82%,64% 67%,69% 49%,64% 32%,69% 15%);
 }
 @keyframes velvet-ticket-tear{
  0%{opacity:0;transform:translate(-50%,-50%) scale(.72)}
- 15%{opacity:1;transform:translate(-50%,-50%) scale(1)}
- 46%{opacity:.94;transform:translate(-50%,-50%) translate(var(--ticket-x),var(--ticket-y)) rotate(var(--ticket-turn))}
- 100%{opacity:0;transform:translate(-50%,-50%) translate(var(--ticket-x),calc(var(--ticket-y) + 18px)) rotate(var(--ticket-turn)) scale(.83)}
+ 17%{opacity:.66;transform:translate(-50%,-50%) scale(1)}
+ 46%{opacity:.49;transform:translate(-50%,-50%) translate(var(--ticket-x),var(--ticket-y)) rotate(var(--ticket-turn))}
+ 100%{opacity:0;transform:translate(-50%,-50%) translate(var(--ticket-x),calc(var(--ticket-y) + 8px)) rotate(var(--ticket-turn)) scale(.83)}
 }
 .velvet-ticket-spark{
  left:0;
@@ -2352,12 +2337,12 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  width:var(--spark-size);
  aspect-ratio:1;
  color:var(--spark-color);
- filter:drop-shadow(0 0 4px currentColor);
- animation:velvet-ticket-burst .68s var(--spark-delay) cubic-bezier(.2,.67,.36,1) both;
+ filter:drop-shadow(0 0 2px currentColor);
+ animation:velvet-ticket-burst .46s var(--spark-delay) cubic-bezier(.2,.67,.36,1) both;
 }
 @keyframes velvet-ticket-burst{
  0%{opacity:0;transform:translate(-50%,-50%) scale(.28)}
- 18%{opacity:1}
+ 18%{opacity:.78}
  100%{opacity:0;transform:translate(-50%,-50%) translate(var(--spark-x),var(--spark-y)) rotate(55deg) scale(.48)}
 }
 @media(max-width:600px) and (orientation:portrait){
