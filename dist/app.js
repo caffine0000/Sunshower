@@ -1061,7 +1061,7 @@ function submitMysticProposal(){
 function mysticProposalUI(){
  return `<form id="mysticProposalForm" class="mystic-proposal" aria-labelledby="authorization-mystic">
   <label class="field" for="mysticProposal">신비 제언</label>
-  <textarea id="mysticProposal" rows="4" maxlength="${MYSTIC_PROPOSAL_MAX_LENGTH}" placeholder="기억을 인양한다.">${esc(save.build.mysticProposal)}</textarea>
+  <textarea id="mysticProposal" rows="2" maxlength="${MYSTIC_PROPOSAL_MAX_LENGTH}" placeholder="기억을 인양한다.">${esc(save.build.mysticProposal)}</textarea>
   <div class="mystic-proposal-actions">
    <button type="submit" class="primary">제언</button>
    <span id="mysticProposalStatus" role="status"></span>

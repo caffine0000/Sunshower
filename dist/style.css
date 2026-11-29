@@ -2001,11 +2001,18 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  background:color-mix(in srgb,var(--mint) 30%,transparent);
  text-align:center;
 }
-.mystic-proposal label{margin:0;color:var(--ink)}
+.mystic-proposal label{
+ margin:0;
+ color:var(--ink);
+ font:700 17px/1.3 'Gowun Batang',serif;
+}
 #mysticProposal{
  width:100%;
- min-height:96px;
- padding:10px;
+ height:auto;
+ min-height:54px;
+ margin:0;
+ padding:7px 8px;
+ line-height:1.4;
  resize:vertical;
  background:color-mix(in srgb,var(--paper) 63%,transparent);
  border-color:var(--line);
