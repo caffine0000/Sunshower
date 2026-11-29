@@ -69,6 +69,15 @@ const themeChoices=[{id:'rain',name:'수사관 사무실의 유리창',englishNa
  preview:'last-radio',
  unlock:(player,work)=>characterBondComplete(player,work,'nabi','나비'),
  presentation:{symbolTone:'white',background:lastRadioWeather,touch:lastRadioTouchImpact,transition:prismTransition}
+},{
+ id:'velvet-train',
+ name:'비록 후회될지라도 바라건대',
+ englishName:'Though I may regret it, still I wish',
+ unlockLabel:'좀 앞서 아르카디아를 찾아온 이들을 위하여',
+ note:'행복하기를.',
+ preview:'velvet-train',
+ unlock:player=>player.perks.includes('velvet-train'),
+ presentation:{symbolTone:'white',background:velvetTrainWeather,touch:velvetTrainTouchImpact,transition:prismTransition}
 }];
 function characterBondComplete(player,work,id,name){
  const bonds=Array.isArray(work.bonds)?work.bonds:[];
@@ -235,6 +244,20 @@ function lastRadioWeather(){
  ).join('');
  return `<div class="weather-world last-radio-world" aria-hidden="true"><div class="rain-layer radio-window-rain">${drops}</div><div class="radio-broadcast"><i></i><i></i><i></i></div><div class="radio-dial">${radioWave()}<i class="radio-paw"></i></div></div>`;
 }
+const velvetTrainStarColors=['#527bff','#caff8a','#cb9dff','#ff8795','#ffe583','#8fe0ff'];
+function velvetTrainStarStyle(color){
+ return `--star-x:${(Math.random()*96+2).toFixed(1)}%;--star-y:${(Math.random()*94+3).toFixed(1)}%;--star-size:${(Math.random()*9+4).toFixed(1)}px;--star-color:${color}`;
+}
+function velvetTrainWeather(){
+ const stars=Array.from({length:30},(_,i)=>
+  `<span style="--star-cycle:${(3.8+Math.random()*6).toFixed(2)}s;--star-delay:${(-Math.random()*8).toFixed(2)}s"><i class="velvet-train-star" style="${velvetTrainStarStyle(velvetTrainStarColors[i%velvetTrainStarColors.length])}"></i></span>`
+ ).join('');
+ return `<div class="weather-world velvet-train-world" aria-hidden="true"><div class="velvet-train-stars">${stars}</div><div class="velvet-train-frame"></div></div>`;
+}
+document.addEventListener('animationiteration',e=>{
+ if(e.animationName!=='velvet-train-twinkle'||!e.target.classList.contains('velvet-train-star'))return;
+ e.target.style.cssText=velvetTrainStarStyle(velvetTrainStarColors[Math.floor(Math.random()*velvetTrainStarColors.length)]);
+});
 function rainWeather(){return `<div class="weather-world" aria-hidden="true"><div class="city-view"></div><div class="window-frame frame-one"></div><div class="window-frame frame-two"></div><div class="rain-layer">${Array.from({length:58},(_,i)=>`<i style="--x:${(i*37+3)%100}%;--delay:${-(i%13)*.43}s;--speed:${.9+(i%7)*.17}s;--length:${45+i%6*15}px;--opacity:${.12+i%5*.06}"></i>`).join('')}</div><div class="window-mist"></div><div class="glass-drops">${Array.from({length:25},(_,i)=>`<i style="left:${(i*31+9)%100}%;top:${(i*47+2)%100}%;--drop-size:${3+i%5*2}px;--drift:${14+i%7}s;animation-delay:${-i*1.2}s"></i>`).join('')}</div><div class="weather-shade"></div></div>`}
 function geometricGlyphs(text){const glyphs={K:'M0 0V24M16 0L0 16M6 10L16 24M4 12H12',B:'M0 0V24H12L16 20V16L8 12L16 8V4L12 0ZM0 12H8',M:'M0 24V0L8 12L16 0V24M4 8L8 16L12 8',W:'M0 0L4 24L8 12L12 24L16 0M4 16L8 4L12 16',S:'M16 0H4L0 4V8L16 16V20L12 24H0M4 0L12 8M4 16L12 24',H:'M0 0V24M16 0V24M0 12H16M8 8V16',P:'M0 24V0H12L16 4V8L12 12H0M4 4H12',T:'M0 0H16M8 0V24M4 8L8 12L12 8',Y:'M0 0L8 12L16 0M8 12V24M4 20H12',U:'M0 0V16L8 24L16 16V0M4 16L8 20L12 16',Z:'M0 0H16L0 24H16M4 12H12',V:'M0 0L8 24L16 0M4 4L8 12L12 4',G:'M16 4L12 0H4L0 4V20L4 24H16V12H8M8 16H16',F:'M0 24V0H16L8 8H0M0 12H12L8 16',A:'M0 24L8 0L16 24M4 16H12M8 0V8',I:'M8 0V24M4 4L8 0L12 4M4 20L8 24L12 20M4 12H12',L:'M0 0V24H16L8 16M0 8L8 0',E:'M16 0H0V24H16M0 0L8 8H0M0 12H12L8 16M0 24L8 16',D:'M0 0V24H8L16 16V8L8 0ZM0 8H8V16H0',N:'M0 24V0L16 24V0M0 16L4 12M12 12L16 8',O:'M8 0L16 8V16L8 24L0 16V8ZM4 8L12 16',R:'M0 24V0H12L16 4V8L0 16M8 12L16 24',C:'M16 0H8L0 8V16L8 24H16M0 12H8',X:'M0 0L16 24M16 0L0 24M4 12H12','^':'M0 12L8 0L16 12','!':'M8 0V16M5 21L8 18L11 21L8 24Z','>':'M0 0L16 12L0 24','&':'M16 24L0 8L8 0L16 8L0 24H16M0 16H16','[':'M16 0H4V24H16M0 8H8','+':'M0 12H16M8 4V20'};let x=0;const paths=[...text.toUpperCase()].map(c=>{if(c===' '){x+=16;return ''}const path='<path d="'+(glyphs[c]||'M0 12L8 0L16 12L8 24Z')+'" transform="translate('+x+' 2)"/>';x+=24;return path}).join('');return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.max(16,x-8)} 30" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">${paths}</g></svg>`}
 function runeInscription(){return `<div class="rune-ornament" role="img" aria-label="Failed and Find"><span class="rune-rule" aria-hidden="true"></span>${geometricGlyphs('Failed and Find')}<span class="rune-rule" aria-hidden="true"></span></div>`}
@@ -388,6 +411,28 @@ function lastRadioTouchImpact(event){
    signal.classList.add('radio-touch-released');
    setTimeout(()=>signal.remove(),220);
   }
+ };
+}
+function velvetTrainTouchImpact(event){
+ if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ const origin=touchImpactOrigin(event);
+ const ticket='<i class="velvet-ticket velvet-ticket-main"></i><i class="velvet-ticket velvet-ticket-stub"></i>';
+ const burst=stamp=>{
+  const start=Math.random()*Math.PI*2;
+  const sparks=Array.from({length:stamp?12:7},(_,i)=>{
+   const angle=start+i*2.4,distance=20+Math.random()*56;
+   const x=Math.round(Math.cos(angle)*distance),y=Math.round(Math.sin(angle)*distance);
+   const color=velvetTrainStarColors[i%velvetTrainStarColors.length];
+   const delay=(stamp?105:0)+Math.round(Math.random()*110);
+   return `<i class="velvet-ticket-spark" style="--spark-x:${x}px;--spark-y:${y}px;--spark-size:${5+i%4*2}px;--spark-color:${color};--spark-delay:${delay}ms"></i>`;
+  }).join('');
+  appendTouchImpact(...origin,'velvet-train-touch',(stamp?ticket:'')+sparks,950);
+ };
+ burst(true);
+ let timer;
+ return {
+  hold(){burst(false);timer=setInterval(()=>burst(false),310)},
+  release(){clearInterval(timer)}
  };
 }
 const inlineRippleActions=new Set([
