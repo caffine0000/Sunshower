@@ -414,15 +414,18 @@ function choiceRipple(button,tone){
  effect.style.setProperty('--impact-ring-size',Math.max(230,Math.hypot(bounds.width,bounds.height)+108)+'px');
 }
 const rippleHolds=new Map();
+let mysticProposalHold=null;
 function endRippleHold(id){const hold=rippleHolds.get(id);if(!hold)return;clearTimeout(hold.timer);rippleHolds.delete(id);hold.lifecycle?.release?.()}
 function endAllRippleHolds(){for(const id of rippleHolds.keys())endRippleHold(id)}
 function resetDialogTouchEffects(){
+ cancelMysticProposalHold();
  endAllRippleHolds();
  for(const effect of document.querySelectorAll('#modal .touch-impact'))effect.remove();
 }
 function beginRippleHold(e){
  if(e.button!==0||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
  endRippleHold(e.pointerId);
+ if(e.target?.closest?.('#mysticProposalHold'))return;
  if(rippleChoiceActions.has(e.target?.closest?.('button[data-action]')?.dataset.action))return;
  if(e.target?.matches?.('dialog[open]')){
   const rect=e.target.getBoundingClientRect();
@@ -526,11 +529,28 @@ const actions={
 function move(d){const i=project.scenes.findIndex(s=>s.id===selected),j=i+d;if(j<0||j>=project.scenes.length)return;[project.scenes[i],project.scenes[j]]=[project.scenes[j],project.scenes[i]];afterEdit()}
 document.addEventListener('pointerdown',beginRippleHold,{passive:true});
 document.addEventListener('pointermove',moveRippleHold,{passive:true});
-for(const type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,e=>endRippleHold(e.pointerId),{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)endAllRippleHolds()});
-window.addEventListener?.('blur',endAllRippleHolds);
-window.addEventListener?.('pointerout',e=>{if(!e.relatedTarget)endRippleHold(e.pointerId)},{passive:true});
-document.addEventListener('contextmenu',e=>{if(rippleHolds.size&&!e.target.closest?.('input,textarea,select,[contenteditable="true"],a'))e.preventDefault()});
+document.addEventListener('pointerdown',e=>{
+ const button=e.target.closest?.('#mysticProposalHold');
+ if(button&&e.button===0&&e.isPrimary)beginMysticProposalHold(button,'pointerId',e.pointerId);
+});
+document.addEventListener('pointermove',e=>{
+ const hold=mysticProposalHold;
+ if(!hold||hold.pointerId!==e.pointerId)return;
+ const rect=hold.button.getBoundingClientRect();
+ if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)cancelMysticProposalHold();
+},{passive:true});
+function endPointerHolds(id){
+ endRippleHold(id);
+ if(mysticProposalHold?.pointerId===id)cancelMysticProposalHold();
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,e=>endPointerHolds(e.pointerId),{passive:true});
+function endInteractiveHolds(){endAllRippleHolds();cancelMysticProposalHold()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endInteractiveHolds()});
+window.addEventListener?.('blur',endInteractiveHolds);
+window.addEventListener?.('pointerout',e=>{if(!e.relatedTarget)endPointerHolds(e.pointerId)},{passive:true});
+document.addEventListener('contextmenu',e=>{
+ if(e.target.closest?.('#mysticProposalHold')||(rippleHolds.size&&!e.target.closest?.('input,textarea,select,[contenteditable="true"],a')))e.preventDefault();
+});
 let pendingChoice=false;
 function touchButton(button,event){
  if(event.detail!==0){
@@ -572,7 +592,7 @@ document.addEventListener('click',e=>{
  if(e.detail===0)touchButton(el,e);
  actions[action]?.(el.dataset.id);
 });
-$('#modal').addEventListener('close',syncThoughtHelperLayer);
+$('#modal').addEventListener('close',()=>{cancelMysticProposalHold();syncThoughtHelperLayer()});
 $('#modal').addEventListener('cancel',e=>{if($('#modal').classList.contains('navigation-dialog')||$('#modal').classList.contains('customization-dialog')){e.preventDefault();close()}});
 $('#modal').addEventListener('click',e=>{const dialog=$('#modal');if(e.target!==dialog||(!dialog.classList.contains('navigation-dialog')&&!dialog.classList.contains('customization-dialog')))return;const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)close()});
 document.addEventListener('input',e=>{if(handleProfileInput(e)||handleIdentityStatInput(e.target))return;if(e.target.id==='bgmSeek'){seekBgm(e.target.value);return}if(e.target.id==='bgmVolume'){setBgmVolume(e.target.value);return}if(e.target.id==='buildName'){if(save.build.completed)return;save.build.name=e.target.value.slice(0,100);persist();return}if(e.target.dataset.stat){if(save.build.completed)return;const d=(project.stats||[]).find(d=>d.id===e.target.dataset.stat),n=Number(e.target.value);if(d&&Number.isFinite(n)&&n>=d.min&&n<=d.max){save.build.stats[d.id]=n;persist()}return}if(e.target.id==='loreSearch'){loreQuery=e.target.value;renderLoreResults();return}const k=e.target.dataset.field;if(!k)return;const s=sget(),c=s.choices.find(c=>c.id===selectedChoice);let v=e.target.value;if(['delta','min'].includes(k)){v=Number(v);if(!Number.isFinite(v))return;v=Math.max(k==='min'?0:-9999,Math.min(9999,v));}if(k==='projectTitle')project.title=v;else(c||s)[k]=v;persist();$('#storyMount').innerHTML=story(s);if(k==='title')document.querySelectorAll('.scenebtn').forEach(b=>{if(b.dataset.id===s.id)b.querySelector('strong').textContent=s.title});});
@@ -580,11 +600,18 @@ function submitBuildName(){if(nameCompositionActive||busy||save.build.completed|
 document.addEventListener('compositionstart',e=>{if(e.target.id==='buildName')nameCompositionActive=true});
 document.addEventListener('compositionend',e=>{if(e.target.id==='buildName')nameCompositionActive=false});
 document.addEventListener('submit',e=>{
- if(e.target.id==='buildNameForm')e.preventDefault();
- if(e.target.id==='mysticProposalForm'){
-  e.preventDefault();
-  submitMysticProposal();
- }
+ if(e.target.id==='buildNameForm'||e.target.id==='mysticProposalForm')e.preventDefault();
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.id!=='mysticProposalHold'||![' ','Enter'].includes(e.key)||e.isComposing)return;
+ e.preventDefault();
+ if(!e.repeat)beginMysticProposalHold(e.target,'key',e.key);
+});
+document.addEventListener('keyup',e=>{
+ if(mysticProposalHold?.key===e.key)cancelMysticProposalHold();
+});
+document.addEventListener('focusout',e=>{
+ if(mysticProposalHold?.button===e.target)cancelMysticProposalHold();
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='buildName'){if(!e.isComposing&&!nameCompositionActive)e.preventDefault();return}if(e.target.id==='cutsceneStat'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();actions['build-next']()}});
 document.addEventListener('change',e=>{if(e.target.id==='characterPortraitFile'){const file=e.target.files?.[0];e.target.value='';if(file)uploadCharacterPortrait(file);return}if(e.target.dataset?.profileField){handleProfileInput(e);return}if(e.target.id==='bgmVolume'){setBgmVolume(e.target.value);return}if(!e.target.dataset.field)return;const r=replay(project,save);save={...normalizePlayer(save),history:r.history};persist();if(r.warning)toast(r.warning)});
@@ -1038,6 +1065,24 @@ const authorizationTiers=[
  {id:'magic',rank:2,name:'마법',image:'assets/authorization-magic.webp',unlockPerk:'authorization-magic'},
  {id:'authority',rank:3,name:'권능',image:'assets/authorization-authority.webp',unlockPerk:'authorization-authority'}
 ];
+const MYSTIC_PROPOSAL_HOLD_MS=800;
+function beginMysticProposalHold(button,source,value){
+ if(mysticProposalHold||!editableCustomization('authorization'))return;
+ const hold={button,[source]:value};
+ mysticProposalHold=hold;
+ button.classList.add('is-holding');
+ hold.timer=setTimeout(()=>{
+  if(mysticProposalHold!==hold)return;
+  cancelMysticProposalHold();
+  if(button.isConnected)submitMysticProposal();
+ },MYSTIC_PROPOSAL_HOLD_MS);
+}
+function cancelMysticProposalHold(){
+ if(!mysticProposalHold)return;
+ clearTimeout(mysticProposalHold.timer);
+ mysticProposalHold.button.classList.remove('is-holding');
+ mysticProposalHold=null;
+}
 function submitMysticProposal(){
  if(!editableCustomization('authorization'))return;
  const input=$('#mysticProposal'),status=$('#mysticProposalStatus');
@@ -1059,11 +1104,16 @@ function submitMysticProposal(){
  status.textContent='제언을 기록했어요.';
 }
 function mysticProposalUI(){
+ const sigil=crystalFlowerMarkup().split('<div class="prism-magic">')[0]
+  .replace('class="prism-sigil crystal-flower"','class="mystic-proposal-sigil"')
+  .replaceAll('id="crystal-','id="proposal-crystal-')
+  .replaceAll('url(#crystal-','url(#proposal-crystal-');
  return `<form id="mysticProposalForm" class="mystic-proposal" aria-labelledby="authorization-mystic">
   <label class="field" for="mysticProposal">신비 제언</label>
-  <textarea id="mysticProposal" rows="2" maxlength="${MYSTIC_PROPOSAL_MAX_LENGTH}" placeholder="기억을 인양한다.">${esc(save.build.mysticProposal)}</textarea>
+  <input type="text" id="mysticProposal" maxlength="${MYSTIC_PROPOSAL_MAX_LENGTH}" placeholder="기억을 인양한다." value="${esc(save.build.mysticProposal)}">
   <div class="mystic-proposal-actions">
-   <button type="submit" class="primary">제언</button>
+   <button type="button" id="mysticProposalHold" aria-describedby="mysticProposalHint" style="--proposal-duration:${MYSTIC_PROPOSAL_HOLD_MS}ms">${sigil}<span>제언</span></button>
+   <small id="mysticProposalHint">꾹 눌러 완료</small>
    <span id="mysticProposalStatus" role="status"></span>
   </div>
  </form>`;

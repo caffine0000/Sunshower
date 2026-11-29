@@ -393,8 +393,9 @@ export function normalizePlayer(raw={}) {
  if(!Number.isInteger(storedThought)||storedThought<0||storedThought>maxStoredThought||!Number.isInteger(thoughtLimitBase)||thoughtLimitBase<0||thoughtLimitBase>1000000)throw Error('사고 한계 수치를 확인해 주세요.');
  const thoughtGiftReceived=b.thoughtGiftReceived??false;
  if(typeof thoughtGiftReceived!=='boolean')throw Error('사고 한계 확장 기록을 확인해 주세요.');
- const mysticProposal=b.mysticProposal??'';
- if(typeof mysticProposal!=='string'||mysticProposal.length>MYSTIC_PROPOSAL_MAX_LENGTH)throw Error('신비술 제언의 형식이나 길이를 확인해 주세요.');
+ const rawProposal=b.mysticProposal??'';
+ if(typeof rawProposal!=='string'||rawProposal.length>MYSTIC_PROPOSAL_MAX_LENGTH)throw Error('신비술 제언의 형식이나 길이를 확인해 주세요.');
+ const mysticProposal=rawProposal.replace(/[\r\n\u0085\u2028\u2029]+/g,' ');
  const thoughtLimit=Math.max(0,thoughtLimitBase+raceCost+customizationCost);
  if(race.primary)profile.race=raceDisplay(race);
  return {v:2,history:history.map(h=>({choice:h.choice})),build:{name:b.name,gender,profile,race,traitChoices,identityStats,mysticProposal,thoughtLimitBase,thoughtLimit,thoughtGiftReceived,stats:{...b.stats},completed:b.completed,cutscene:{scene:cut.scene,choices:{...cutChoices}}},bonds:list('bonds'),lore:list('lore'),events:list('events'),perks:list('perks'),collectibles};
