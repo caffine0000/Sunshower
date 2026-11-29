@@ -1894,11 +1894,79 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  color:var(--ink);
  font:400 clamp(21px,4vw,28px) 'Gowun Batang',serif;
 }
-.authorization-tier h3 span{
+.authorization-rank{
  color:var(--muted);
  font:600 10px/1.5 'Noto Sans KR',sans-serif;
  letter-spacing:.16em;
 }
+.authorization-scramble{
+ position:relative;
+ display:block;
+ width:clamp(82px,17vw,116px);
+ height:42px;
+ overflow:hidden;
+ background:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,var(--tier-light) 16%,transparent) 3px 4px);
+}
+.authorization-scramble i{
+ position:absolute;
+ inset:4px 8px;
+ background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px,currentColor 5px 10px,transparent 10px 14px);
+ color:var(--tier-light);
+ clip-path:polygon(0 0,82% 0,82% 28%,12% 28%,12% 52%,100% 52%,100% 64%,5% 64%,5% 83%,66% 83%,66% 100%,0 100%);
+ opacity:.64;
+ animation:authorization-scramble 1.9s steps(2,end) infinite;
+}
+.authorization-scramble i:nth-child(2){
+ inset:7px 3px;
+ color:var(--ink);
+ opacity:.42;
+ clip-path:polygon(10% 10%,61% 10%,61% 23%,92% 23%,92% 38%,31% 38%,31% 65%,86% 65%,86% 94%,10% 94%);
+ animation-delay:-.57s;
+ animation-direction:reverse;
+}
+.authorization-scramble i:nth-child(3){
+ inset:2px 12px;
+ color:var(--theme-accent,var(--green));
+ opacity:.44;
+ clip-path:polygon(28% 20%,100% 20%,100% 41%,16% 41%,16% 55%,67% 55%,67% 69%,0 69%,0 80%,91% 80%,91% 92%,28% 92%);
+ animation-delay:-1.18s;
+}
+@keyframes authorization-scramble{
+ 0%,100%{transform:translateX(-6px)}
+ 27%{transform:translate(7px,2px) skewX(-13deg)}
+ 56%{transform:translate(-3px,-3px) scaleX(.84)}
+ 78%{transform:translateX(4px) skewX(15deg)}
+}
+.authorization-sr-only{
+ position:absolute;
+ width:1px;
+ height:1px;
+ overflow:hidden;
+ clip-path:inset(50%);
+ white-space:nowrap;
+}
+.mystic-proposal{
+ display:grid;
+ gap:10px;
+ padding:16px;
+ border:1px solid var(--line);
+ border-radius:7px;
+ background:color-mix(in srgb,var(--mint) 30%,transparent);
+}
+.mystic-proposal label{margin:0;color:var(--ink)}
+#mysticProposal{
+ width:100%;
+ min-height:96px;
+ padding:10px;
+ resize:vertical;
+ background:color-mix(in srgb,var(--paper) 63%,transparent);
+ border-color:var(--line);
+ color:var(--ink);
+}
+#mysticProposal::placeholder{color:var(--muted);opacity:1}
+.mystic-proposal-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}
+.mystic-proposal-actions button{min-height:40px}
+#mysticProposalStatus{color:var(--ink);font-size:12px}
 @keyframes authorization-wave{
  0%{opacity:0;transform:scale(.54)}
  20%{opacity:.75}
@@ -1910,7 +1978,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  .authorization-emblem{width:106px}
 }
 @media(prefers-reduced-motion:reduce){
- .authorization-emblem img,.authorization-halo,.authorization-halo::before,.authorization-halo::after,.authorization-halo i{animation:none}
+ .authorization-emblem img,.authorization-halo,.authorization-halo::before,.authorization-halo::after,.authorization-halo i,.authorization-scramble i{animation:none}
  .authorization-halo::before,.authorization-halo::after{opacity:.2}
  .authorization-halo::after{inset:20%}
  .authorization-halo i{opacity:.4}
