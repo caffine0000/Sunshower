@@ -2035,17 +2035,25 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  user-select:none;
  touch-action:none;
 }
-#mysticProposalHold::after{
- content:"";
+.mystic-proposal-edge{
  position:absolute;
- inset:auto 0 0;
- height:3px;
- background:var(--theme-accent,var(--green));
- transform:scaleX(0);
- transform-origin:left;
+ inset:0;
+ width:100%;
+ height:100%;
+ fill:none;
+ stroke:#bc91ff;
+ stroke-width:2;
+ stroke-dasharray:1;
+ stroke-dashoffset:1;
+ filter:drop-shadow(0 0 4px #a46af7);
+ opacity:0;
  pointer-events:none;
 }
-#mysticProposalHold.is-holding::after{animation:mystic-proposal-charge var(--proposal-duration) linear both}
+[data-theme="acrylic-sky"] .mystic-proposal-edge{stroke:#8552c8}
+#mysticProposalHold.is-holding .mystic-proposal-edge{
+ opacity:1;
+ animation:mystic-proposal-charge var(--proposal-duration) linear both;
+}
 .mystic-proposal-sigil{
  position:absolute;
  z-index:-1;
@@ -2055,15 +2063,42 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  color:var(--theme-accent,var(--green));
  opacity:.44;
  transform:translate(-50%,-50%) scale(.87);
+ filter:blur(.6px) drop-shadow(0 0 0 transparent);
  pointer-events:none;
 }
 #mysticProposalHold.is-holding .mystic-proposal-sigil{animation:mystic-proposal-illuminate var(--proposal-duration) ease-out both}
-@keyframes mystic-proposal-charge{to{transform:scaleX(1)}}
+@keyframes mystic-proposal-charge{to{stroke-dashoffset:0}}
 @keyframes mystic-proposal-illuminate{
- to{opacity:.9;transform:translate(-50%,-50%) scale(1) rotate(16deg);filter:drop-shadow(0 0 5px currentColor)}
+ to{opacity:.96;filter:blur(0) drop-shadow(0 0 5px currentColor)}
 }
-#mysticProposalHint{color:var(--muted);font-size:11px}
 #mysticProposalStatus{color:var(--ink);font-size:12px}
+.mystic-proposal-record{
+ display:grid;
+ width:100%;
+ min-width:0;
+ gap:14px;
+}
+#mysticProposalRecord{
+ margin:0;
+ padding:12px 4px;
+ border-top:1px solid var(--line);
+ color:var(--ink);
+ font:700 clamp(20px,4vw,27px)/1.45 'Gowun Batang',serif;
+ word-break:keep-all;
+ overflow-wrap:anywhere;
+}
+.mystic-samples{
+ border:1px solid var(--line);
+ border-radius:7px;
+ background:color-mix(in srgb,var(--mint) 30%,transparent);
+}
+.mystic-samples summary{
+ padding:11px 8px;
+ color:var(--ink);
+ font-weight:700;
+ cursor:pointer;
+}
+.mystic-samples p{margin:0;padding:0 10px 12px;color:var(--muted);font-size:12px}
 @keyframes authorization-wave{
  0%{opacity:0;transform:scale(.54)}
  20%{opacity:.75}
@@ -2075,8 +2110,8 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  .authorization-emblem{width:106px}
 }
 @media(prefers-reduced-motion:reduce){
- #mysticProposalHold.is-holding::after{transform:scaleX(1)}
- #mysticProposalHold.is-holding .mystic-proposal-sigil{animation:none;opacity:.75}
+ #mysticProposalHold.is-holding .mystic-proposal-edge{stroke-dashoffset:0}
+ #mysticProposalHold.is-holding .mystic-proposal-sigil{animation:none;opacity:.75;filter:none}
  .authorization-emblem img,.authorization-halo,.authorization-halo::before,.authorization-halo::after,.authorization-halo i,.authorization-scramble i{animation:none}
  .authorization-halo::before,.authorization-halo::after{opacity:.2}
  .authorization-halo::after{inset:20%}

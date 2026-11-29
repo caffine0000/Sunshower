@@ -1100,8 +1100,17 @@ function submitMysticProposal(){
  const candidate=normalizePlayer({...save,build:{...save.build,mysticProposal}});
  if(!put(playerSaveKey(),candidate))return;
  save=candidate;
- input.value=save.build.mysticProposal;
- status.textContent='제언을 기록했어요.';
+ $('#mysticProposalForm').outerHTML=mysticProposalRecordUI();
+ $('#mysticProposalRecord').focus({preventScroll:true});
+}
+function mysticProposalRecordUI(){
+ return `<div class="mystic-proposal-record">
+  <h4 id="mysticProposalRecord" tabindex="-1">${esc(save.build.mysticProposal)}</h4>
+  <details class="mystic-samples">
+   <summary>견본 선택</summary>
+   <p>등록된 견본이 없어요.</p>
+  </details>
+ </div>`;
 }
 function mysticProposalUI(){
  const sigil=crystalFlowerMarkup().split('<div class="prism-magic">')[0]
@@ -1112,8 +1121,10 @@ function mysticProposalUI(){
   <label class="field" for="mysticProposal">신비 제언</label>
   <input type="text" id="mysticProposal" maxlength="${MYSTIC_PROPOSAL_MAX_LENGTH}" placeholder="기억을 인양한다." value="${esc(save.build.mysticProposal)}">
   <div class="mystic-proposal-actions">
-   <button type="button" id="mysticProposalHold" aria-describedby="mysticProposalHint" style="--proposal-duration:${MYSTIC_PROPOSAL_HOLD_MS}ms">${sigil}<span>제언</span></button>
-   <small id="mysticProposalHint">꾹 눌러 완료</small>
+   <button type="button" id="mysticProposalHold" aria-description="길게 눌러 제언을 완료합니다." style="--proposal-duration:${MYSTIC_PROPOSAL_HOLD_MS}ms">
+    ${sigil}<span>제언</span>
+    <svg class="mystic-proposal-edge" viewBox="0 0 142 66" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="140" height="64" rx="6" pathLength="1" vector-effect="non-scaling-stroke"/></svg>
+   </button>
    <span id="mysticProposalStatus" role="status"></span>
   </div>
  </form>`;
@@ -1135,7 +1146,7 @@ function authorizationEditorUI(){
     ${locked?`<span class="authorization-scramble authorization-emblem-noise">${noise}</span>`:''}
    </div>
    <h3 id="authorization-${id}">${title}</h3>
-   ${mystic?mysticProposalUI():''}
+   ${mystic?(save.build.mysticProposal.trim()?mysticProposalRecordUI():mysticProposalUI()):''}
   </section>`;
  }).join('');
  return `<div class="authorization-tiers">${tiers}</div>`;
