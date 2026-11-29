@@ -1058,13 +1058,25 @@ function submitMysticProposal(){
  input.value=save.build.mysticProposal;
  status.textContent='제언을 기록했어요.';
 }
+function mysticProposalUI(){
+ return `<form id="mysticProposalForm" class="mystic-proposal" aria-labelledby="authorization-mystic">
+  <label class="field" for="mysticProposal">신비 제언</label>
+  <textarea id="mysticProposal" rows="4" maxlength="${MYSTIC_PROPOSAL_MAX_LENGTH}" placeholder="기억을 인양한다.">${esc(save.build.mysticProposal)}</textarea>
+  <div class="mystic-proposal-actions">
+   <button type="submit" class="primary">제언</button>
+   <span id="mysticProposalStatus" role="status"></span>
+  </div>
+ </form>`;
+}
 function authorizationEditorUI(){
  const noise='<i></i><i></i><i></i>';
  const tiers=authorizationTiers.map(({id,rank,name,image,unlockPerk})=>{
   const locked=unlockPerk&&!save.perks.includes(unlockPerk);
+  const mystic=id==='mystic';
+  const echo=mystic?`<span class="authorization-title-echo" aria-hidden="true">${geometricGlyphs('ARCANICS')}</span>`:'';
   const title=locked
    ?`<span class="authorization-scramble" aria-hidden="true">${noise}</span><span class="authorization-sr-only">판독 불가</span>`
-   :`<span class="authorization-rank">${rank}위계</span> ${name}`;
+   :`<span class="authorization-rank">${rank}위계</span> <span class="authorization-title">${echo}${name}</span>`;
   return `
   <section class="authorization-tier${locked?' is-locked':''}" aria-labelledby="authorization-${id}">
    <div class="authorization-emblem" aria-hidden="true">
@@ -1073,17 +1085,10 @@ function authorizationEditorUI(){
     ${locked?`<span class="authorization-scramble authorization-emblem-noise">${noise}</span>`:''}
    </div>
    <h3 id="authorization-${id}">${title}</h3>
+   ${mystic?mysticProposalUI():''}
   </section>`;
  }).join('');
- return `<div class="authorization-tiers">${tiers}</div>
-  <form id="mysticProposalForm" class="mystic-proposal" aria-labelledby="authorization-mystic">
-   <label class="field" for="mysticProposal">나의 신비술</label>
-   <textarea id="mysticProposal" rows="4" maxlength="${MYSTIC_PROPOSAL_MAX_LENGTH}" placeholder="자신의 신비술을 적어 주세요.">${esc(save.build.mysticProposal)}</textarea>
-   <div class="mystic-proposal-actions">
-    <button type="submit" class="primary">제언</button>
-    <span id="mysticProposalStatus" role="status"></span>
-   </div>
-  </form>`;
+ return `<div class="authorization-tiers">${tiers}</div>`;
 }
 function customizationPopup(id,revealImmortal=false){const category=customCategories.find(item=>item.id===id);if(!category)return;const content={profile:profileEditorUI,race:()=>raceEditorUI(revealImmortal),identity:identityEditorUI,authorization:authorizationEditorUI};modal(`<div class="custom-popup-heading"><div><span class="custom-popup-english" role="img" aria-label="${category.english}">${geometricGlyphs(category.english).replace('<svg ','<svg preserveAspectRatio="xMinYMid" ')}</span><h2>${category.name}</h2></div><button type="button" class="quiet" data-action="close" aria-label="${category.name} 선택 창 닫기">✕</button></div><div class="custom-popup-options">${content[id]?.()??'<p>세부 항목은 아직 준비되지 않았습니다.</p>'}</div>${buildingPointsUI('popup')}`);$('#modal').classList.add('customization-dialog');$('#modal').setAttribute('aria-label',category.name+' 선택')}
 function customizationUI(){return `<article class="customization-hub"><div class="cutscene-top"><span>SHAPE / SOLIPISIS</span></div><div class="customization-heading"><p class="cutscene-speaker">${displayText(save.build.name)}</p><h1>커스터마이징</h1></div><div class="custom-category-grid" role="group" aria-label="커스터마이징 종류">${customCategories.map(item=>`<button type="button" class="custom-category ${item.id==='profile'?'custom-profile-wide':''}" data-action="custom-section" data-id="${item.id}" aria-haspopup="dialog" aria-controls="modal"><span class="custom-category-mark" aria-hidden="true">◇</span><strong>${item.name}</strong><span class="custom-category-english" role="img" aria-label="${item.english}">${geometricGlyphs(item.english)}</span></button>`).join('')}</div><div class="customization-footer"><button class="quiet" data-action="build-back">← 이전 장면</button><button class="primary" data-action="build-next">프로필 작성 계속 <span aria-hidden="true">→</span></button></div></article>`}
