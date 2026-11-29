@@ -1059,15 +1059,18 @@ function submitMysticProposal(){
  status.textContent='제언을 기록했어요.';
 }
 function authorizationEditorUI(){
+ const noise='<i></i><i></i><i></i>';
  const tiers=authorizationTiers.map(({id,rank,name,image,unlockPerk})=>{
-  const title=unlockPerk&&!save.perks.includes(unlockPerk)
-   ?'<span class="authorization-scramble" aria-hidden="true"><i></i><i></i><i></i></span><span class="authorization-sr-only">판독 불가</span>'
+  const locked=unlockPerk&&!save.perks.includes(unlockPerk);
+  const title=locked
+   ?`<span class="authorization-scramble" aria-hidden="true">${noise}</span><span class="authorization-sr-only">판독 불가</span>`
    :`<span class="authorization-rank">${rank}위계</span> ${name}`;
   return `
-  <section class="authorization-tier" aria-labelledby="authorization-${id}">
+  <section class="authorization-tier${locked?' is-locked':''}" aria-labelledby="authorization-${id}">
    <div class="authorization-emblem" aria-hidden="true">
-    <div class="authorization-halo"><i></i></div>
+    ${locked?'':'<div class="authorization-halo"><i></i></div>'}
     <img src="${image}" alt="" width="128" height="128" decoding="async">
+    ${locked?`<span class="authorization-scramble authorization-emblem-noise">${noise}</span>`:''}
    </div>
    <h3 id="authorization-${id}">${title}</h3>
   </section>`;

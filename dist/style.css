@@ -1843,6 +1843,11 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  --tier-light:var(--amber);
  --tier-delay:200ms;
 }
+.authorization-tier.is-locked{
+ --tier-light:#858e9c;
+ background:#13161de8;
+ border-color:#6d758040;
+}
 .authorization-emblem{
  position:relative;
  isolation:isolate;
@@ -1857,6 +1862,11 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  height:auto;
  filter:invert(var(--menu-symbol-invert,0)) drop-shadow(0 0 12px color-mix(in srgb,var(--tier-light) 58%,transparent));
  animation:immortal-rise .68s var(--tier-delay) cubic-bezier(.18,.72,.32,1) both;
+}
+.authorization-tier.is-locked .authorization-emblem img{
+ filter:grayscale(1) brightness(.39);
+ opacity:.74;
+ animation:none;
 }
 .authorization-halo{
  position:absolute;
@@ -1931,6 +1941,22 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  clip-path:polygon(28% 20%,100% 20%,100% 41%,16% 41%,16% 55%,67% 55%,67% 69%,0 69%,0 80%,91% 80%,91% 92%,28% 92%);
  animation-delay:-1.18s;
 }
+.authorization-tier.is-locked .authorization-scramble i:nth-child(2){color:#4f5968}
+.authorization-tier.is-locked .authorization-scramble i:nth-child(3){color:#323b4a}
+.authorization-scramble.authorization-emblem-noise{
+ position:absolute;
+ inset:0;
+ width:auto;
+ height:auto;
+ background:repeating-linear-gradient(0deg,#0b0d12a0 0 2px,transparent 2px 5px);
+}
+.authorization-emblem-noise i{
+ inset:0;
+ opacity:.47;
+ animation-duration:2.4s;
+}
+.authorization-emblem-noise i:nth-child(2){inset:3% 1%;opacity:.6}
+.authorization-emblem-noise i:nth-child(3){inset:0 4%;opacity:.7}
 @keyframes authorization-scramble{
  0%,100%{transform:translateX(-6px)}
  27%{transform:translate(7px,2px) skewX(-13deg)}
