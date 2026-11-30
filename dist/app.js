@@ -1,4 +1,4 @@
-import {fresh,validate,replay,encode,decode,normalizePlayer,encodePlayer,decodePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,chooseBuildingGender,formatPlayerText,chooseBuildingBranch,normalizeProfile,raceTypes,raceDivisionDetails,allowsMultipleRaceDivisions,selectedRaceDivisionIds,raceDisplay,selectRace,thoughtLimitMaximum,THOUGHT_LIMIT_GIFT_BONUS,grantThoughtGift,identityTraits,identityTraitLevels,raceModifierThoughtCost,raceDivisionThoughtCost,identityStatDefinitions,IDENTITY_STAT_MIN,IDENTITY_STAT_MAX,IDENTITY_STAT_STEP_COST,MYSTIC_PROPOSAL_MAX_LENGTH} from './engine.mjs';
+import {fresh,validate,replay,encode,decode,normalizePlayer,encodePlayer,decodePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,chooseBuildingGender,formatPlayerText,chooseBuildingBranch,normalizeProfile,raceTypes,raceDivisionDetails,allowsMultipleRaceDivisions,selectedRaceDivisionIds,raceDisplay,selectRace,thoughtLimitMaximum,THOUGHT_LIMIT_GIFT_BONUS,grantThoughtGift,identityTraits,identityTraitLevels,raceModifierThoughtCost,raceDivisionThoughtCost,identityStatDefinitions,IDENTITY_STAT_MIN,IDENTITY_STAT_MAX,IDENTITY_STAT_STEP_COST,MYSTIC_PROPOSAL_MAX_LENGTH,MYSTIC_SAMPLE_MAX,mysticSampleDefinitions} from './engine.mjs';
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>crypto.randomUUID(),clone=x=>JSON.parse(JSON.stringify(x));
 const displayText=value=>esc(formatPlayerText(value,save?.build));
 const APP_VERSION='0.1.0';
@@ -1073,10 +1073,13 @@ function profileSummary(){return `<section class="profile-summary">${investigato
 function collectionUI(){const owned=ownedCollectibles();modal(`<div class="custom-popup-heading"><div><h2>수집품 전시</h2></div><button type="button" class="quiet" data-action="close" aria-label="수집품 전시 닫기">✕</button></div><div class="collection-options">${owned.length?owned.map(item=>`<button type="button" class="collection-choice" data-action="display-collectible" data-id="${esc(item.id)}" aria-pressed="${save.build.profile.collectible===item.id}"><span aria-hidden="true">◇</span><strong>${esc(item.name)}</strong><small>${esc(item.description||'')}</small></button>`).join(''):'<p>아직 획득한 수집품이 없습니다.</p>'}<button type="button" class="quiet" data-action="display-collectible" data-id="">전시하지 않음</button></div>`);$('#modal').setAttribute('aria-label','수집품 전시')}
 const identityLevelNames={negative:'네거티브',neutral:'뉴트럴',positive:'포지티브'};
 const identityLevelSymbols={negative:'-',neutral:'○',positive:'+'};
-function identityStatsUI(){
- const segments=Array.from({length:IDENTITY_STAT_MAX-IDENTITY_STAT_MIN+1},(_,index)=>
-  `<i style="--identity-stat-step:${index+IDENTITY_STAT_MIN}"></i>`
+function statBarSegments(min,max){
+ return Array.from({length:max-min+1},(_,index)=>
+  `<i style="--identity-stat-step:${index+min}"></i>`
  ).join('');
+}
+function identityStatsUI(){
+ const segments=statBarSegments(IDENTITY_STAT_MIN,IDENTITY_STAT_MAX);
  return `<section class="identity-stats" aria-labelledby="identity-stats-title">
   <div class="identity-stats-heading">
    <h3 id="identity-stats-title">스테이터스</h3>
@@ -1146,7 +1149,24 @@ function syncMysticProposalButton(input){
 }
 document.addEventListener('input',e=>{
  if(e.target.id==='mysticProposal')syncMysticProposalButton(e.target);
+ if(e.target.dataset?.mysticSample)updateMysticSample(e.target);
 });
+function updateMysticSample(input){
+ const id=input.dataset.mysticSample;
+ if(!editableCustomization('authorization')||!save.build.mysticProposal.trim()||!Object.hasOwn(save.build.mysticSamples,id))return;
+ const level=Number(input.value),previous=save.build.mysticSamples[id];
+ if(!Number.isInteger(level)||level<1||level>MYSTIC_SAMPLE_MAX||level===previous)return;
+ const mysticSamples={...save.build.mysticSamples,[id]:level};
+ const candidate=normalizePlayer({...save,build:{...save.build,mysticSamples}});
+ if(!put(playerSaveKey(),candidate)){
+  input.value=String(previous);
+  return;
+ }
+ save=candidate;
+ input.setAttribute('aria-valuetext',`${level}단계`);
+ input.parentElement.style.setProperty('--identity-stat-level',String(level));
+ input.closest('.mystic-sample').querySelector('output').value=String(level);
+}
 function requestMysticProposalConfirmation(){
  if(!editableCustomization('authorization'))return;
  const input=$('#mysticProposal'),status=$('#mysticProposalStatus');
@@ -1184,12 +1204,23 @@ function finishMysticProposal(confirmed){
  $('#mysticProposalRecord').focus({preventScroll:true});
 }
 function mysticProposalRecordUI(){
+ const segments=statBarSegments(1,MYSTIC_SAMPLE_MAX);
  return `<div class="mystic-proposal-record">
   <h4 id="mysticProposalRecord" tabindex="-1">${esc(save.build.mysticProposal)}</h4>
-  <details class="mystic-samples">
-   <summary>견본 선택</summary>
-   <p>등록된 견본이 없어요.</p>
-  </details>
+  <section class="mystic-samples" aria-labelledby="mysticSamplesTitle">
+   <h5 id="mysticSamplesTitle">견본 선택</h5>
+   ${mysticSampleDefinitions.map(({id,name})=>{
+    const level=save.build.mysticSamples[id],controlId=`mystic-sample-${id}`;
+    return `<div class="mystic-sample">
+     <label for="${controlId}">${name}</label>
+     <div class="identity-stat-bar" style="--identity-stat-level:${level};--identity-stat-steps:${MYSTIC_SAMPLE_MAX}">
+      <input type="range" id="${controlId}" data-mystic-sample="${id}" min="1" max="${MYSTIC_SAMPLE_MAX}" step="1" value="${level}" aria-valuetext="${level}단계">
+      <span class="identity-stat-segments" aria-hidden="true">${segments}</span>
+     </div>
+     <output for="${controlId}" aria-hidden="true">${level}</output>
+    </div>`;
+   }).join('')}
+  </section>
  </div>`;
 }
 function mysticProposalSigil(id){
