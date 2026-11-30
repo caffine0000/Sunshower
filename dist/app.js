@@ -425,7 +425,7 @@ function velvetTrainTouchImpact(event){
    const x=Math.round(Math.cos(angle)*distance),y=Math.round(Math.sin(angle)*distance);
    const color=velvetTrainStarColors[(firstColor+i)%velvetTrainStarColors.length];
    const delay=(stamp?55:0)+Math.round(Math.random()*65);
-   return `<i class="velvet-ticket-spark" style="--spark-x:${x}px;--spark-y:${y}px;--spark-size:${4+i%3}px;--spark-color:${color};--spark-delay:${delay}ms"></i>`;
+   return `<i class="velvet-ticket-spark" style="--spark-x:${x}px;--spark-y:${y}px;--spark-size:${5+i%3}px;--spark-color:${color};--spark-delay:${delay}ms"></i>`;
   }).join('');
   appendTouchImpact(...origin,'velvet-train-touch',(stamp?ticket:'')+sparks,640);
  };

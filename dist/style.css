@@ -2320,7 +2320,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  width:44px;
  height:25px;
  border-radius:4px;
- background:#ffdfa0;
+ background:#caf18e;
  transform:translate(-50%,-50%);
  animation:velvet-ticket-tear .44s cubic-bezier(.18,.64,.35,1) both;
 }
