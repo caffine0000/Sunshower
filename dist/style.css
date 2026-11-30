@@ -2319,27 +2319,34 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  top:0;
  width:44px;
  height:25px;
- border-radius:4px;
- background:#caf18e;
+ filter:drop-shadow(0 0 2px #e4ffb0d9) drop-shadow(0 0 6px #a7e94eaa);
  transform:translate(-50%,-50%);
  animation:velvet-ticket-tear .44s cubic-bezier(.18,.64,.35,1) both;
+}
+.velvet-ticket::before{
+ content:"";
+ position:absolute;
+ inset:0;
+ border-radius:4px;
+ background:#d5f9a1;
+ clip-path:var(--ticket-cut);
 }
 .velvet-ticket-main{
  --ticket-x:-11px;
  --ticket-y:2px;
  --ticket-turn:-16deg;
- clip-path:polygon(0 0,66% 0,69% 15%,64% 32%,69% 49%,64% 67%,68% 82%,64% 100%,0 100%,0 62%,7% 57%,7% 43%,0 38%);
+ --ticket-cut:polygon(0 0,66% 0,69% 15%,64% 32%,69% 49%,64% 67%,68% 82%,64% 100%,0 100%,0 62%,7% 57%,7% 43%,0 38%);
 }
 .velvet-ticket-stub{
  --ticket-x:12px;
  --ticket-y:-5px;
  --ticket-turn:20deg;
- clip-path:polygon(66% 0,100% 0,100% 38%,93% 43%,93% 57%,100% 62%,100% 100%,64% 100%,68% 82%,64% 67%,69% 49%,64% 32%,69% 15%);
+ --ticket-cut:polygon(66% 0,100% 0,100% 38%,93% 43%,93% 57%,100% 62%,100% 100%,64% 100%,68% 82%,64% 67%,69% 49%,64% 32%,69% 15%);
 }
 @keyframes velvet-ticket-tear{
  0%{opacity:0;transform:translate(-50%,-50%) scale(.72)}
- 17%{opacity:.66;transform:translate(-50%,-50%) scale(1)}
- 46%{opacity:.49;transform:translate(-50%,-50%) translate(var(--ticket-x),var(--ticket-y)) rotate(var(--ticket-turn))}
+ 17%{opacity:.79;transform:translate(-50%,-50%) scale(1)}
+ 46%{opacity:.58;transform:translate(-50%,-50%) translate(var(--ticket-x),var(--ticket-y)) rotate(var(--ticket-turn))}
  100%{opacity:0;transform:translate(-50%,-50%) translate(var(--ticket-x),calc(var(--ticket-y) + 8px)) rotate(var(--ticket-turn)) scale(.83)}
 }
 .velvet-ticket-spark{
@@ -2348,12 +2355,14 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  width:var(--spark-size);
  aspect-ratio:1;
  color:var(--spark-color);
- filter:drop-shadow(0 0 2px currentColor);
+ filter:drop-shadow(0 0 1px #fffa) drop-shadow(0 0 3px currentColor);
  animation:velvet-ticket-burst .46s var(--spark-delay) cubic-bezier(.2,.67,.36,1) both;
 }
+.velvet-ticket-spark::before{background:color-mix(in srgb,currentColor 72%,white)}
 @keyframes velvet-ticket-burst{
  0%{opacity:0;transform:translate(-50%,-50%) scale(.28)}
- 18%{opacity:.78}
+ 18%{opacity:.96}
+ 39%{opacity:.84}
  100%{opacity:0;transform:translate(-50%,-50%) translate(var(--spark-x),var(--spark-y)) rotate(55deg) scale(.48)}
 }
 @media(max-width:600px) and (orientation:portrait){
