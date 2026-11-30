@@ -16,7 +16,12 @@ export const THOUGHT_LIMIT_DEFAULT_MAX=600;
 export const MYSTIC_PROPOSAL_MAX_LENGTH=1000;
 export const MYSTIC_SAMPLE_MAX=5;
 export const mysticSampleDefinitions=[
- {id:'trigger',name:'격발'},
+ {id:'trigger',name:'격발',levels:[
+  {name:'격정',cost:0,description:'강한 암시와 격정을 통해 신비술을 이끌어낸다.'},
+  {name:'공명',cost:20,description:'적절한 감정과 암시를 통해 신비술을 이끌어낸다.'},
+  {name:'촉발',cost:50,description:'암시를 유도하는 가벼운 행동으로 신비술을 이끌어낸다.'},
+  {name:'유발',cost:80,description:'생각을 통해 신비술을 이끌어낸다.'}
+ ]},
  {id:'power',name:'위력'},
  {id:'influence',name:'영향력'},
  {id:'cost',name:'대가'}
@@ -372,9 +377,12 @@ function normalizeIdentityStats(raw={}){
 }
 function normalizeMysticSamples(raw={}){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('신비술 견본 기록을 확인해 주세요.');
- return Object.fromEntries(mysticSampleDefinitions.map(({id})=>{
+ return Object.fromEntries(mysticSampleDefinitions.map(({id,levels})=>{
   const level=Object.hasOwn(raw,id)?raw[id]:1;
-  if(!Number.isInteger(level)||level<1||level>MYSTIC_SAMPLE_MAX)throw Error(`신비술 견본은 1단계에서 ${MYSTIC_SAMPLE_MAX}단계 사이로 설정해 주세요.`);
+  const max=levels?.length??MYSTIC_SAMPLE_MAX;
+  // Earlier saves could store stage 5 for the placeholder trigger slider.
+  if(id==='trigger'&&level===5)return [id,max];
+  if(!Number.isInteger(level)||level<1||level>max)throw Error(`신비술 견본은 1단계에서 ${max}단계 사이로 설정해 주세요.`);
   return [id,level];
  }));
 }
@@ -399,7 +407,12 @@ export function normalizePlayer(raw={}) {
  const traitCost=identityTraits.reduce((total,{id,levels})=>total+levels[traitChoices[id]??'neutral'].cost,0);
  const identityStats=normalizeIdentityStats(b.identityStats);
  const statCost=Object.values(identityStats).reduce((total,level)=>total+(level-IDENTITY_STAT_MIN)*IDENTITY_STAT_STEP_COST,0);
- const customizationCost=traitCost+statCost;
+ const rawProposal=b.mysticProposal??'';
+ if(typeof rawProposal!=='string'||rawProposal.length>MYSTIC_PROPOSAL_MAX_LENGTH)throw Error('신비술 제언의 형식이나 길이를 확인해 주세요.');
+ const mysticProposal=rawProposal.replace(/[\r\n\u0085\u2028\u2029]+/g,' ');
+ const mysticSamples=normalizeMysticSamples(b.mysticSamples);
+ const mysticCost=mysticProposal.trim()?mysticSampleDefinitions.reduce((sum,{id,levels})=>sum+(levels?.[mysticSamples[id]-1]?.cost??0),0):0;
+ const customizationCost=traitCost+statCost+mysticCost;
  const storedThought=b.thoughtLimit??0,thoughtLimitBase=b.thoughtLimitBase??storedThought;
  const raceCost=raceThoughtCost(race);
  // Allow an old cached total that includes the retired example trait.
@@ -408,10 +421,6 @@ export function normalizePlayer(raw={}) {
  if(!Number.isInteger(storedThought)||storedThought<0||storedThought>maxStoredThought||!Number.isInteger(thoughtLimitBase)||thoughtLimitBase<0||thoughtLimitBase>1000000)throw Error('사고 한계 수치를 확인해 주세요.');
  const thoughtGiftReceived=b.thoughtGiftReceived??false;
  if(typeof thoughtGiftReceived!=='boolean')throw Error('사고 한계 확장 기록을 확인해 주세요.');
- const rawProposal=b.mysticProposal??'';
- if(typeof rawProposal!=='string'||rawProposal.length>MYSTIC_PROPOSAL_MAX_LENGTH)throw Error('신비술 제언의 형식이나 길이를 확인해 주세요.');
- const mysticProposal=rawProposal.replace(/[\r\n\u0085\u2028\u2029]+/g,' ');
- const mysticSamples=normalizeMysticSamples(b.mysticSamples);
  const thoughtLimit=Math.max(0,thoughtLimitBase+raceCost+customizationCost);
  if(race.primary)profile.race=raceDisplay(race);
  return {v:2,history:history.map(h=>({choice:h.choice})),build:{name:b.name,gender,profile,race,traitChoices,identityStats,mysticProposal,mysticSamples,thoughtLimitBase,thoughtLimit,thoughtGiftReceived,stats:{...b.stats},completed:b.completed,cutscene:{scene:cut.scene,choices:{...cutChoices}}},bonds:list('bonds'),lore:list('lore'),events:list('events'),perks:list('perks'),collectibles};
