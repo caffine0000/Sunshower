@@ -264,7 +264,7 @@ function velvetTrainWeather(){
  return `<div class="weather-world velvet-train-world" aria-hidden="true"><div class="velvet-train-stars">${stars}</div><div class="velvet-train-frame"></div></div>`;
 }
 function cafeSternaWeather(){
- return '<div class="weather-world cafe-sterna-world" aria-hidden="true"><div class="cafe-ornament-frame"></div></div>';
+ return '<div class="weather-world cafe-sterna-world" aria-hidden="true"><div class="cafe-dream-haze"></div><div class="cafe-ornament-frame"></div></div>';
 }
 document.addEventListener('animationiteration',e=>{
  if(e.animationName!=='velvet-train-twinkle'||!e.target.classList.contains('velvet-train-star'))return;

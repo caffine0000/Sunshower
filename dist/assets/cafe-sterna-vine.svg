@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 98" fill="none">
+  <defs>
+    <g id="stem-outline" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 89C55 94 99 67 142 57s76 6 116-8c30-10 58-32 87-35 28-3 64 9 105-8" stroke-width="1.7"/>
+      <path d="M40 88c24-8 40-24 42-50M100 72c31-3 43 5 61 15M132 60c13-12 21-28 16-47m40 42c23-1 46-15 53-40m0 40c31 4 46 14 58 27m-5-50c17-3 34-8 44-25m14 7c22 4 41 16 50 33m0-32c14 0 26-5 35-11" stroke-width="1.18"/>
+    </g>
+    <path id="leaf" d="M0 0Q6-12 19-9 15 2 0 0Z"/>
+    <path id="star" d="M0-12C2-4 4-2 12 0 4 2 2 4 0 12-2 4-4 2-12 0-4-2-2-4 0-12Z"/>
+    <g id="starflower">
+      <path d="M0-7C-13-15-16-4-7 0-16 4-13 15 0 7 13 15 16 4 7 0 16-4 13-15 0-7Z" fill="#b98ad0" fill-opacity=".65" stroke="#eed0f8" stroke-width=".8"/>
+      <use href="#star" fill="#f7daff" transform="scale(.76)"/>
+      <circle r="1.2" fill="#fff0fa"/>
+    </g>
+  </defs>
+  <use href="#stem-outline" stroke="#40243e" transform="translate(0 1.9)" opacity=".94"/>
+  <use href="#stem-outline" stroke="#d6aeea"/>
+  <g fill="#b58ebc">
+    <use href="#leaf" transform="translate(55 84) rotate(-58) scale(.76)"/>
+    <use href="#leaf" transform="translate(78 64) rotate(-129) scale(.69)"/>
+    <use href="#leaf" transform="translate(108 68) rotate(25) scale(.74)"/>
+    <use href="#leaf" transform="translate(137 47) rotate(-103) scale(.72)"/>
+    <use href="#leaf" transform="translate(160 54) rotate(-32)"/>
+    <use href="#leaf" transform="translate(195 56) rotate(46) scale(.65)"/>
+    <use href="#leaf" transform="translate(226 41) rotate(-132) scale(.68)"/>
+    <use href="#leaf" transform="translate(270 43) rotate(-51) scale(.72)"/>
+    <use href="#leaf" transform="translate(274 66) rotate(-15) scale(.73)"/>
+    <use href="#leaf" transform="translate(318 22) rotate(32) scale(.58)"/>
+    <use href="#leaf" transform="translate(364 15) rotate(-40) scale(.68)"/>
+    <use href="#leaf" transform="translate(386 29) rotate(-51) scale(.59)"/>
+    <use href="#leaf" transform="translate(417 14) rotate(22) scale(.64)"/>
+  </g>
+  <use href="#starflower" transform="translate(82 37) scale(.85)"/>
+  <use href="#starflower" transform="translate(148 13) scale(.76)"/>
+  <use href="#starflower" transform="translate(161 87) scale(.62)"/>
+  <use href="#starflower" transform="translate(241 16) scale(1.05)"/>
+  <use href="#starflower" transform="translate(299 82) scale(.83)"/>
+  <use href="#starflower" transform="translate(402 47) scale(.88)"/>
+  <g fill="#edd0fa">
+    <use href="#star" transform="translate(113 32) scale(.33)"/>
+    <use href="#star" transform="translate(182 29) scale(.45)"/>
+    <use href="#star" transform="translate(212 77) scale(.31)"/>
+    <use href="#star" transform="translate(326 57) scale(.43)"/>
+    <use href="#star" transform="translate(369 35) scale(.27)"/>
+    <use href="#star" transform="translate(436 29) scale(.38)"/>
+  </g>
+</svg>
