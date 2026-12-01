@@ -2208,7 +2208,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 /* Though I may regret it, still I wish */
 :root{
  --velvet-train-art:url('assets/velvet-train.webp');
- --train-star-shape:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);
+ --four-point-star-shape:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);
 }
 :root[data-theme="velvet-train"]{
  --paper:#1b141f;
@@ -2280,7 +2280,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  position:absolute;
  inset:0;
  background:currentColor;
- clip-path:var(--train-star-shape);
+ clip-path:var(--four-point-star-shape);
 }
 @keyframes velvet-train-twinkle{
  0%,52%,100%{opacity:0;transform:scale(.28)}
@@ -2386,3 +2386,184 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  [data-theme="velvet-train"] .start-title img{width:min(65vw,32svh)}
 }
 @media(prefers-reduced-motion:reduce){.velvet-train-star{animation:none;opacity:.46}}
+
+/* Cafi le Sterna */
+:root{
+ --cafe-art:url('assets/cafe-sterna.webp');
+ --cafe-seal:url('assets/cafe-sterna-seal.svg');
+ --cafe-heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 17.5 2.8 10C-2 4.5 5.8-.6 10 5 14.2-.6 22 4.5 17.2 10Z'/%3E%3C/svg%3E");
+ --cafe-flower:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M15 5c5-9 14 1 9 7 10 2 6 13-2 12-4 8-14 7-16-1-8-1-8-12 0-13-1-7 5-9 9-5Zm0 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z' fill-rule='evenodd'/%3E%3C/svg%3E");
+}
+:root[data-theme="cafe-sterna"]{
+ --paper:#352326;
+ --ink:#fff1e6;
+ --muted:#e1c1cb;
+ --green:#e2c5ff;
+ --mint:#74505b;
+ --amber:#ffd5a6;
+ --line:#e0b2a962;
+ --theme-accent:#dfb7ff;
+ --settings-bg:#50303e;
+ --menu-symbol-shadow:#2c1a21cc;
+ --menu-symbol-active-shadow:#e4c2ff9c;
+ --choice-cost-bg:#5a3e51;
+ --choice-cost-ink:#fff0ff;
+ --choice-cost-edge:#d6b2ef8f;
+ --identity-stat-rank:#e7caff;
+ --selection-ripple:#e4bdfa;
+ --selection-ripple-edge:#8a699f;
+ --race-trait-surface:#51313ce8;
+ --race-trait-edge:#dcb1b673;
+ --race-trait-caption:#f2cbd1;
+ --race-trait-special-surface:linear-gradient(125deg,#5c4669,#65415c);
+ --race-trait-special-edge:#dcb2f7aa;
+ --race-trait-special-label:#f3dcff;
+ --cafe-upholstery:radial-gradient(ellipse at 30% -18%,#a3655b88,transparent 72%),linear-gradient(122deg,#54352ef7,#542f3df7 63%,#432931f7);
+}
+.cafe-sterna-world{
+ background:linear-gradient(90deg,#321c29ed,#43243292 40%,#43242a19 72%),var(--cafe-art) 58% center/cover no-repeat,#623f38;
+}
+.cafe-sterna-world::after{
+ content:"";
+ position:absolute;
+ inset:0;
+ background:linear-gradient(0deg,#39202ab0,transparent 42%,transparent 84%,#452b3888);
+}
+.cafe-ornament-frame{
+ position:absolute;
+ z-index:1;
+ inset:clamp(7px,1vw,14px);
+ border:1px solid #f2c8eb61;
+ border-radius:13px;
+ box-shadow:inset 0 0 0 3px #68394c45;
+}
+.cafe-ornament-frame::before,.cafe-ornament-frame::after{
+ content:"";
+ position:absolute;
+ bottom:13px;
+ width:clamp(24px,4vw,54px);
+ aspect-ratio:1;
+ background:#ddbef5;
+ mask:var(--cafe-seal) center/contain no-repeat;
+ opacity:.62;
+}
+.cafe-ornament-frame::before{left:13px}
+.cafe-ornament-frame::after{right:13px}
+[data-theme="cafe-sterna"] .start-card{width:min(100%,530px)}
+[data-theme="cafe-sterna"] .title-rule{
+ width:88px;
+ height:2px;
+ background:linear-gradient(90deg,#d0a686,#edcafc 60%,transparent);
+ box-shadow:0 0 11px #e8beff74;
+}
+[data-theme="cafe-sterna"] :is(.start-description,.start-import,.continue-note,.start-kicker){color:var(--ink)}
+[data-theme="cafe-sterna"] :is(.player-panel,.player-panel.cutscene-panel,dialog,.game-header,.customization-dialog .custom-popup-heading){
+ color:var(--ink);
+ background:var(--cafe-upholstery);
+ border-color:var(--line);
+}
+[data-theme="cafe-sterna"] :is(.player-panel,dialog){box-shadow:inset 0 0 0 3px #41283791,0 12px 40px #21121a60}
+[data-theme="cafe-sterna"] dialog::backdrop{background:#39202ab8}
+[data-theme="cafe-sterna"] :is(.race-choice,.race-modifiers button,.race-division-options button,.custom-category,.identity-stat,.player .choice){
+ background-color:#693b49aa;
+ border-color:var(--line);
+}
+[data-theme="cafe-sterna"] :is(.player .primary,dialog .primary,.start-button){
+ color:#fff1ef;
+ background:linear-gradient(110deg,#694337,#713b51);
+ border-color:#ecc6ad8f;
+}
+[data-theme="cafe-sterna"] :is(.start-button span:last-child,.custom-category-mark,.nav-arrow){color:var(--green)}
+[data-theme="cafe-sterna"] :is(.identity-trait,.race-reveal,.tab-heading){position:relative}
+[data-theme="cafe-sterna"] :is(.identity-trait,.race-reveal,.tab-heading)::after{
+ content:"";
+ position:absolute;
+ top:8px;
+ right:8px;
+ width:16px;
+ aspect-ratio:1;
+ pointer-events:none;
+ background:linear-gradient(145deg,#f0c9ffac,#72507ca8);
+ mask:var(--cafe-flower) center/contain no-repeat;
+ opacity:.73;
+}
+[data-theme="cafe-sterna"] .tab-heading::after{width:25px;mask-image:var(--cafe-seal)}
+.theme-namecard[data-preview="cafe-sterna"]{color:#fff4ec;border-color:#dabcda8a}
+.theme-namecard[data-preview="cafe-sterna"] .theme-card-art{background:#51343c}
+.theme-namecard[data-preview="cafe-sterna"] .theme-card-city{
+ opacity:1;
+ background:linear-gradient(90deg,#4d2c37fc,#522d3cdb 45%,#60374127 90%),var(--cafe-art) 60% 50%/cover no-repeat;
+}
+.theme-namecard[data-preview="cafe-sterna"] .theme-card-glass{
+ background:linear-gradient(90deg,#d4a38799,#ead1ffb0 58%,transparent) bottom/100% 2px no-repeat;
+}
+.theme-namecard[data-preview="cafe-sterna"] .theme-card-frame{display:none}
+.theme-namecard[data-preview="cafe-sterna"] :is(.theme-card-kicker,.theme-card-note,.theme-card-condition){color:#ffe1ef}
+.theme-namecard[data-preview="cafe-sterna"] .theme-card-status{background:#593549ef;border-color:#d4adce99;color:#ffeefb}
+.theme-namecard[data-preview="cafe-sterna"] .theme-card-art::after{
+ content:"";
+ position:absolute;
+ right:12px;
+ bottom:10px;
+ width:23px;
+ aspect-ratio:1;
+ background:#e6c7fa;
+ mask:var(--cafe-seal) center/contain no-repeat;
+}
+.cafe-touch-seal{
+ left:0;
+ top:0;
+ width:47px;
+ aspect-ratio:1;
+ color:#ebd2ff;
+ filter:drop-shadow(0 0 3px #e0b3ff) drop-shadow(0 0 7px #aa73e9);
+ animation:cafe-seal-pop .76s cubic-bezier(.17,.65,.37,1) both;
+}
+.cafe-touch-seal::before,.cafe-particle::before{
+ content:"";
+ position:absolute;
+ inset:0;
+ background:currentColor;
+}
+.cafe-touch-seal::before{mask:var(--cafe-seal) center/contain no-repeat}
+.cafe-seal-held .cafe-touch-seal{animation:cafe-seal-glow .9s ease-in-out infinite alternate}
+.cafe-seal-released .cafe-touch-seal{animation:cafe-seal-release .24s ease-out both}
+@keyframes cafe-seal-pop{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.42) rotate(-13deg)}
+ 25%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-5deg)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}
+}
+@keyframes cafe-seal-glow{
+ from{opacity:.79;transform:translate(-50%,-50%) scale(.96)}
+ to{opacity:1;transform:translate(-50%,-50%) scale(1.07);filter:drop-shadow(0 0 3px #f1d5ff) drop-shadow(0 0 11px #bd90f9)}
+}
+@keyframes cafe-seal-release{
+ from{opacity:.95;transform:translate(-50%,-50%)}
+ to{opacity:0;transform:translate(-50%,-50%) scale(1.14)}
+}
+.cafe-particle{
+ left:0;
+ top:0;
+ width:var(--cafe-size);
+ aspect-ratio:1;
+ color:#e3c0ff;
+ filter:drop-shadow(0 0 3px currentColor);
+ animation:cafe-particle-scatter .64s var(--cafe-delay) cubic-bezier(.16,.69,.36,1) both;
+}
+.cafe-particle-heart{color:#ffd0e5}
+.cafe-particle-heart::before{mask:var(--cafe-heart) center/contain no-repeat}
+.cafe-particle-star::before{clip-path:var(--four-point-star-shape)}
+@keyframes cafe-particle-scatter{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.28)}
+ 20%{opacity:.94}
+ 100%{opacity:0;transform:translate(-50%,-50%) translate(var(--cafe-dx),var(--cafe-dy)) rotate(32deg) scale(.57)}
+}
+@media(max-width:600px) and (orientation:portrait){
+ .cafe-sterna-world{
+  background-image:linear-gradient(0deg,#40232f 35%,#40232f9b 51%,#43283720 76%,#48243333),var(--cafe-art);
+  background-position:center,83% top;
+  background-size:cover,auto 65%;
+ }
+ [data-theme="cafe-sterna"] .start-card{margin:auto 0 0;padding-top:24px;padding-bottom:24px}
+ [data-theme="cafe-sterna"] .start-title img{width:min(66vw,32svh)}
+}

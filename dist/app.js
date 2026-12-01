@@ -78,6 +78,15 @@ const themeChoices=[{id:'rain',name:'수사관 사무실의 유리창',englishNa
  preview:'velvet-train',
  unlock:player=>player.perks.includes('velvet-train'),
  presentation:{symbolTone:'white',background:velvetTrainWeather,touch:velvetTrainTouchImpact,transition:prismTransition}
+},{
+ id:'cafe-sterna',
+ name:'카페 슈테른',
+ englishName:'Cafi le Sterna',
+ unlockLabel:'카페 슈테른을 방문하여 해금',
+ note:'별과 꽃과 메이드와 그대.',
+ preview:'cafe-sterna',
+ unlock:player=>player.events.includes('cafe-sterna-visit'),
+ presentation:{symbolTone:'white',background:cafeSternaWeather,touch:cafeSternaTouchImpact,transition:prismTransition}
 }];
 function characterBondComplete(player,work,id,name){
  const bonds=Array.isArray(work.bonds)?work.bonds:[];
@@ -253,6 +262,9 @@ function velvetTrainWeather(){
   `<span style="--star-cycle:${(3.8+Math.random()*6).toFixed(2)}s;--star-delay:${(-Math.random()*8).toFixed(2)}s"><i class="velvet-train-star" style="${velvetTrainStarStyle(velvetTrainStarColors[i%velvetTrainStarColors.length])}"></i></span>`
  ).join('');
  return `<div class="weather-world velvet-train-world" aria-hidden="true"><div class="velvet-train-stars">${stars}</div><div class="velvet-train-frame"></div></div>`;
+}
+function cafeSternaWeather(){
+ return '<div class="weather-world cafe-sterna-world" aria-hidden="true"><div class="cafe-ornament-frame"></div></div>';
 }
 document.addEventListener('animationiteration',e=>{
  if(e.animationName!=='velvet-train-twinkle'||!e.target.classList.contains('velvet-train-star'))return;
@@ -434,6 +446,39 @@ function velvetTrainTouchImpact(event){
  return {
   hold(){burst(false);timer=setInterval(()=>burst(false),310)},
   release(){clearInterval(timer)}
+ };
+}
+function cafeSternaTouchImpact(event){
+ if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ const origin=touchImpactOrigin(event);
+ const seal=appendTouchImpact(...origin,'cafe-touch','<i class="cafe-touch-seal"></i>',0);
+ const fadeTimer=setTimeout(()=>seal.remove(),800);
+ const scatter=()=>{
+  const start=Math.random()*Math.PI*2;
+  const particles=Array.from({length:8},(_,i)=>{
+   const angle=start+i*Math.PI/4,distance=22+Math.random()*32;
+   const dx=Math.round(Math.cos(angle)*distance),dy=Math.round(Math.sin(angle)*distance-8);
+   const delay=Math.round(Math.random()*95);
+   return `<i class="cafe-particle ${i%2?'cafe-particle-star':'cafe-particle-heart'}" style="--cafe-dx:${dx}px;--cafe-dy:${dy}px;--cafe-size:${7+i%3*2}px;--cafe-delay:${delay}ms"></i>`;
+  }).join('');
+  appendTouchImpact(...origin,'cafe-touch',particles,820);
+ };
+ scatter();
+ let timer;
+ return {
+  hold(){
+   clearTimeout(fadeTimer);
+   seal.classList.add('cafe-seal-held','touch-impact-persistent');
+   scatter();
+   timer=setInterval(scatter,365);
+  },
+  release(){
+   if(!seal.classList.contains('cafe-seal-held'))return;
+   clearInterval(timer);
+   seal.classList.remove('cafe-seal-held','touch-impact-persistent');
+   seal.classList.add('cafe-seal-released');
+   setTimeout(()=>seal.remove(),240);
+  }
  };
 }
 const inlineRippleActions=new Set([
