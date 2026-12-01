@@ -2603,3 +2603,87 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 @media(prefers-reduced-motion:reduce){
  .cafe-dream-haze,.cafe-ornament-frame::before,.cafe-ornament-frame::after{animation:none}
 }
+
+/* Keep the cafe floor in view while the active tab scrolls above it. */
+body:has(#app > .cafe-floor-stage){overflow:hidden}
+#app:has(> .cafe-floor-stage){
+ display:grid;
+ grid-template:
+  "cafe-header" auto
+  "cafe-content" minmax(0,1fr)
+  "cafe-floor" auto
+  "cafe-meter" auto / minmax(0,1fr);
+ height:100dvh;
+}
+#app:has(> .cafe-floor-stage) > .game-header{
+ grid-area:cafe-header;
+ width:100%;
+}
+#app:has(> .cafe-floor-stage) > .player-five{
+ grid-area:cafe-content;
+ width:min(100%,920px);
+ min-height:0;
+ margin:0 auto;
+ padding:clamp(14px,3vh,28px) 16px 20px;
+ overflow:auto;
+ overscroll-behavior:contain;
+ scrollbar-gutter:stable;
+ scrollbar-color:#b68a9c70 transparent;
+}
+#app:has(> .cafe-floor-stage) > .player-five:focus-visible{
+ outline:1px solid var(--green);
+ outline-offset:-3px;
+}
+#app:has(> .cafe-floor-stage) > .game-footer{display:none}
+#app:has(> .cafe-floor-stage) > .thought-limit-page{
+ grid-area:cafe-meter;
+ position:relative;
+ padding-top:6px;
+ padding-bottom:calc(6px + env(safe-area-inset-bottom));
+}
+.cafe-floor-stage{
+ grid-area:cafe-floor;
+ position:relative;
+ isolation:isolate;
+ overflow:hidden;
+ justify-self:center;
+ width:min(calc(100% - 18px),1320px);
+ height:clamp(108px,23dvh,212px);
+ margin-bottom:env(safe-area-inset-bottom);
+ border:1px solid #e8b9b781;
+ border-radius:13px 13px 0 0;
+ background:#5c3743;
+ box-shadow:0 -6px 28px #28172060,inset 0 1px 0 #f4d3e1a0;
+}
+.thought-limit-page ~ .cafe-floor-stage{margin-bottom:0}
+.cafe-floor-stage::before,.cafe-floor-stage::after{
+ content:"";
+ position:absolute;
+ pointer-events:none;
+}
+.cafe-floor-stage::before{
+ z-index:-2;
+ inset:-2px;
+ background:var(--cafe-art) 50% bottom/cover no-repeat;
+ filter:blur(1.5px) saturate(.95);
+}
+.cafe-floor-stage::after{
+ z-index:-1;
+ inset:0;
+ background:
+  var(--cafe-vine) left -14px top -3px/min(30%,246px) auto no-repeat,
+  linear-gradient(0deg,#43273670,transparent 53%,#3f26365e),
+  radial-gradient(ellipse at 51% 60%,#f4d1ff32,transparent 72%);
+}
+.cafe-floor-characters{
+ position:absolute;
+ inset:15% max(3%,12px) 8%;
+}
+@media(max-width:600px){
+ .cafe-floor-stage{height:clamp(98px,19dvh,142px);width:calc(100% - 12px)}
+ #app:has(> .cafe-floor-stage) > .player-five{padding-inline:12px}
+}
+@media(max-height:510px){
+ #app:has(> .cafe-floor-stage) > .game-header{height:54px}
+ .cafe-floor-stage{height:clamp(56px,20dvh,96px)}
+}
