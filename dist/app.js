@@ -78,15 +78,6 @@ const themeChoices=[{id:'rain',name:'수사관 사무실의 유리창',englishNa
  preview:'velvet-train',
  unlock:player=>player.perks.includes('velvet-train'),
  presentation:{symbolTone:'white',background:velvetTrainWeather,touch:velvetTrainTouchImpact,transition:prismTransition}
-},{
- id:'cafe-sterna',
- name:'카페 슈테른',
- englishName:'Cafi le Sterna',
- unlockLabel:'카페 슈테른을 방문하여 해금',
- note:'별과 꽃과 메이드와 그대.',
- preview:'cafe-sterna',
- unlock:player=>player.events.includes('cafe-sterna-visit'),
- presentation:{symbolTone:'white',background:cafeSternaWeather,touch:cafeSternaTouchImpact,transition:prismTransition}
 }];
 function characterBondComplete(player,work,id,name){
  const bonds=Array.isArray(work.bonds)?work.bonds:[];
@@ -263,13 +254,6 @@ function velvetTrainWeather(){
  ).join('');
  return `<div class="weather-world velvet-train-world" aria-hidden="true"><div class="velvet-train-stars">${stars}</div><div class="velvet-train-frame"></div></div>`;
 }
-function cafeSternaWeather(){
- return '<div class="weather-world cafe-sterna-world" aria-hidden="true"><div class="cafe-dream-haze"></div><div class="cafe-ornament-frame"></div></div>';
-}
-function cafeSternaFloorUI(){
- if(activeTheme().id!=='cafe-sterna')return '';
- return '<div class="cafe-floor-stage" aria-hidden="true"><div class="cafe-floor-characters"></div></div>';
-}
 document.addEventListener('animationiteration',e=>{
  if(e.animationName!=='velvet-train-twinkle'||!e.target.classList.contains('velvet-train-star'))return;
  e.target.style.cssText=velvetTrainStarStyle(velvetTrainStarColors[Math.floor(Math.random()*velvetTrainStarColors.length)]);
@@ -280,7 +264,7 @@ function runeInscription(){return `<div class="rune-ornament" role="img" aria-la
 function cipherNote(){const phrase='O r^!>&[+na ne dece arcele le arcadia';return `<div class="cipher-note" role="img" aria-label="${esc(phrase)}">${phrase.split(' ').map((word,i)=>`<span class="cipher-word ${i===1?'corrupted-word':''}">${geometricGlyphs(word)}${i===1?'<span class="glitch-slice">'+geometricGlyphs(word)+'</span>':''}</span>`).join('')}</div>`}
 
 function startUI(){const hasProgress=save.build.completed||save.history.length||save.build.name||save.build.cutscene?.scene!=='opening';return `<main class="start-screen">${runeInscription()}<div class="start-top"><span class="edition">SUNSHOWER / CURTAIN WALL</span><span class="weather-status" aria-label="현재 버전"><i></i> v${APP_VERSION}</span></div><section class="start-card"><div class="title-rule"></div><p class="start-kicker">AN INTERACTIVE STORY</p><h1 class="start-title"><img src="assets/sunshower-umbrella-vine.webp" alt="여우비와 커튼월" width="1254" height="1254" fetchpriority="high"></h1><p class="start-description">이유없는 비처럼 살아가며 운다.</p><button class="start-button" data-action="enter"><span>${hasProgress?'이야기 이어가기':'이야기 시작하기'}</span><span aria-hidden="true">↗</span></button>${hasProgress?'<p class="continue-note">수사관 데이터 감지됨</p>':''}<button class="start-import" data-action="open-transfer">저장한 데이터로 시작하기 <span>→</span></button></section><div class="start-bottom"><span>선택한다는 것은 살아간다는 것이다</span><span class="window-coordinate">Arcadia_Area1-Sapis_Enig.Asso</span></div><div class="window-caption" aria-hidden="true">THROUGH THE GLASS<br><span>A WORLD OF YOUR CHOICES</span></div></main>`}
-function render(){applyPreferences();if(repairCardTheme())put(playerSaveKey(),save);if(!canOpenPlayerTab(playerTab))playerTab='building';nameCompositionActive=false;const stage=screen==='game'&&playerTab==='building'&&!save.build.completed?buildingPosition(project,save.build).stage:null,impact=stage?.entryEffect==='white-impact'&&renderedBuildingScene!==stage.id;renderedBuildingScene=stage?.id||null;const state=replay(project,save);document.title='여우비와 커튼월';$('#app').innerHTML=weather()+(screen==='start'?settingsButton('start-settings')+startUI():`<header class="game-header"><div class="game-brand"><button class="menu-toggle" data-action="menu" aria-label="다섯 탭 메뉴 열기" aria-haspopup="dialog" aria-expanded="false"><span></span><span></span></button><button class="wordmark" data-action="title-screen">여우비와 커튼월<small>SUNSHOWER & CURTAIN WALL</small></button></div><div class="header-state">${settingsButton()}<button class="home-button" data-action="title-screen" aria-label="시작 화면으로">↗</button></div></header>`+playerUI(state)+cafeSternaFloorUI()+`<footer class="game-footer"><span>여우비와 커튼월</span><span>YOUR CHOICES, LIKE RIPPLES IN THE RAIN.</span></footer>`)+(impact?'<div class="scene-white-impact" aria-hidden="true"><i></i></div>':'');syncThoughtHelperLayer()}
+function render(){applyPreferences();if(repairCardTheme())put(playerSaveKey(),save);if(!canOpenPlayerTab(playerTab))playerTab='building';nameCompositionActive=false;const stage=screen==='game'&&playerTab==='building'&&!save.build.completed?buildingPosition(project,save.build).stage:null,impact=stage?.entryEffect==='white-impact'&&renderedBuildingScene!==stage.id;renderedBuildingScene=stage?.id||null;const state=replay(project,save);document.title='여우비와 커튼월';$('#app').innerHTML=weather()+(screen==='start'?settingsButton('start-settings')+startUI():`<header class="game-header"><div class="game-brand"><button class="menu-toggle" data-action="menu" aria-label="다섯 탭 메뉴 열기" aria-haspopup="dialog" aria-expanded="false"><span></span><span></span></button><button class="wordmark" data-action="title-screen">여우비와 커튼월<small>SUNSHOWER & CURTAIN WALL</small></button></div><div class="header-state">${settingsButton()}<button class="home-button" data-action="title-screen" aria-label="시작 화면으로">↗</button></div></header>`+playerUI(state)+`<footer class="game-footer"><span>여우비와 커튼월</span><span>YOUR CHOICES, LIKE RIPPLES IN THE RAIN.</span></footer>`)+(impact?'<div class="scene-white-impact" aria-hidden="true"><i></i></div>':'');syncThoughtHelperLayer()}
 const investigatorTabs=[
  {id:'building',icon:'assets/menu-building-3d64ae3ead.png',label:'인적 정보',quote:'나라는 건 어떻게 증명되는가?',description:'수사관의 프로필을 설정합니다'},
  {id:'story',icon:'assets/menu-story-d09b624afb.png',label:'진술 내용',quote:'누가, 언제, 어디서, 무엇을, 어떻게, 왜.',description:'수사관의 사건 기록을 살펴봅니다'},
@@ -450,39 +434,6 @@ function velvetTrainTouchImpact(event){
  return {
   hold(){burst(false);timer=setInterval(()=>burst(false),310)},
   release(){clearInterval(timer)}
- };
-}
-function cafeSternaTouchImpact(event){
- if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
- const origin=touchImpactOrigin(event);
- const seal=appendTouchImpact(...origin,'cafe-touch','<i class="cafe-touch-seal"></i>',0);
- const fadeTimer=setTimeout(()=>seal.remove(),800);
- const scatter=()=>{
-  const start=Math.random()*Math.PI*2;
-  const particles=Array.from({length:8},(_,i)=>{
-   const angle=start+i*Math.PI/4,distance=22+Math.random()*32;
-   const dx=Math.round(Math.cos(angle)*distance),dy=Math.round(Math.sin(angle)*distance-8);
-   const delay=Math.round(Math.random()*95);
-   return `<i class="cafe-particle ${i%2?'cafe-particle-star':'cafe-particle-heart'}" style="--cafe-dx:${dx}px;--cafe-dy:${dy}px;--cafe-size:${7+i%3*2}px;--cafe-delay:${delay}ms"></i>`;
-  }).join('');
-  appendTouchImpact(...origin,'cafe-touch',particles,820);
- };
- scatter();
- let timer;
- return {
-  hold(){
-   clearTimeout(fadeTimer);
-   seal.classList.add('cafe-seal-held','touch-impact-persistent');
-   scatter();
-   timer=setInterval(scatter,365);
-  },
-  release(){
-   if(!seal.classList.contains('cafe-seal-held'))return;
-   clearInterval(timer);
-   seal.classList.remove('cafe-seal-held','touch-impact-persistent');
-   seal.classList.add('cafe-seal-released');
-   setTimeout(()=>seal.remove(),240);
-  }
  };
 }
 const inlineRippleActions=new Set([
@@ -742,7 +693,7 @@ function playerUI(state){const tabs=investigatorTabs.map(tab=>[tab.id,tab.label]
  if(playerTab==='bonds'){const bonds=(project.bonds||[]).filter(b=>save.bonds.includes(b.id));content=`<div class="tab-heading"><span class="eyebrow">CONNECTIONS</span><h1>연락처</h1><p>만난 인연의 정보를 살펴보고 개인 이벤트를 진행합니다.</p></div>${bonds.length?bonds.map(b=>`<article class="info-card"><small>${displayText(b.subtitle||'인연')}</small><h3>${displayText(b.name)}</h3><p class="prose">${displayText(b.body||'')}</p><div class="event-list">${(b.events||[]).map(e=>`<button data-action="event" data-id="${esc(e.id)}" ${save.events.includes(e.id)?'disabled':''}>${save.events.includes(e.id)?'✓ 완료':'▷ 이벤트'} · ${displayText(e.title)}</button>`).join('')}</div></article>`).join(''):'<div class="empty">아직 만난 인연이 없어요.<p class="hint">스토리를 통해 인연이 해금되면 정보와 개인 이벤트가 표시됩니다.</p></div>'}`}
  if(playerTab==='info'){content=`<div class="tab-heading"><span class="eyebrow">DISCOVERED KNOWLEDGE</span><h1>데이터베이스</h1><p>해금한 세계관과 설정을 찾아보세요.</p></div><label class="field">해금한 정보 검색<input id="loreSearch" type="search" value="${esc(loreQuery)}" placeholder="제목, 내용, 분류로 검색"></label><div id="loreResults">${loreResults()}</div>`}
  if(playerTab==='transfer'){content=`<div class="tab-heading"><span class="eyebrow">YOUR JOURNEY, PRESERVED</span><h1>익스트렉션/인스크립트</h1><p>빌드와 진행 상황을 요약하고, 보관하거나 다시 불러옵니다.</p></div>${buildSummary()}<div class="progress-grid"><div><b>${state.history.length}</b><span>스토리 선택</span></div><div><b>${save.bonds.length}</b><span>인연</span></div><div><b>${save.lore.length}</b><span>해금 정보</span></div><div><b>${save.events.length}</b><span>완료 이벤트</span></div></div><p class="hint">현재 장면 · ${displayText(state.scene.title)}</p><button data-action="records">진행 기록 보기 / 이미지 저장</button><section class="transfer-section"><h3>플레이 데이터 추출</h3><p class="hint">빌딩 · 스토리 선택 · 인연 · 정보 · 개인 이벤트 · 특전 적용 내역을 함께 저장해요.</p><textarea id="playerCode" class="data-code" readonly aria-label="내 플레이 데이터">${esc(encodePlayer(project,save))}</textarea><div class="row"><button data-action="player-copy">코드 복사</button><button data-action="player-download">데이터 파일 저장 ↓</button></div></section><section class="transfer-section"><h3>플레이 데이터 입력</h3><p class="hint">동일한 작품의 코드를 입력하세요. 불러오면 현재 빌드와 진행 데이터가 교체됩니다.</p><textarea id="playerInput" class="data-code" placeholder="GAL2. 또는 이전 GAL1. 코드를 붙여 넣으세요" aria-label="불러올 플레이 데이터"></textarea><button class="primary" data-action="player-restore">빌드와 진행 데이터 불러오기</button></section><section class="transfer-section"><h3>특전 코드 입력</h3><label class="field">특전 코드<input id="perkInput" autocomplete="off" placeholder="특전 코드를 입력하세요"></label><button data-action="apply-perk">특전 적용</button><div class="hint">${save.perks.length?'적용한 특전: '+save.perks.map(id=>esc((project.perkCodes||[]).find(p=>p.id===id)?.name||id)).join(', '):'현재 적용한 특전이 없어요.'}</div></section>`}
- return `<main class="player player-five"${activeTheme().id==='cafe-sterna'?' tabindex="0"':''}><div class="section-location"><span>${tabs.find(t=>t[0]===playerTab)?.[1]}</span></div><section class="player-panel ${playerTab==='building'&&!save.build.completed?'cutscene-panel':''}" aria-label="${tabs.find(t=>t[0]===playerTab)?.[1]}">${content}</section></main>${!save.build.completed?buildingPointsUI():''}`}
+ return `<main class="player player-five"><div class="section-location"><span>${tabs.find(t=>t[0]===playerTab)?.[1]}</span></div><section class="player-panel ${playerTab==='building'&&!save.build.completed?'cutscene-panel':''}" aria-label="${tabs.find(t=>t[0]===playerTab)?.[1]}">${content}</section></main>${!save.build.completed?buildingPointsUI():''}`}
 
 function cutsceneProse(stage){const raw=String(stage.body??''),mark=stage.emphasis;if(!mark||!Number.isInteger(mark.start)||!Number.isInteger(mark.length)||mark.start<0||mark.length<1||mark.start+mark.length>raw.length)return displayText(raw);return displayText(raw.slice(0,mark.start))+'<strong class="narrative-emphasis">'+displayText(raw.slice(mark.start,mark.start+mark.length))+'</strong>'+displayText(raw.slice(mark.start+mark.length))}
 const customCategories=[{id:'profile',name:'프로필',english:'Profile'},{id:'race',name:'종족',english:'Race'},{id:'identity',name:'특성',english:'Identity'},{id:'authorization',name:'권한',english:'Authorization'},{id:'privilege',name:'특수',english:'Privilege'}];
