@@ -2503,19 +2503,6 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  border-color:var(--line);
 }
 [data-theme="cafe-sterna"] dialog{box-shadow:inset 0 0 0 3px #41283791,0 12px 40px #21121a60}
-[data-theme="cafe-sterna"] :is(.player-panel,.player-panel.cutscene-panel){
- color:var(--ink);
- background:none;
- border-color:transparent;
- box-shadow:none;
- -webkit-backdrop-filter:none;
- backdrop-filter:none;
-}
-[data-theme="cafe-sterna"] .player .story{
- background:none;
- border-color:transparent;
- box-shadow:none;
-}
 [data-theme="cafe-sterna"] .player-five :is(.section-location,.tab-heading,.storybody,.cutscene-body,.customization-heading,.transfer-section){
  text-shadow:0 1px 3px #24131d,0 0 8px #24131d99;
 }
@@ -2615,69 +2602,34 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  .cafe-dream-haze,.cafe-ornament-frame::before,.cafe-ornament-frame::after{animation:none}
 }
 
-/* Keep the cafe floor in view while the active tab scrolls above it. */
-body:has(#app > .cafe-floor-stage){overflow:hidden}
-#app:has(> .cafe-floor-stage){
- display:grid;
- grid-template:
-  "cafe-header" auto
-  "cafe-content" minmax(0,1fr)
-  "cafe-floor" auto
-  "cafe-meter" auto / minmax(0,1fr);
- height:100dvh;
-}
-#app:has(> .cafe-floor-stage) > .game-header{
- grid-area:cafe-header;
- width:100%;
-}
-#app:has(> .cafe-floor-stage) > .player-five{
- grid-area:cafe-content;
- width:min(100%,920px);
- min-height:0;
- margin:0 auto;
- padding:clamp(14px,3vh,28px) 16px 20px;
- overflow:auto;
- overscroll-behavior:contain;
- scrollbar-gutter:stable;
- scrollbar-color:#b68a9c70 transparent;
-}
-#app:has(> .cafe-floor-stage) > .player-five:focus-visible{
- outline:1px solid var(--green);
- outline-offset:-3px;
-}
-#app:has(> .cafe-floor-stage) > .game-footer{display:none}
+/* Leave a clear stretch of cafe below the ordinary document-flow tab panel. */
 #app:has(> .cafe-floor-stage) .cafe-sterna-world{
  --cafe-photo-shade:linear-gradient(90deg,#321c29b5,#321c29a6 45%,#321c2940 66%,transparent 81%);
 }
 #app:has(> .cafe-floor-stage) .cafe-sterna-world::before{filter:blur(2.5px) saturate(.94)}
-#app:has(> .cafe-floor-stage) > .thought-limit-page{
- grid-area:cafe-meter;
- position:relative;
- padding-top:6px;
- padding-bottom:calc(6px + env(safe-area-inset-bottom));
+#app:has(> .cafe-floor-stage) > .player-five{
+ margin-bottom:0;
+}
+#app:has(> .cafe-floor-stage) > .player-five:has(+ .thought-limit-page){padding-bottom:0}
+#app:has(> .cafe-floor-stage) > .thought-limit-page ~ .game-footer{
+ padding-bottom:calc(86px + env(safe-area-inset-bottom));
 }
 #app:has(> .cafe-floor-stage):has(> .thought-limit-page) .cafe-ornament-frame{
- bottom:calc(60px + env(safe-area-inset-bottom));
+ bottom:calc(74px + env(safe-area-inset-bottom));
 }
 .cafe-floor-stage{
- grid-area:cafe-floor;
  position:relative;
- isolation:isolate;
- overflow:hidden;
- justify-self:center;
  width:min(100%,1320px);
  height:clamp(108px,23dvh,212px);
- margin-bottom:env(safe-area-inset-bottom);
+ margin:0 auto;
 }
-.thought-limit-page ~ .cafe-floor-stage{margin-bottom:0}
 .cafe-floor-characters{
  position:absolute;
  inset:15% max(3%,12px) 8%;
 }
 @media(min-width:1100px){
  #app:has(> .cafe-floor-stage) > .player-five{
-  width:min(73%,920px);
-  margin-left:max(16px,calc((100% - 1280px)/2));
+  margin-inline:max(16px,calc((100% - 1240px)/2)) auto;
  }
 }
 @media(max-width:600px){
@@ -2690,9 +2642,7 @@ body:has(#app > .cafe-floor-stage){overflow:hidden}
   background:#422934;
  }
  #app:has(> .cafe-floor-stage) .cafe-sterna-world::after{background:var(--cafe-photo-shade)}
- #app:has(> .cafe-floor-stage) > .player-five{padding-inline:12px}
 }
 @media(max-height:510px){
- #app:has(> .cafe-floor-stage) > .game-header{height:54px}
  .cafe-floor-stage{height:clamp(56px,20dvh,96px)}
 }
