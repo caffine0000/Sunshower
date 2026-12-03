@@ -2444,6 +2444,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  inset:0;
  background:var(--cafe-photo-shade),linear-gradient(0deg,#39202aba,transparent 42%,transparent 84%,#452b3866);
 }
+.cafe-sterna-world:has(~ .game-header)::after{display:none}
 .cafe-dream-haze{
  position:absolute;
  z-index:1;
@@ -2607,6 +2608,10 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
   --cafe-photo-shade:linear-gradient(0deg,#40232f 35%,#40232f96 51%,#4328370d 73%,#48243326);
  }
  .cafe-sterna-world::before{filter:blur(3px) saturate(.93)}
+ .cafe-sterna-world:has(~ .game-header){
+  --cafe-photo-size:cover;
+  --cafe-focus-position:74% 50%;
+ }
  [data-theme="cafe-sterna"] .start-card{margin:auto 0 0;padding-top:24px;padding-bottom:24px}
  [data-theme="cafe-sterna"] .start-title img{width:min(66vw,32svh)}
 }
