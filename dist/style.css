@@ -2468,9 +2468,6 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  position:absolute;
  z-index:2;
  inset:clamp(7px,1vw,14px);
- border:1px solid #f2c8eb61;
- border-radius:13px;
- box-shadow:inset 0 0 0 3px #68394c45;
 }
 .cafe-ornament-frame::before,.cafe-ornament-frame::after{
  content:"";
@@ -2503,6 +2500,21 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  border-color:var(--line);
 }
 [data-theme="cafe-sterna"] dialog{box-shadow:inset 0 0 0 3px #41283791,0 12px 40px #21121a60}
+[data-theme="cafe-sterna"] :is(.player-panel,.player-panel.cutscene-panel){
+ color:var(--ink);
+ background:linear-gradient(135deg,#654038db,#592c43e3 68%,#482c38eb);
+ border-color:var(--line);
+ box-shadow:0 15px 36px #2c19284d,inset 0 1px 0 #ffd4c522;
+}
+[data-theme="cafe-sterna"] .player .story{
+ background:#4828386b;
+ border-color:var(--line);
+}
+[data-theme="cafe-sterna"] .player-five :is(.field input,.field textarea,.data-code){
+ background:#361f2ad9;
+ border-color:var(--line);
+ color:var(--ink);
+}
 [data-theme="cafe-sterna"] .player-five :is(.section-location,.tab-heading,.storybody,.cutscene-body,.customization-heading,.transfer-section){
  text-shadow:0 1px 3px #24131d,0 0 8px #24131d99;
 }
@@ -2602,47 +2614,6 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  .cafe-dream-haze,.cafe-ornament-frame::before,.cafe-ornament-frame::after{animation:none}
 }
 
-/* Leave a clear stretch of cafe below the ordinary document-flow tab panel. */
-#app:has(> .cafe-floor-stage) .cafe-sterna-world{
- --cafe-photo-shade:linear-gradient(90deg,#321c29b5,#321c29a6 45%,#321c2940 66%,transparent 81%);
-}
-#app:has(> .cafe-floor-stage) .cafe-sterna-world::before{filter:blur(2.5px) saturate(.94)}
-#app:has(> .cafe-floor-stage) > .player-five{
- margin-bottom:0;
-}
-#app:has(> .cafe-floor-stage) > .player-five:has(+ .thought-limit-page){padding-bottom:0}
-#app:has(> .cafe-floor-stage) > .thought-limit-page ~ .game-footer{
- padding-bottom:calc(86px + env(safe-area-inset-bottom));
-}
-#app:has(> .cafe-floor-stage):has(> .thought-limit-page) .cafe-ornament-frame{
+.cafe-sterna-world:has(~ .thought-limit-page) .cafe-ornament-frame{
  bottom:calc(74px + env(safe-area-inset-bottom));
-}
-.cafe-floor-stage{
- position:relative;
- width:min(100%,1320px);
- height:clamp(108px,23dvh,212px);
- margin:0 auto;
-}
-.cafe-floor-characters{
- position:absolute;
- inset:15% max(3%,12px) 8%;
-}
-@media(min-width:1100px){
- #app:has(> .cafe-floor-stage) > .player-five{
-  margin-inline:max(16px,calc((100% - 1240px)/2)) auto;
- }
-}
-@media(max-width:600px){
- .cafe-floor-stage{height:clamp(112px,26dvh,230px)}
- #app:has(> .cafe-floor-stage) .cafe-sterna-world{
-  --cafe-photo-position:79% bottom;
-  --cafe-photo-size:auto 44%;
-  --cafe-focus-position:73% 77%;
-  --cafe-photo-shade:linear-gradient(180deg,#422934 56%,#422934a8 63%,transparent 73%);
-  background:#422934;
- }
- #app:has(> .cafe-floor-stage) .cafe-sterna-world::after{background:var(--cafe-photo-shade)}
-}
-@media(max-height:510px){
- .cafe-floor-stage{height:clamp(56px,20dvh,96px)}
 }
