@@ -412,7 +412,7 @@ actions['race-option']('immortal');assert.equal(save.build.thoughtLimit,0);asser
  actions['set-theme']('cafe-sterna');
  assert.ok($('#app').innerHTML.includes('cafe-sterna-world'));
  assert.ok($('#app').innerHTML.includes('cafe-photo-focus'));
- assert.ok($('#app').innerHTML.includes('cafe-floor-counter'));
+ assert.ok($('#app').innerHTML.includes('cafe-floor-characters'));
  save.events=save.events.filter(id=>id!=='cafe-sterna-visit');
  render();assert.equal(preferences.theme,'rain');
  const trainTheme=themeChoices.find(theme=>theme.id==='velvet-train');

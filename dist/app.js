@@ -268,7 +268,7 @@ function cafeSternaWeather(){
 }
 function cafeSternaFloorUI(){
  if(activeTheme().id!=='cafe-sterna')return '';
- return '<div class="cafe-floor-stage" aria-hidden="true"><div class="cafe-floor-counter"></div><div class="cafe-floor-characters"></div></div>';
+ return '<div class="cafe-floor-stage" aria-hidden="true"><div class="cafe-floor-characters"></div></div>';
 }
 document.addEventListener('animationiteration',e=>{
  if(e.animationName!=='velvet-train-twinkle'||!e.target.classList.contains('velvet-train-star'))return;
