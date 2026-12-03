@@ -2497,12 +2497,29 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  box-shadow:0 0 11px #e8beff74;
 }
 [data-theme="cafe-sterna"] :is(.start-description,.start-import,.continue-note,.start-kicker){color:var(--ink)}
-[data-theme="cafe-sterna"] :is(.player-panel,.player-panel.cutscene-panel,dialog,.game-header,.customization-dialog .custom-popup-heading){
+[data-theme="cafe-sterna"] :is(dialog,.game-header,.customization-dialog .custom-popup-heading){
  color:var(--ink);
  background:var(--cafe-upholstery);
  border-color:var(--line);
 }
-[data-theme="cafe-sterna"] :is(.player-panel,dialog){box-shadow:inset 0 0 0 3px #41283791,0 12px 40px #21121a60}
+[data-theme="cafe-sterna"] dialog{box-shadow:inset 0 0 0 3px #41283791,0 12px 40px #21121a60}
+[data-theme="cafe-sterna"] :is(.player-panel,.player-panel.cutscene-panel){
+ color:var(--ink);
+ background:none;
+ border-color:transparent;
+ box-shadow:none;
+ -webkit-backdrop-filter:none;
+ backdrop-filter:none;
+}
+[data-theme="cafe-sterna"] .player .story{
+ background:none;
+ border-color:transparent;
+ box-shadow:none;
+}
+[data-theme="cafe-sterna"] .player-five :is(.section-location,.tab-heading,.storybody,.cutscene-body,.customization-heading,.transfer-section){
+ text-shadow:0 1px 3px #24131d,0 0 8px #24131d99;
+}
+[data-theme="cafe-sterna"] .player-five :is(.field,.hint,.tab-heading p){color:var(--ink)}
 [data-theme="cafe-sterna"] dialog::backdrop{background:#39202ab8}
 [data-theme="cafe-sterna"] :is(.race-choice,.race-modifiers button,.race-division-options button,.custom-category,.identity-stat,.player .choice){
  background-color:#693b49aa;
@@ -2514,19 +2531,6 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  border-color:#ecc6ad8f;
 }
 [data-theme="cafe-sterna"] :is(.start-button span:last-child,.custom-category-mark,.nav-arrow){color:var(--green)}
-[data-theme="cafe-sterna"] :is(.identity-trait,.race-reveal,.tab-heading){position:relative}
-[data-theme="cafe-sterna"] :is(.identity-trait,.race-reveal,.tab-heading)::after{
- content:"";
- position:absolute;
- top:4px;
- right:5px;
- width:min(44%,105px);
- aspect-ratio:460/98;
- pointer-events:none;
- background:var(--cafe-vine) center/contain no-repeat;
- opacity:.62;
-}
-[data-theme="cafe-sterna"] .tab-heading::after{top:auto;bottom:0;width:min(40%,188px);opacity:.74}
 .theme-namecard[data-preview="cafe-sterna"]{color:#fff4ec;border-color:#dabcda8a}
 .theme-namecard[data-preview="cafe-sterna"] .theme-card-art{background:#51343c}
 .theme-namecard[data-preview="cafe-sterna"] .theme-card-city{
@@ -2643,7 +2647,7 @@ body:has(#app > .cafe-floor-stage){overflow:hidden}
 }
 #app:has(> .cafe-floor-stage) > .game-footer{display:none}
 #app:has(> .cafe-floor-stage) .cafe-sterna-world{
- --cafe-photo-shade:linear-gradient(90deg,#321c2988,transparent 80%);
+ --cafe-photo-shade:linear-gradient(90deg,#321c29b5,#321c29a6 45%,#321c2940 66%,transparent 81%);
 }
 #app:has(> .cafe-floor-stage) .cafe-sterna-world::before{filter:blur(2.5px) saturate(.94)}
 #app:has(> .cafe-floor-stage) > .thought-limit-page{
@@ -2651,6 +2655,9 @@ body:has(#app > .cafe-floor-stage){overflow:hidden}
  position:relative;
  padding-top:6px;
  padding-bottom:calc(6px + env(safe-area-inset-bottom));
+}
+#app:has(> .cafe-floor-stage):has(> .thought-limit-page) .cafe-ornament-frame{
+ bottom:calc(60px + env(safe-area-inset-bottom));
 }
 .cafe-floor-stage{
  grid-area:cafe-floor;
