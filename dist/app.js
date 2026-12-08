@@ -1211,7 +1211,7 @@ function updateMysticSample(input){
  const stage=levels?.[level-1],row=input.closest('.mystic-sample');
  input.setAttribute('aria-valuetext',mysticSampleValueText(level,stage));
  input.parentElement.style.setProperty('--identity-stat-level',String(level));
- row.querySelector('output').value=String(level);
+ row.querySelector('output').value=mysticSampleRanks[level-1];
  if(stage){
   row.querySelector('.mystic-sample-detail').innerHTML=mysticSampleStageUI(stage);
   refreshBuildingPoints();
@@ -1254,6 +1254,7 @@ function finishMysticProposal(confirmed){
  $('#mysticProposalRecord').focus({preventScroll:true});
  refreshBuildingPoints();
 }
+const mysticSampleRanks=['I','II','III','IV','V','VI'];
 function mysticSampleValueText(level,stage){
  return stage?`${level}단계 · ${stage.name}`:`${level}단계`;
 }
@@ -1274,7 +1275,7 @@ function mysticProposalRecordUI(){
       <input type="range" id="${controlId}" data-mystic-sample="${id}" min="1" max="${max}" step="1" value="${level}" aria-valuetext="${esc(mysticSampleValueText(level,stage))}"${stage?` aria-describedby="${controlId}-detail"`:''}>
       <span class="identity-stat-segments" aria-hidden="true">${statBarSegments(1,max)}</span>
      </div>
-     <output for="${controlId}" aria-hidden="true">${level}</output>
+     <output for="${controlId}" aria-hidden="true">${mysticSampleRanks[level-1]}</output>
      ${stage?`<div id="${controlId}-detail" class="mystic-sample-detail">${mysticSampleStageUI(stage)}</div>`:''}
     </div>`;
    }).join('')}

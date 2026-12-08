@@ -2166,7 +2166,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 }
 .mystic-sample{
  display:grid;
- grid-template-columns:3.5em minmax(0,1fr) 1.2em;
+ grid-template-columns:3.5em minmax(0,1fr) 2em;
  align-items:center;
  gap:6px;
  color:var(--ink);

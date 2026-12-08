@@ -22,7 +22,14 @@ export const mysticSampleDefinitions=[
   {name:'촉발',cost:50,description:'암시를 유도하는 가벼운 행동으로 신비술을 이끌어낸다.'},
   {name:'유발',cost:80,description:'생각을 통해 신비술을 이끌어낸다.'}
  ]},
- {id:'power',name:'위력'},
+ {id:'power',name:'위력',levels:[
+  {name:'약함',description:'경우에 따라 업무용으로도 부적합하다.'},
+  {name:'조금 약함',description:'업무용으로는 가장 적합한 단계다.'},
+  {name:'보통',description:'본격적으로 전투에 영향을 주는 단계이다.'},
+  {name:'강함',description:'전투에 매우 치명적으로 작용하는 단계이다.'},
+  {name:'천재지변',description:'신비술 자체가 국소적인 자연재해로 작용한다.'},
+  {name:'규격 외',description:'단순한 사회의 단계에서 통제할 수 없다.'}
+ ]},
  {id:'influence',name:'영향력'},
  {id:'cost',name:'대가'}
 ];
