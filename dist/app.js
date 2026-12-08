@@ -454,14 +454,12 @@ function cafeSternaTouchImpact(event){
  const seal=appendTouchImpact(...origin,'cafe-touch','<i class="cafe-touch-seal"></i>',0);
  const fadeTimer=setTimeout(()=>seal.remove(),800);
  const scatter=()=>{
-  const start=Math.random()*Math.PI*2;
-  const particles=Array.from({length:8},(_,i)=>{
-   const angle=start+i*Math.PI/4,distance=22+Math.random()*32;
-   const dx=Math.round(Math.cos(angle)*distance),dy=Math.round(Math.sin(angle)*distance-8);
-   const delay=Math.round(Math.random()*95);
-   return `<i class="cafe-particle ${i%2?'cafe-particle-star':'cafe-particle-heart'}" style="--cafe-dx:${dx}px;--cafe-dy:${dy}px;--cafe-size:${7+i%3*2}px;--cafe-delay:${delay}ms"></i>`;
-  }).join('');
-  appendTouchImpact(...origin,'cafe-touch',particles,820);
+  const right=[[0,-22],[10,-34],[23,-39],[36,-34],[44,-21],[42,-6],[32,10],[18,24],[0,38]];
+  const left=right.slice(1,-1).reverse().map(([x,y])=>[-x,y]);
+  const particles=[...right,...left].map(([x,y],i)=>
+   `<i class="cafe-particle" style="--cafe-dx:${x}px;--cafe-dy:${y}px;--cafe-size:${6+i%3*2}px"></i>`
+  ).join('');
+  appendTouchImpact(...origin,'cafe-touch',particles,660);
  };
  scatter();
  let timer;
@@ -470,7 +468,7 @@ function cafeSternaTouchImpact(event){
    clearTimeout(fadeTimer);
    seal.classList.add('cafe-seal-held','touch-impact-persistent');
    scatter();
-   timer=setInterval(scatter,365);
+   timer=setInterval(scatter,550);
   },
   release(){
    if(!seal.classList.contains('cafe-seal-held'))return;

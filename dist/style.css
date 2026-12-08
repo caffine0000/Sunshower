@@ -2392,7 +2392,6 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  --cafe-art:url('assets/cafe-sterna.webp');
  --cafe-seal:url('assets/cafe-sterna-seal.svg');
  --cafe-vine:url('assets/cafe-sterna-vine.svg');
- --cafe-heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 17.5 2.8 10C-2 4.5 5.8-.6 10 5 14.2-.6 22 4.5 17.2 10Z'/%3E%3C/svg%3E");
 }
 :root[data-theme="cafe-sterna"]{
  --paper:#352326;
@@ -2588,17 +2587,17 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  top:0;
  width:var(--cafe-size);
  aspect-ratio:1;
- color:#e3c0ff;
- filter:drop-shadow(0 0 3px currentColor);
- animation:cafe-particle-scatter .64s var(--cafe-delay) cubic-bezier(.16,.69,.36,1) both;
+ color:#f3d9ff;
+ filter:drop-shadow(0 0 3px #ddacff) drop-shadow(0 0 6px #c18bf2);
+ animation:cafe-particle-scatter .6s ease-out both;
 }
-.cafe-particle-heart{color:#ffd0e5}
-.cafe-particle-heart::before{mask:var(--cafe-heart) center/contain no-repeat}
-.cafe-particle-star::before{clip-path:var(--four-point-star-shape)}
+.cafe-particle:nth-child(3n){color:#ffe2ee}
+.cafe-particle::before{clip-path:var(--four-point-star-shape)}
 @keyframes cafe-particle-scatter{
  0%{opacity:0;transform:translate(-50%,-50%) scale(.28)}
- 20%{opacity:.94}
- 100%{opacity:0;transform:translate(-50%,-50%) translate(var(--cafe-dx),var(--cafe-dy)) rotate(32deg) scale(.57)}
+ 18%{opacity:.94}
+ 49%,70%{opacity:1;transform:translate(-50%,-50%) translate(var(--cafe-dx),var(--cafe-dy))}
+ 100%{opacity:0;transform:translate(-50%,-50%) translate(calc(var(--cafe-dx) * 1.12),calc(var(--cafe-dy) * 1.12)) scale(.58)}
 }
 @media(max-width:600px) and (orientation:portrait){
  .cafe-sterna-world{
