@@ -269,9 +269,47 @@ function cafeSternaPeriod(hour){
  return hour<12?'morning':'lunch';
 }
 const cafeSternaSessionPeriod=cafeSternaPeriod(new Date().getHours());
+const cafeStaffArtwork=Array.from({length:56},(_,index)=>
+ `assets/cafe-staff/staff-${String(index+1).padStart(2,'0')}.webp`
+);
+const cafeStaffSeen=new Set();
+let cafeStaffOrder;
 function cafeSternaWeather(){
- return `<div class="weather-world cafe-sterna-world" data-period="${cafeSternaSessionPeriod}" aria-hidden="true"><div class="cafe-photo-focus"></div><div class="cafe-dream-haze"></div><div class="cafe-ornament-frame"></div></div>`;
+ return `<div class="weather-world cafe-sterna-world" data-period="${cafeSternaSessionPeriod}" aria-hidden="true"><div class="cafe-photo-focus"></div><div class="cafe-dream-haze"></div><div class="cafe-ornament-frame"></div></div><div class="cafe-staff-stage" aria-hidden="true"></div>`;
 }
+function syncCafeStaff(){
+ const stage=$('#app .cafe-staff-stage');
+ if(!stage||!cafeStaffArtwork.length)return;
+ if(!cafeStaffOrder){
+  cafeStaffOrder=[...cafeStaffArtwork];
+  for(let i=cafeStaffOrder.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [cafeStaffOrder[i],cafeStaffOrder[j]]=[cafeStaffOrder[j],cafeStaffOrder[i]];
+  }
+ }
+ const visible=Math.min(cafeStaffOrder.length,6,Math.max(2,Math.floor((stage.clientWidth+80)/180)));
+ while(stage.childElementCount>visible)stage.lastElementChild.remove();
+ for(let i=stage.childElementCount;i<visible;i++){
+  const src=cafeStaffOrder[i],sprite=document.createElement('div'),img=document.createElement('img');
+  sprite.className='cafe-staff-sprite';
+  sprite.style.setProperty('--staff-delay',`${i*85}ms`);
+  sprite.style.setProperty('--staff-cycle',`${(2.55+(i%3)*.33).toFixed(2)}s`);
+  img.alt='';
+  img.decoding='async';
+  img.draggable=false;
+  if(!cafeStaffSeen.has(src)){
+   img.addEventListener('load',()=>{
+    if(!sprite.isConnected||cafeStaffSeen.has(src))return;
+    cafeStaffSeen.add(src);
+    sprite.classList.add('cafe-staff-arriving');
+   },{once:true});
+  }
+  sprite.appendChild(img);
+  stage.appendChild(sprite);
+  img.src=src;
+ }
+}
+window.addEventListener?.('resize',syncCafeStaff,{passive:true});
 document.addEventListener('animationiteration',e=>{
  if(e.animationName!=='velvet-train-twinkle'||!e.target.classList.contains('velvet-train-star'))return;
  e.target.style.cssText=velvetTrainStarStyle(velvetTrainStarColors[Math.floor(Math.random()*velvetTrainStarColors.length)]);
@@ -282,7 +320,7 @@ function runeInscription(){return `<div class="rune-ornament" role="img" aria-la
 function cipherNote(){const phrase='O r^!>&[+na ne dece arcele le arcadia';return `<div class="cipher-note" role="img" aria-label="${esc(phrase)}">${phrase.split(' ').map((word,i)=>`<span class="cipher-word ${i===1?'corrupted-word':''}">${geometricGlyphs(word)}${i===1?'<span class="glitch-slice">'+geometricGlyphs(word)+'</span>':''}</span>`).join('')}</div>`}
 
 function startUI(){const hasProgress=save.build.completed||save.history.length||save.build.name||save.build.cutscene?.scene!=='opening';return `<main class="start-screen">${runeInscription()}<div class="start-top"><span class="edition">SUNSHOWER / CURTAIN WALL</span><span class="weather-status" aria-label="현재 버전"><i></i> v${APP_VERSION}</span></div><section class="start-card"><div class="title-rule"></div><p class="start-kicker">AN INTERACTIVE STORY</p><h1 class="start-title"><img src="assets/sunshower-umbrella-vine.webp" alt="여우비와 커튼월" width="1254" height="1254" fetchpriority="high"></h1><p class="start-description">이유없는 비처럼 살아가며 운다.</p><button class="start-button" data-action="enter"><span>${hasProgress?'이야기 이어가기':'이야기 시작하기'}</span><span aria-hidden="true">↗</span></button>${hasProgress?'<p class="continue-note">수사관 데이터 감지됨</p>':''}<button class="start-import" data-action="open-transfer">저장한 데이터로 시작하기 <span>→</span></button></section><div class="start-bottom"><span>선택한다는 것은 살아간다는 것이다</span><span class="window-coordinate">Arcadia_Area1-Sapis_Enig.Asso</span></div><div class="window-caption" aria-hidden="true">THROUGH THE GLASS<br><span>A WORLD OF YOUR CHOICES</span></div></main>`}
-function render(){applyPreferences();if(repairCardTheme())put(playerSaveKey(),save);if(!canOpenPlayerTab(playerTab))playerTab='building';nameCompositionActive=false;const stage=screen==='game'&&playerTab==='building'&&!save.build.completed?buildingPosition(project,save.build).stage:null,impact=stage?.entryEffect==='white-impact'&&renderedBuildingScene!==stage.id;renderedBuildingScene=stage?.id||null;const state=replay(project,save);document.title='여우비와 커튼월';$('#app').innerHTML=weather()+(screen==='start'?settingsButton('start-settings')+startUI():`<header class="game-header"><div class="game-brand"><button class="menu-toggle" data-action="menu" aria-label="다섯 탭 메뉴 열기" aria-haspopup="dialog" aria-expanded="false"><span></span><span></span></button><button class="wordmark" data-action="title-screen">여우비와 커튼월<small>SUNSHOWER & CURTAIN WALL</small></button></div><div class="header-state">${settingsButton()}<button class="home-button" data-action="title-screen" aria-label="시작 화면으로">↗</button></div></header>`+playerUI(state)+`<footer class="game-footer"><span>여우비와 커튼월</span><span>YOUR CHOICES, LIKE RIPPLES IN THE RAIN.</span></footer>`)+(impact?'<div class="scene-white-impact" aria-hidden="true"><i></i></div>':'');syncThoughtHelperLayer()}
+function render(){applyPreferences();if(repairCardTheme())put(playerSaveKey(),save);if(!canOpenPlayerTab(playerTab))playerTab='building';nameCompositionActive=false;const stage=screen==='game'&&playerTab==='building'&&!save.build.completed?buildingPosition(project,save.build).stage:null,impact=stage?.entryEffect==='white-impact'&&renderedBuildingScene!==stage.id;renderedBuildingScene=stage?.id||null;const state=replay(project,save);document.title='여우비와 커튼월';$('#app').innerHTML=weather()+(screen==='start'?settingsButton('start-settings')+startUI():`<header class="game-header"><div class="game-brand"><button class="menu-toggle" data-action="menu" aria-label="다섯 탭 메뉴 열기" aria-haspopup="dialog" aria-expanded="false"><span></span><span></span></button><button class="wordmark" data-action="title-screen">여우비와 커튼월<small>SUNSHOWER & CURTAIN WALL</small></button></div><div class="header-state">${settingsButton()}<button class="home-button" data-action="title-screen" aria-label="시작 화면으로">↗</button></div></header>`+playerUI(state)+`<footer class="game-footer"><span>여우비와 커튼월</span><span>YOUR CHOICES, LIKE RIPPLES IN THE RAIN.</span></footer>`)+(impact?'<div class="scene-white-impact" aria-hidden="true"><i></i></div>':'');syncCafeStaff();syncThoughtHelperLayer()}
 const investigatorTabs=[
  {id:'building',icon:'assets/menu-building-3d64ae3ead.png',label:'인적 정보',quote:'나라는 건 어떻게 증명되는가?',description:'수사관의 프로필을 설정합니다'},
  {id:'story',icon:'assets/menu-story-d09b624afb.png',label:'진술 내용',quote:'누가, 언제, 어디서, 무엇을, 어떻게, 왜.',description:'수사관의 사건 기록을 살펴봅니다'},
