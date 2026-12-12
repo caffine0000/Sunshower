@@ -2728,7 +2728,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
   radial-gradient(ellipse 60% 36% at 95% 26%,#5a3aab85,transparent),
   linear-gradient(152deg,#080718,#1c1041 52%,#090820);
 }
-#magicTree[open]{animation:magic-unfold 1.25s ease-in-out both}
+#magicTree[open]{animation:magic-unfold .8s ease-in-out both}
 #magicTree::backdrop{background:#0f0629b0}
 #magicTree form{display:flex;gap:10px;position:absolute;top:max(20px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right))}
 #magicTree form button{
@@ -2784,22 +2784,29 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  background:linear-gradient(155deg,#271940 44%,#ac8fdb 45%,#342254 70%);
 }
 .magic-node::after{inset:6px;background:radial-gradient(circle at 50% 36%,#654486,#23163e 76%)}
-.magic-node img{width:45%;filter:brightness(0) invert(1) drop-shadow(0 0 8px #dfaaff)}
-#magicRootTitle{
- font:500 clamp(22px,3vmin,28px)/1.3 'Gowun Batang',serif;
- color:white;letter-spacing:.18em;text-indent:.18em;text-shadow:0 0 10px #d9afff;
-}
+.magic-node img{width:76%;height:auto;filter:brightness(0) invert(1) drop-shadow(0 0 8px #dfaaff)}
+.magic-anchor:has(.magic-node[aria-expanded=true]){max-width:29vw}
 #magicTree .magic-node:is(:hover,:focus-visible,[aria-expanded=true]){background:#fff}
-.magic-core.is-active{filter:drop-shadow(0 0 15px #cd98ff) drop-shadow(0 0 26px #9951ff)}
-#magicTree .is-active .magic-node{background:#ffedac}
+.magic-core.is-active{
+ position:relative;filter:drop-shadow(0 0 9px #ffde8ba8) drop-shadow(0 0 23px #a66aff);
+}
+.magic-core.is-active::after{
+ content:"";position:absolute;pointer-events:none;bottom:0;left:50%;
+ transform:translate(-50%,28%);width:clamp(23px,4vmin,32px);aspect-ratio:1;
+ border-radius:50%;border:2px solid #fff3c9;box-shadow:0 0 12px #ffdd88a6;
+ background:#ffde88 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5L19 7' fill='none' stroke='%23311a52' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat;
+}
+#magicTree .magic-core.is-active .magic-node{background:#ffe696}
+.is-active .magic-node::before{inset:4px;background:#603d72}
 .is-active .magic-node::after{background:radial-gradient(circle at 50% 38%,#c79bff,#733ab2 53%,#3f1f68)}
 @media(prefers-reduced-motion:no-preference){
  .is-active .magic-node{animation:magic-ignite .8s ease-out}
 }
 @keyframes magic-ignite{30%{filter:brightness(2.4)}}
 #magicDetails{
- position:absolute;left:calc(100% + 26px);top:50%;transform:translateY(-50%);
- width:min(300px,calc(100vw - 36px));padding:21px;scroll-margin:18px;
+ position:absolute;left:100%;margin-left:min(4vw,36px);top:50%;transform:translateY(-50%);
+ width:min(320px,58vw);padding:clamp(13px,3.8vw,21px);
+ max-height:calc(100dvh - 144px);overflow:auto;overscroll-behavior:contain;
  border:1px solid #dac2ff87;border-radius:12px;color:#efe6ff;
  background:linear-gradient(140deg,#2f2050fa,#130e2afa);text-align:left;user-select:text;cursor:auto;
 }
@@ -2811,8 +2818,12 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  background:linear-gradient(115deg,#5b3888,#442b71);color:#fff;font-weight:600;
 }
 #magicDetails .magic-activate:disabled{opacity:1;color:#ffe4a1;background:#302448;cursor:default}
-@media(max-width:840px) and (orientation:portrait){
- #magicDetails{left:50%;top:calc(100% + 18px);transform:translateX(-50%)}
+@media(prefers-reduced-motion:no-preference){
+ #magicDetails:not([hidden]){animation:magic-panel-in .45s cubic-bezier(.22,.78,.24,1) both}
+}
+@keyframes magic-panel-in{
+ from{opacity:0;transform:translate(40px,-50%)}
+ to{opacity:1;transform:translate(0,-50%)}
 }
 #magicReveal{
  position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
@@ -2868,5 +2879,5 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  100%{filter:blur(0);transform:none}
 }
 @media(prefers-reduced-motion:reduce){
- #magicTree[open],#magicRootTitle,.magic-stars i{animation:none}
+ #magicTree[open],.magic-stars i{animation:none}
 }

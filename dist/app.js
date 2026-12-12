@@ -1415,7 +1415,7 @@ async function openMagicTree(){
  const sky=document.createElement('dialog');
  sky.id='magicTree';
 
- sky.setAttribute('aria-labelledby','magicRootTitle');
+ sky.setAttribute('aria-label','마법 지도');
  const stars=Array.from({length:260},(_,i)=>{
   const size=i%13===0?7:1+Math.random()*1.6;
   return `<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;width:${size}px;animation-delay:-${Math.random()*5}s"></i>`;
@@ -1428,7 +1428,6 @@ async function openMagicTree(){
     <div class="magic-anchor">
      <div class="magic-core"><button type="button" class="magic-node" data-node="magic" aria-expanded="false" aria-controls="magicDetails">
       <img src="${tier.image}" draggable="false" alt="">
-      <span id="magicRootTitle">마법</span>
      </button></div>
      <section id="magicDetails" hidden aria-labelledby="magicDetailsTitle">
       <h3 id="magicDetailsTitle">마법</h3>
@@ -1466,15 +1465,16 @@ async function openMagicTree(){
  function showDetails(open){
   details.hidden=!open;
   node.setAttribute('aria-expanded',String(open));
-  if(open)details.scrollIntoView({block:'nearest',inline:'nearest',behavior:motion.matches?'instant':'smooth'});
+  if(open)centerMap(true);
  }
  node.addEventListener('click',()=>showDetails(details.hidden));
  viewport.addEventListener('click',event=>{
   if(!event.target.closest('.magic-anchor'))showDetails(false);
  });
  function centerMap(smooth=false){
+  const offset=details.hidden?0:(details.offsetLeft+details.offsetWidth-node.offsetWidth)/2;
   viewport.scrollTo({
-   left:(viewport.scrollWidth-viewport.clientWidth)/2,
+   left:(viewport.scrollWidth-viewport.clientWidth)/2+offset,
    top:(viewport.scrollHeight-viewport.clientHeight)/2,
    behavior:smooth&&!motion.matches?'smooth':'instant'
   });
@@ -1507,7 +1507,12 @@ async function openMagicTree(){
   }
  });
  viewport.addEventListener('lostpointercapture',()=>viewport.classList.remove('dragging'));
+ const resizeMap=new ResizeObserver(()=>{
+  if(!details.hidden)centerMap();
+ });
+ resizeMap.observe(viewport);
  sky.addEventListener('close',()=>{
+  resizeMap.disconnect();
   sky.remove();
   button.focus({preventScroll:true});
  },{once:true});
