@@ -1425,10 +1425,18 @@ async function openMagicTree(){
    <div class="magic-map">
     <div class="magic-stars" aria-hidden="true">${stars}</div>
     <div class="magic-orbits" aria-hidden="true"></div>
-    <article class="magic-node" data-node="magic" style="left:50%;top:50%">
-     <img src="${tier.image}" draggable="false" alt="">
-     <h2 id="magicRootTitle">${titleEcho('MAGIC')}마법</h2>
-    </article>
+    <div class="magic-anchor">
+     <div class="magic-core"><button type="button" class="magic-node" data-node="magic" aria-expanded="false" aria-controls="magicDetails">
+      <img src="${tier.image}" draggable="false" alt="">
+      <span id="magicRootTitle">마법</span>
+     </button></div>
+     <section id="magicDetails" hidden aria-labelledby="magicDetailsTitle">
+      <h3 id="magicDetailsTitle">마법</h3>
+      <span>사고 할당량: 0</span>
+      <p>'신비술'은 무질서하고 미지적인 힘이다. 그것을 자신을 통해 고찰하고 규정하는 것이 '마법'이라고 할 수 있다.</p>
+      <button type="button" class="magic-activate">노드 활성화</button>
+     </section>
+    </div>
    </div>
   </div>
   <form method="dialog">
@@ -1436,12 +1444,60 @@ async function openMagicTree(){
    <button aria-label="권한으로 돌아가기">✕</button>
   </form>`;
  const viewport=sky.querySelector('.magic-viewport');
- function centerMap(){
-  viewport.scrollTo((viewport.scrollWidth-viewport.clientWidth)/2,(viewport.scrollHeight-viewport.clientHeight)/2);
+ const node=sky.querySelector('.magic-node');
+ const details=sky.querySelector('#magicDetails');
+ const activate=sky.querySelector('.magic-activate');
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ function syncCore(){
+  const active=save.build.magicCoreActive;
+  node.parentElement.classList.toggle('is-active',active);
+  node.setAttribute('aria-label',active?'마법, 활성화됨':'마법');
+  activate.disabled=active;
+  activate.textContent=active?'활성화 완료':'노드 활성화';
  }
- sky.querySelector('.magic-center').addEventListener('click',centerMap);
+ syncCore();
+ activate.addEventListener('click',()=>{
+  if(save.build.magicCoreActive||authorizationLocked(tier))return;
+  const next={...save,build:{...save.build,magicCoreActive:true}};
+  if(!put(playerSaveKey(),next))return;
+  save=next;
+  syncCore();
+ });
+ function showDetails(open){
+  details.hidden=!open;
+  node.setAttribute('aria-expanded',String(open));
+  if(open)details.scrollIntoView({block:'nearest',inline:'nearest',behavior:motion.matches?'instant':'smooth'});
+ }
+ node.addEventListener('click',()=>showDetails(details.hidden));
+ viewport.addEventListener('click',event=>{
+  if(!event.target.closest('.magic-anchor'))showDetails(false);
+ });
+ function centerMap(smooth=false){
+  viewport.scrollTo({
+   left:(viewport.scrollWidth-viewport.clientWidth)/2,
+   top:(viewport.scrollHeight-viewport.clientHeight)/2,
+   behavior:smooth&&!motion.matches?'smooth':'instant'
+  });
+ }
+ sky.querySelector('.magic-center').addEventListener('click',()=>{
+  showDetails(false);
+  centerMap(true);
+ });
+ async function closeMap(event){
+  event.preventDefault();
+  if(sky.classList.contains('closing'))return;
+  sky.classList.add('closing');
+  const iris=sky.getAnimations().find(animation=>animation.animationName==='magic-unfold');
+  if(iris){
+   iris.reverse();
+   await Promise.allSettled([iris.finished]);
+  }
+  sky.close();
+ }
+ sky.addEventListener('cancel',closeMap);
+ sky.querySelector('form').addEventListener('submit',closeMap);
  viewport.addEventListener('pointerdown',event=>{
-  if(event.pointerType!=='mouse'||event.button!==0)return;
+  if(event.pointerType!=='mouse'||event.button!==0||event.target.closest('.magic-anchor'))return;
   viewport.setPointerCapture(event.pointerId);
   viewport.classList.add('dragging');
  });
