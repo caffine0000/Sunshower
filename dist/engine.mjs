@@ -400,7 +400,10 @@ export function mysticThoughtCost({mysticProposal,mysticSamples}){
 }
 
 export const magicNodes=[
- {id:'magic',cost:0,requires:[]}
+ {id:'magic',name:'마법',cost:0,requires:[],
+  description:"'신비술'은 무질서하고 미지적인 힘이다. 그것을 자신을 통해 고찰하고 규정하는 것이 '마법'이라고 할 수 있다."},
+ {id:'emission',name:'방출',cost:50,requires:['magic'],
+  description:'기초적인 마법의 형태. 체내에 받아들인 마력을 마법의 형태로 변환해 밖으로 내보낸다.'}
 ];
 export function canUseMagic(mysticCost,perks){
  return mysticCost>=200||perks.includes('authorization-magic');

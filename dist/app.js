@@ -1490,7 +1490,7 @@ async function openMagicTree(){
  const button=$('.magic-entry');
  const firstVisit=!save.build.magicRevealed;
  if(firstVisit&&!await revealMagic(button,tier))return;
- const core=magicNodes.find(item=>item.id==='magic');
+ let selectedNode=null;
  const sky=document.createElement('dialog');
  sky.id='magicTree';
 
@@ -1504,19 +1504,22 @@ async function openMagicTree(){
    <div class="magic-map">
     <div class="magic-stars" aria-hidden="true">${stars}</div>
     <div class="magic-orbits" aria-hidden="true"></div>
-    <div class="magic-anchor">
-     <div class="magic-core">
-      <div class="magic-gold-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
-      <button type="button" class="magic-node" data-node="magic" aria-expanded="false" aria-controls="magicDetails">
-      <img src="${tier.image}" draggable="false" alt="">
-     </button></div>
-    </div>
+    <div class="magic-link" aria-hidden="true" hidden></div>
+    ${magicNodes.map(({id,name})=>`
+     <div class="magic-anchor" data-anchor="${id}" hidden>
+      <div class="magic-core">
+       <div class="magic-gold-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+       <button type="button" class="magic-node" data-node="${id}" aria-expanded="false" aria-controls="magicDetails">
+        ${id==='magic'?`<img src="${tier.image}" draggable="false" alt="">`:esc(name)}
+       </button>
+      </div>
+     </div>`).join('')}
    </div>
   </div>
   <section id="magicDetails" inert aria-labelledby="magicDetailsTitle">
-      <h3 id="magicDetailsTitle">마법</h3>
-      <span>사고 할당량: ${core.cost}</span>
-      <p>'신비술'은 무질서하고 미지적인 힘이다. 그것을 자신을 통해 고찰하고 규정하는 것이 '마법'이라고 할 수 있다.</p>
+      <h3 id="magicDetailsTitle"></h3>
+      <span></span>
+      <p></p>
       <button type="button" class="magic-activate">노드 활성화</button>
   </section>
   ${buildingPointsUI('magic')}
@@ -1525,51 +1528,70 @@ async function openMagicTree(){
    <button aria-label="권한으로 돌아가기">✕</button>
   </form>`;
  const viewport=sky.querySelector('.magic-viewport');
- const node=sky.querySelector('.magic-node');
+ const link=sky.querySelector('.magic-link');
  const details=sky.querySelector('#magicDetails');
  const activate=sky.querySelector('.magic-activate');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
- function syncCore(){
-  const active=save.build.activeMagicNodes.includes(core.id);
-  node.parentElement.classList.toggle('is-active',active);
-  node.setAttribute('aria-label',active?'마법, 활성화됨':'마법');
-  activate.textContent=active?'노드 활성화 취소':'노드 활성화';
+ const anchors=new Map([...sky.querySelectorAll('.magic-anchor')].map(el=>[el.dataset.anchor,el]));
+ function syncNodes(animate=false){
+  const active=save.build.activeMagicNodes;
+  for(const item of magicNodes){
+   const anchor=anchors.get(item.id);
+   const node=anchor.querySelector('button');
+   const available=item.requires.every(id=>active.includes(id));
+   const enabled=active.includes(item.id);
+   if(item.id==='emission'){
+    const appearing=animate&&anchor.hidden&&available;
+    link.hidden=!available;
+    link.classList.toggle('connecting',appearing);
+    anchor.classList.toggle('appearing',appearing);
+   }
+   anchor.hidden=!available;
+   node.parentElement.classList.toggle('is-active',enabled);
+   node.setAttribute('aria-label',enabled?item.name+', 활성화됨':item.name);
+   node.setAttribute('aria-expanded',String(selectedNode===item));
+  }
+  details.inert=!selectedNode;
+  if(!selectedNode)return;
+  details.querySelector('h3').textContent=selectedNode.name;
+  details.querySelector('span').textContent='사고 할당량: '+selectedNode.cost;
+  details.querySelector('p').textContent=selectedNode.description;
+  activate.textContent=active.includes(selectedNode.id)?'노드 활성화 취소':'노드 활성화';
  }
- syncCore();
+ syncNodes();
  activate.addEventListener('click',()=>{
-  if(authorizationLocked(tier)||sky.classList.contains('closing'))return;
+  if(!selectedNode||authorizationLocked(tier)||sky.classList.contains('closing'))return;
   const active=new Set(save.build.activeMagicNodes);
-  const removing=active.delete(core.id);
-  if(!removing)active.add(core.id);
+  const removing=active.delete(selectedNode.id);
+  if(!removing)active.add(selectedNode.id);
   const next=normalizePlayer({...save,build:{...save.build,activeMagicNodes:[...active],thoughtLimit:undefined}});
   if(!put(playerSaveKey(),next))return;
-  commitMagicState(next,removing?core.id:null);
+  commitMagicState(next,removing?selectedNode.id:null);
   refreshBuildingPoints();
   sky.querySelector('.thought-limit-magic').outerHTML=buildingPointsUI('magic');
-  syncCore();
- });
- function showDetails(open){
-  details.inert=!open;
-  node.setAttribute('aria-expanded',String(open));
-  if(open)centerMap(true);
- }
- node.addEventListener('click',()=>{
-  showDetails(details.inert);
-  if(details.inert)centerMap(true);
+  syncNodes(true);
+  if(selectedNode.id==='magic')centerMap(true,!removing);
  });
  viewport.addEventListener('click',event=>{
-  if(!event.target.closest('.magic-anchor'))showDetails(false);
+  const node=event.target.closest('.magic-node');
+  if(!node&&!selectedNode)return;
+  const item=node&&magicNodes.find(entry=>entry.id===node.dataset.node);
+  selectedNode=selectedNode===item?null:item;
+  syncNodes();
+  if(node)centerMap(true);
  });
- function centerMap(smooth=false){
+ function centerMap(smooth=false,showBranch=false){
+  const anchor=anchors.get(selectedNode?.id??'magic');
   const offset=details.inert?0:details.offsetWidth/2;
   viewport.scrollTo({
-   left:(viewport.scrollWidth-viewport.clientWidth)/2+offset,
-   top:(viewport.scrollHeight-viewport.clientHeight)/2,
+   left:anchor.offsetLeft-viewport.clientWidth/2+offset,
+   top:anchor.offsetTop-viewport.clientHeight/2+(showBranch?link.offsetHeight/2:0),
    behavior:smooth&&!motion.matches?'smooth':'instant'
   });
  }
  sky.querySelector('.magic-center').addEventListener('click',()=>{
-  showDetails(false);
+  selectedNode=null;
+  syncNodes();
   centerMap(true);
  });
  async function closeMap(event){

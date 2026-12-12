@@ -2798,6 +2798,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 }
 .magic-viewport.dragging{cursor:grabbing}
 .magic-map{
+ --branch-length:clamp(220px,33dvh,305px);
  position:relative;overflow:hidden;
  width:calc(100% + 1440px);height:calc(100% + 1440px);
  background:
@@ -2821,6 +2822,37 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 .magic-anchor{
  --core-shape:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
  width:clamp(126px,20vmin,166px);
+}
+.magic-anchor[data-anchor="emission"]{top:calc(50% + var(--branch-length))}
+#magicTree .magic-node[data-node="emission"]{
+ font:500 clamp(19px,3vmin,26px) 'Gowun Batang',serif;
+ color:#fff7ff;letter-spacing:.12em;text-indent:.12em;text-shadow:0 0 12px #edbfff;
+}
+.magic-link{
+ position:absolute;left:calc(50% - 1px);top:50%;width:2px;height:var(--branch-length);
+ background:linear-gradient(#ffe7aa,#f9edff,#ceadff);
+ box-shadow:0 0 7px #e4acff,0 0 16px #aa73ff;pointer-events:none;
+}
+@media(prefers-reduced-motion:no-preference){
+ .magic-link.connecting{animation:magic-path .8s ease-in-out both;transform-origin:top}
+ .magic-link.connecting::after{
+  content:"";position:absolute;left:-5px;width:12px;height:12px;border-radius:50%;
+  background:#fffce7;box-shadow:0 0 10px 5px #ffe19d,0 0 28px 10px #ce89ff;
+  animation:magic-spark .8s ease-in-out both;
+ }
+ .magic-anchor.appearing .magic-core{animation:magic-arrival .5s .78s both}
+}
+@keyframes magic-path{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes magic-spark{from{bottom:0}90%{opacity:1}to{bottom:0;opacity:0}}
+@keyframes magic-arrival{
+ 0%{opacity:0;visibility:hidden;scale:.5;filter:brightness(3)}
+ 1%{visibility:visible}
+ 70%{opacity:1;scale:1.07}
+ 100%{opacity:1;scale:1;filter:brightness(1)}
+}
+@media(max-height:500px){
+ .magic-map{--branch-length:clamp(145px,44dvh,200px)}
+ .magic-map .magic-anchor{width:min(24dvh,110px)}
 }
 .magic-core{position:relative;filter:drop-shadow(0 0 12px #b288fa66)}
 #magicTree .magic-node{
@@ -2880,7 +2912,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  margin-bottom:auto;width:100%;padding:12px;border-radius:6px;border:1px solid #e7d3ff99;
  background:linear-gradient(115deg,#5b3888,#442b71);color:#fff;font-weight:600;
 }
-#magicTree:has(.magic-core.is-active) .magic-activate{
+#magicTree:has(.magic-core.is-active [aria-expanded=true]) .magic-activate{
  color:#ffe4a1;background:#302448;border-color:#ffe4a180;
 }
 .thought-limit-magic{
