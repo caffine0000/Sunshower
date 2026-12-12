@@ -585,6 +585,7 @@ function beginRippleHold(e){
 function moveRippleHold(e){const hold=rippleHolds.get(e.pointerId);if(!hold)return;if(e.pointerType==='mouse'&&e.buttons===0){endRippleHold(e.pointerId);return}hold.clientX=e.clientX;hold.clientY=e.clientY;hold.target=e.target}
 
 const actions={
+ 'open-magic':openMagicTree,
  'confirm-mystic-proposal'(){finishMysticProposal(true)},
  'cancel-mystic-proposal'(){finishMysticProposal(false)},
  'reset-site-data'(){resetCurrentSiteData()},
@@ -1310,7 +1311,7 @@ function mysticProposalRecordUI(){
  return `<div class="mystic-proposal-record">
   <h4 id="mysticProposalRecord" tabindex="-1">${esc(save.build.mysticProposal)}</h4>
   <section class="mystic-samples" aria-labelledby="mysticSamplesTitle">
-   <h5 id="mysticSamplesTitle">견본 선택</h5>
+   <h5 id="mysticSamplesTitle">신비 정제</h5>
    ${mysticSampleDefinitions.map(({id,name,levels})=>{
     const level=save.build.mysticSamples[id],controlId=`mystic-sample-${id}`;
     const max=levels.length,stage=levels[level-1];
@@ -1368,17 +1369,57 @@ function syncMagicTier(){
   panel.outerHTML=authorizationTierUI(tier);
  }
 }
+function openMagicTree(){
+ const tier=authorizationTiers.find(item=>item.id==='magic');
+ if(!editableCustomization('authorization')||authorizationLocked(tier)||$('#magicTree'))return;
+ const button=$('.magic-entry');
+ if(!save.build.magicRevealed){
+  const next={...save,build:{...save.build,magicRevealed:true}};
+  if(!put(playerSaveKey(),next))return;
+  save=next;
+  const panel=button.closest('.authorization-tier');
+  panel.classList.remove('awaiting-reveal');
+  $('#authorization-magic').innerHTML=authorizationTitle(tier);
+  button.setAttribute('aria-label','2위계 마법 열기');
+ }
+ const sky=document.createElement('dialog');
+ sky.id='magicTree';
+ sky.setAttribute('aria-labelledby','magicRootTitle');
+ const stars=Array.from({length:170},(_,i)=>{
+  const size=i%13===0?7:1+Math.random()*1.6;
+  return `<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;width:${size}px;animation-delay:-${Math.random()*5}s"></i>`;
+ }).join('');
+ sky.innerHTML=`<div class="magic-stars" aria-hidden="true">${stars}</div>
+  <div class="magic-root">
+   <div class="magic-orbit"><img src="${tier.image}" alt=""></div>
+   <span>제 2위계</span>
+   <h2 id="magicRootTitle">마법</h2>
+  </div>
+  <form method="dialog"><button autofocus aria-label="권한으로 돌아가기">✕</button></form>`;
+ sky.addEventListener('close',()=>{
+  sky.remove();
+  button.focus({preventScroll:true});
+ },{once:true});
+ document.body.append(sky);
+ sky.showModal();
+}
+function authorizationTitle({id,rank,name}){
+ const echo=id==='mystic'?`<span class="authorization-title-echo" aria-hidden="true">${geometricGlyphs('ARCANICS')}</span>`:'';
+ return `<span class="authorization-rank">${rank}위계</span> <span class="authorization-title">${echo}${name}</span>`;
+}
 function authorizationTierUI(tier){
-  const {id,rank,name,image}=tier;
+  const {id,image}=tier;
   const noise='<i></i><i></i><i></i>';
   const locked=authorizationLocked(tier);
   const mystic=id==='mystic';
-  const echo=mystic?`<span class="authorization-title-echo" aria-hidden="true">${geometricGlyphs('ARCANICS')}</span>`:'';
-  const title=locked
+  const magic=id==='magic';
+  const unseen=magic&&!locked&&!save.build.magicRevealed;
+  const title=locked||unseen
    ?`<span class="authorization-scramble" aria-hidden="true">${noise}</span><span class="authorization-sr-only">판독 불가</span>`
-   :`<span class="authorization-rank">${rank}위계</span> <span class="authorization-title">${echo}${name}</span>`;
+   :authorizationTitle(tier);
   return `
-  <section class="authorization-tier${locked?' is-locked':''}" aria-labelledby="authorization-${id}">
+  <section class="authorization-tier${locked?' is-locked':''}${unseen?' awaiting-reveal':''}" aria-labelledby="authorization-${id}">
+   ${magic?`<button type="button" class="magic-entry" data-action="open-magic" aria-haspopup="dialog" aria-label="${locked||unseen?'2위계 열기':'2위계 마법 열기'}" ${locked?'disabled':''}></button>`:''}
    <div class="authorization-emblem" aria-hidden="true">
     ${locked?'':'<div class="authorization-halo"><i></i></div>'}
     <img src="${image}" alt="" width="128" height="128" decoding="async">
