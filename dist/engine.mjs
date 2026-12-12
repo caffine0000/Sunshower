@@ -394,6 +394,11 @@ function normalizeIdentityStats(raw={}){
   return [id,level];
  }));
 }
+export function mysticThoughtCost({mysticProposal,mysticSamples}){
+ if(!mysticProposal.trim())return 0;
+ return mysticSampleDefinitions.reduce((sum,{id,levels})=>sum+levels[mysticSamples[id]-1].cost,0);
+}
+
 function normalizeMysticSamples(raw={}){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('신비술 견본 기록을 확인해 주세요.');
  return Object.fromEntries(mysticSampleDefinitions.map(({id,levels})=>{
@@ -431,7 +436,7 @@ export function normalizePlayer(raw={}) {
  const mysticProposal=rawProposal.replace(/[\r\n\u0085\u2028\u2029]+/g,' ');
  const mysticSamples=normalizeMysticSamples(b.mysticSamples);
  const hasMysticProposal=!!mysticProposal.trim();
- const mysticCost=hasMysticProposal?mysticSampleDefinitions.reduce((sum,{id,levels})=>sum+levels[mysticSamples[id]-1].cost,0):0;
+ const mysticCost=mysticThoughtCost({mysticProposal,mysticSamples});
  const customizationCost=traitCost+statCost+mysticCost;
  const storedThought=b.thoughtLimit??0,thoughtLimitBase=b.thoughtLimitBase??storedThought;
  const raceCost=raceThoughtCost(race);
