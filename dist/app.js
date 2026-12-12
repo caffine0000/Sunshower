@@ -1369,21 +1369,52 @@ function syncMagicTier(){
   panel.outerHTML=authorizationTierUI(tier);
  }
 }
-function openMagicTree(){
- const tier=authorizationTiers.find(item=>item.id==='magic');
- if(!editableCustomization('authorization')||authorizationLocked(tier)||$('#magicTree'))return;
- const button=$('.magic-entry');
- if(!save.build.magicRevealed){
+function titleEcho(word){
+ return `<span class="authorization-title-echo" aria-hidden="true">${geometricGlyphs(word)}</span>`;
+}
+async function revealMagic(button,tier){
+ const veil=document.createElement('dialog');
+ veil.id='magicReveal';
+ veil.setAttribute('aria-labelledby','magicVerse');
+ veil.innerHTML='<p id="magicVerse">세상을 규정하고, 방직한다</p>';
+ veil.addEventListener('cancel',event=>event.preventDefault());
+ document.body.append(veil);
+ try{
+  veil.showModal();
+  const verse=$('#magicVerse');
+  await Promise.allSettled(verse.getAnimations().map(animation=>animation.finished));
+  if(!button.isConnected)return false;
+  const heading=$('#authorization-magic');
+  button.closest('.authorization-tier').classList.remove('awaiting-reveal');
+  heading.innerHTML=authorizationTitle(tier);
+  heading.scrollIntoView({block:'nearest',behavior:'instant'});
+  heading.classList.add('magic-decoding');
+  veil.classList.add('clearing');
+  await Promise.allSettled(heading.getAnimations().map(animation=>animation.finished));
+  heading.classList.remove('magic-decoding');
+  if(!button.isConnected)return false;
   const next={...save,build:{...save.build,magicRevealed:true}};
-  if(!put(playerSaveKey(),next))return;
+  if(!put(playerSaveKey(),next)){
+   button.closest('.authorization-tier').outerHTML=authorizationTierUI(tier);
+   return false;
+  }
   save=next;
-  const panel=button.closest('.authorization-tier');
-  panel.classList.remove('awaiting-reveal');
-  $('#authorization-magic').innerHTML=authorizationTitle(tier);
   button.setAttribute('aria-label','2위계 마법 열기');
+  return true;
+ }finally{
+  veil.close();
+  veil.remove();
  }
+}
+async function openMagicTree(){
+ const tier=authorizationTiers.find(item=>item.id==='magic');
+ if(!editableCustomization('authorization')||authorizationLocked(tier)||$('#magicTree')||$('#magicReveal'))return;
+ const button=$('.magic-entry');
+ const firstVisit=!save.build.magicRevealed;
+ if(firstVisit&&!await revealMagic(button,tier))return;
  const sky=document.createElement('dialog');
  sky.id='magicTree';
+ if(firstVisit)sky.classList.add('magic-opening');
  sky.setAttribute('aria-labelledby','magicRootTitle');
  const stars=Array.from({length:170},(_,i)=>{
   const size=i%13===0?7:1+Math.random()*1.6;
@@ -1393,7 +1424,7 @@ function openMagicTree(){
   <div class="magic-root">
    <div class="magic-orbit"><img src="${tier.image}" alt=""></div>
    <span>제 2위계</span>
-   <h2 id="magicRootTitle">마법</h2>
+   <h2 id="magicRootTitle">${titleEcho('MAGIC')}마법</h2>
   </div>
   <form method="dialog"><button autofocus aria-label="권한으로 돌아가기">✕</button></form>`;
  sky.addEventListener('close',()=>{
@@ -1404,7 +1435,7 @@ function openMagicTree(){
  sky.showModal();
 }
 function authorizationTitle({id,rank,name}){
- const echo=id==='mystic'?`<span class="authorization-title-echo" aria-hidden="true">${geometricGlyphs('ARCANICS')}</span>`:'';
+ const echo=id==='mystic'?titleEcho('ARCANICS'):id==='magic'?titleEcho('MAGIC'):'';
  return `<span class="authorization-rank">${rank}위계</span> <span class="authorization-title">${echo}${name}</span>`;
 }
 function authorizationTierUI(tier){

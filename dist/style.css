@@ -2718,7 +2718,8 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
   radial-gradient(ellipse 60% 36% at 95% 26%,#5a3aab85,transparent),
   linear-gradient(152deg,#080718,#1c1041 52%,#090820);
 }
-#magicTree[open]{display:grid;place-items:center;animation:magic-unfold .75s cubic-bezier(.2,.7,.2,1) both}
+#magicTree[open]{display:grid;place-items:center}
+#magicTree.magic-opening[open]{animation:magic-unfold .75s cubic-bezier(.2,.7,.2,1) both}
 #magicTree::backdrop{background:#0f0629b0}
 #magicTree form{position:absolute;top:max(20px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right))}
 #magicTree button{
@@ -2744,12 +2745,61 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 }
 .magic-orbit::after{transform:rotate(32deg) scaleY(.39) scaleX(1.32)}
 .magic-orbit img{width:65%;position:relative;z-index:1;filter:brightness(0) invert(1) drop-shadow(0 0 14px #d7acff)}
-.magic-root span{font:12px 'Noto Sans KR',sans-serif;letter-spacing:.36em;color:#dac3ff}
+.magic-root>span{font:12px 'Noto Sans KR',sans-serif;letter-spacing:.36em;color:#dac3ff}
 #magicRootTitle{
  margin:10px 0 0;font:400 clamp(36px,7vmin,68px)/1.3 'Gowun Batang',serif;
  color:#fff;letter-spacing:.32em;text-indent:.32em;
- animation:magic-decipher .95s .15s both;
+ position:relative;isolation:isolate;
 }
+#magicRootTitle .authorization-title-echo{
+ width:min(78vw,410px);color:#e4cbff;opacity:.26;
+}
+#magicTree.magic-opening #magicRootTitle{animation:magic-decipher .95s .65s both}
+#magicReveal{
+ position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
+ border:0;border-radius:0;margin:0;padding:0;overflow:hidden;
+ background:transparent;box-shadow:none;backdrop-filter:none;
+}
+#magicReveal[open]{display:grid;place-items:center}
+#magicReveal::backdrop{background:transparent}
+#magicReveal::before,#magicReveal::after{
+ content:"";position:absolute;inset:-10%;pointer-events:none;
+ background:repeating-linear-gradient(0deg,#18093099 0 2px,transparent 2px 5px),
+  repeating-linear-gradient(0deg,#885fee66 0 4%,#ffdf7140 4% 5%,transparent 5% 14%);
+ backdrop-filter:contrast(1.9) hue-rotate(63deg);
+ animation:magic-static .85s steps(2,end) both;
+}
+#magicReveal::after{animation-direction:reverse;animation-duration:.68s;mix-blend-mode:screen}
+#magicReveal.clearing::after,#magicReveal.clearing::before{display:none}
+#magicVerse{
+ position:relative;z-index:1;margin:0;white-space:nowrap;
+ font:600 clamp(16px,5.6vw,50px)/1.8 'Gowun Batang',serif;letter-spacing:.06em;
+ background:linear-gradient(105deg,#ae78ff,#e1b8ff 38%,#fff1cb 65%,#ffd653);
+ background-clip:text;color:transparent;
+ filter:drop-shadow(-6px 0 16px #a46bff99) drop-shadow(6px 0 15px #ffe47666);
+ animation:magic-verse 2.7s .68s both;
+}
+#magicReveal[open]:not(.clearing){animation:magic-veil 3.38s both}
+#authorization-magic.magic-decoding{animation:magic-decipher 1.35s both}
+@keyframes magic-static{
+ 0%,100%{opacity:0}
+ 18%,63%{opacity:1;transform:translate(-4%,3%);clip-path:polygon(0 8%,100% 8%,100% 28%,0 28%,0 49%,100% 49%,100% 92%,0 92%)}
+ 40%,82%{opacity:.85;transform:translate(5%,-6%);clip-path:polygon(0 0,100% 0,100% 52%,0 52%,0 74%,100% 74%,100% 100%,0 100%)}
+}
+@keyframes magic-veil{
+ 0%,100%{background-color:transparent}
+ 24%,92%{background-color:#090514f7}
+}
+@keyframes magic-verse{
+ 0%,100%{opacity:0}
+ 20%,76%{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+ #magicReveal::before,#magicReveal::after{display:none}
+ #magicTree.magic-opening[open],#magicTree.magic-opening #magicRootTitle{animation:none}
+ #authorization-magic.magic-decoding{animation:magic-still 1s both}
+}
+@keyframes magic-still{from,to{opacity:1}}
 @keyframes magic-unfold{from{clip-path:circle(0 at center)}to{clip-path:circle(72% at center)}}
 @keyframes magic-glint{from{opacity:.23}to{opacity:1}}
 @keyframes magic-decipher{
