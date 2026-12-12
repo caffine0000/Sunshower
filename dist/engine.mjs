@@ -29,8 +29,20 @@ export const mysticSampleDefinitions=[
   {name:'천재지변',cost:100,description:'신비술 자체가 국소적인 자연재해로 작용한다.'},
   {name:'규격 외',cost:150,description:'단순한 사회의 단계에서 통제할 수 없다.'}
  ]},
- {id:'influence',name:'영향력',levels:[0,15,30,50,80].map(cost=>({cost}))},
- {id:'cost',name:'대가',levels:[10,30,50,70,100].map(cost=>({cost}))}
+ {id:'influence',name:'영향력',levels:[
+  {name:'미세',cost:0,description:'신체가 닿는 거리에서 유효하다.'},
+  {name:'좁음',cost:15,description:'시야가 닿는 거리에서 유효하다.'},
+  {name:'표준',cost:30,description:'같은 구조물 내 수준의 거리에서 유효하다.'},
+  {name:'넓음',cost:50,description:'지역 수준의 거리에서 유효하다.'},
+  {name:'망라',cost:80,description:'범지역적 거리 혹은 유효거리의 제한이 무의미하다.'}
+ ]},
+ {id:'cost',name:'대가',levels:[
+  {name:'비가역적',cost:10,description:'수명, 기억, 자아 등의 수복 불가능한 대가로 가동한다.'},
+  {name:'무거움',cost:30,description:'신체능력, 기력, 사고력 등의 당장의 활동에 절실한 대가로 가동한다.'},
+  {name:'표준',cost:50,description:'체력, 외부 동력 등의 따로 준비할 필요가 있는 대가로 가동한다.'},
+  {name:'적음',cost:70,description:'미량의 체력, 정신력 등의 활동 중 언제든지 사용할 수 있는 대가로 가동한다.'},
+  {name:'무의미',cost:100,description:'신비술을 남용하지 않는 한 회복 속도가 소비 속도를 상회해 가동의 대가가 전무하다.'}
+ ]}
 ];
 const LEGACY_MYSTIC_TRIGGER_COSTS=[0,20,50,80];
 export const THOUGHT_LIMIT_GIFT_BONUS=100;
