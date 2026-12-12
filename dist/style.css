@@ -2625,26 +2625,28 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  bottom:calc(74px + env(safe-area-inset-bottom));
 }
 .cafe-staff-stage{
- --staff-size:clamp(80px,16vw,148px);
+ --staff-size:clamp(88px,16vw,148px);
  position:fixed;
- z-index:4;
- inset:auto 0 max(10px,env(safe-area-inset-bottom));
+ /* Paint after the café backdrop, behind the entire interface. */
+ z-index:-1;
+ inset:auto 0 0;
  display:flex;
- align-items:flex-end;
+ align-items:flex-start;
  justify-content:space-evenly;
  gap:5px;
  width:min(98%,1160px);
+ height:calc(var(--staff-size) * .62 + 18px);
  margin-inline:auto;
- padding:14px 0 3px;
+ padding-top:18px;
  overflow:hidden;
  pointer-events:none;
 }
 .cafe-staff-stage:has(~ .thought-limit-page){
- bottom:calc(68px + env(safe-area-inset-bottom));
+ bottom:calc(56px + env(safe-area-inset-bottom));
 }
-.cafe-staff-stage ~ .game-footer{margin-bottom:clamp(104px,13vw,150px)}
-.cafe-staff-stage ~ .start-screen{padding-bottom:max(36px,env(safe-area-inset-bottom))}
-.cafe-staff-stage ~ .start-screen .start-bottom{margin-bottom:clamp(64px,8vw,115px)}
+.cafe-staff-stage ~ .start-screen .start-bottom{
+ margin-bottom:clamp(48px,9vw,86px);
+}
 .cafe-staff-sprite{
  flex:0 1 var(--staff-size);
  min-width:0;
@@ -2670,7 +2672,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 }
 @keyframes cafe-staff-pop{
  0%{opacity:0;transform:translateY(110%) scale(.86,1.08)}
- 55%{opacity:1;transform:translateY(-12px) scale(.94,1.06)}
+ 55%{opacity:1;transform:translateY(-6%) scale(.97,1.03)}
  78%{transform:translateY(0) scale(1.08,.93)}
  100%{transform:none}
 }
@@ -2681,7 +2683,10 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  74%{transform:translateY(-2px) rotate(-1deg)}
 }
 @media(max-width:600px){
- .cafe-staff-stage{justify-content:space-between;padding-inline:12px}
+ .cafe-staff-stage{justify-content:space-between;padding-inline:8px}
+ .cafe-staff-stage:has(~ .thought-limit-page){
+  bottom:calc(50px + env(safe-area-inset-bottom));
+ }
 }
 @media(max-height:500px){
  .cafe-staff-stage{--staff-size:clamp(68px,18dvh,120px)}
