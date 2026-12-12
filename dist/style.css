@@ -2625,16 +2625,15 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  bottom:calc(74px + env(safe-area-inset-bottom));
 }
 .cafe-staff-stage{
- --staff-size:clamp(132px,22vw,208px);
+ --staff-target:clamp(172px,28.6vw,270px);
+ --staff-size:min(var(--staff-target),calc(170vw / var(--staff-count,3)));
  position:fixed;
  /* Paint after the café backdrop, behind the entire interface. */
  z-index:-1;
  inset:auto 0 0;
  display:flex;
  align-items:flex-start;
- justify-content:space-evenly;
- gap:5px;
- width:min(98%,1360px);
+ width:min(100%,1480px);
  height:calc(var(--staff-size) * .62 + 18px);
  margin-inline:auto;
  padding-top:18px;
@@ -2645,19 +2644,20 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  bottom:calc(56px + env(safe-area-inset-bottom));
 }
 .cafe-staff-stage ~ .start-screen .start-bottom{
- margin-bottom:clamp(72px,13vw,120px);
+ margin-bottom:clamp(96px,17vw,158px);
 }
 .cafe-staff-sprite{
- flex:0 1 var(--staff-size);
+ flex:1 1 0;
  min-width:0;
  height:var(--staff-size);
- display:grid;
- align-items:end;
+ display:flex;
+ justify-content:center;
  transform-origin:center bottom;
 }
 .cafe-staff-sprite img{
  display:block;
- width:100%;
+ flex:none;
+ width:var(--staff-size);
  height:100%;
  min-height:0;
  object-fit:contain;
@@ -2683,13 +2683,12 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  74%{transform:translateY(-2px) rotate(-1deg)}
 }
 @media(max-width:600px){
- .cafe-staff-stage{justify-content:space-between;padding-inline:8px}
  .cafe-staff-stage:has(~ .thought-limit-page){
   bottom:calc(50px + env(safe-area-inset-bottom));
  }
 }
 @media(max-height:500px){
- .cafe-staff-stage{--staff-size:clamp(88px,26dvh,140px)}
+ .cafe-staff-stage{--staff-target:clamp(114px,34dvh,182px)}
 }
 @media(prefers-reduced-motion:reduce){
  .cafe-staff-arriving,.cafe-staff-sprite img{animation:none}

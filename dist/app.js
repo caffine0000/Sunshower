@@ -287,7 +287,8 @@ function syncCafeStaff(){
    [cafeStaffOrder[i],cafeStaffOrder[j]]=[cafeStaffOrder[j],cafeStaffOrder[i]];
   }
  }
- const visible=Math.min(cafeStaffOrder.length,6,Math.max(2,Math.floor((stage.clientWidth+80)/180)));
+ const visible=Math.min(cafeStaffOrder.length,9,Math.max(3,Math.round(stage.clientWidth/160)));
+ stage.style.setProperty('--staff-count',visible);
  while(stage.childElementCount>visible)stage.lastElementChild.remove();
  for(let i=stage.childElementCount;i<visible;i++){
   const src=cafeStaffOrder[i],sprite=document.createElement('div'),img=document.createElement('img');
