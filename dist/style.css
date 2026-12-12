@@ -2698,6 +2698,10 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  scale:1.32;
  translate:0 12%;
 }
+.cafe-staff-sprite img[src$="/staff-24.webp"]{
+ scale:1.45;
+ translate:0 39%;
+}
 .cafe-staff-sprite:nth-child(even) img{animation-direction:reverse}
 .cafe-staff-arriving{
  animation:cafe-staff-pop .69s var(--staff-delay) cubic-bezier(.26,.66,.37,1) both;
