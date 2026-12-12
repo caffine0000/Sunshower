@@ -1,4 +1,4 @@
-import {fresh,validate,replay,encode,decode,normalizePlayer,encodePlayer,decodePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,chooseBuildingGender,formatPlayerText,chooseBuildingBranch,normalizeProfile,raceTypes,raceDivisionDetails,allowsMultipleRaceDivisions,selectedRaceDivisionIds,raceDisplay,selectRace,thoughtLimitMaximum,THOUGHT_LIMIT_GIFT_BONUS,grantThoughtGift,identityTraits,identityTraitLevels,raceModifierThoughtCost,raceDivisionThoughtCost,identityStatDefinitions,IDENTITY_STAT_MIN,IDENTITY_STAT_MAX,IDENTITY_STAT_STEP_COST,MYSTIC_PROPOSAL_MAX_LENGTH,MYSTIC_SAMPLE_MAX,mysticSampleDefinitions} from './engine.mjs';
+import {fresh,validate,replay,encode,decode,normalizePlayer,encodePlayer,decodePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,chooseBuildingGender,formatPlayerText,chooseBuildingBranch,normalizeProfile,raceTypes,raceDivisionDetails,allowsMultipleRaceDivisions,selectedRaceDivisionIds,raceDisplay,selectRace,thoughtLimitMaximum,THOUGHT_LIMIT_GIFT_BONUS,grantThoughtGift,identityTraits,identityTraitLevels,raceModifierThoughtCost,raceDivisionThoughtCost,identityStatDefinitions,IDENTITY_STAT_MIN,IDENTITY_STAT_MAX,IDENTITY_STAT_STEP_COST,MYSTIC_PROPOSAL_MAX_LENGTH,mysticSampleDefinitions} from './engine.mjs';
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>crypto.randomUUID(),clone=x=>JSON.parse(JSON.stringify(x));
 const displayText=value=>esc(formatPlayerText(value,save?.build));
 const APP_VERSION='0.1.0';
@@ -1200,7 +1200,7 @@ function updateMysticSample(input){
  if(!sample||!editableCustomization('authorization')||!save.build.mysticProposal.trim())return;
  const {levels}=sample;
  const level=Number(input.value),previous=save.build.mysticSamples[id];
- if(!Number.isInteger(level)||level<1||level>(levels?.length??MYSTIC_SAMPLE_MAX)||level===previous)return;
+ if(!Number.isInteger(level)||level<1||level>levels.length||level===previous)return;
  const mysticSamples={...save.build.mysticSamples,[id]:level};
  const candidate=normalizePlayer({...save,build:{...save.build,mysticSamples,thoughtLimit:undefined}});
  if(!put(playerSaveKey(),candidate)){
@@ -1208,14 +1208,12 @@ function updateMysticSample(input){
   return;
  }
  save=candidate;
- const stage=levels?.[level-1],row=input.closest('.mystic-sample');
+ const stage=levels[level-1],row=input.closest('.mystic-sample');
  input.setAttribute('aria-valuetext',mysticSampleValueText(level,stage));
  input.parentElement.style.setProperty('--identity-stat-level',String(level));
  row.querySelector('output').value=mysticSampleRanks[level-1];
- if(stage){
-  row.querySelector('.mystic-sample-detail').innerHTML=mysticSampleStageUI(stage);
-  refreshBuildingPoints();
- }
+ row.querySelector('.mystic-sample-detail').innerHTML=mysticSampleStageUI(stage);
+ refreshBuildingPoints();
 }
 function requestMysticProposalConfirmation(){
  if(!editableCustomization('authorization'))return;
@@ -1256,10 +1254,10 @@ function finishMysticProposal(confirmed){
 }
 const mysticSampleRanks=['I','II','III','IV','V','VI'];
 function mysticSampleValueText(level,stage){
- return stage?`${level}단계 · ${stage.name}`:`${level}단계`;
+ return stage.name?`${level}단계 · ${stage.name}`:`${level}단계`;
 }
-function mysticSampleStageUI(stage){
- return `<div><strong>${esc(stage.name)}</strong>${choiceThoughtCost(stage.cost,true)}</div><p>${esc(stage.description)}</p>`;
+function mysticSampleStageUI({name,description,cost}){
+ return `<div>${name?`<strong>${esc(name)}</strong>`:''}${choiceThoughtCost(cost,true)}</div>${description?`<p>${esc(description)}</p>`:''}`;
 }
 function mysticProposalRecordUI(){
  return `<div class="mystic-proposal-record">
@@ -1268,15 +1266,15 @@ function mysticProposalRecordUI(){
    <h5 id="mysticSamplesTitle">견본 선택</h5>
    ${mysticSampleDefinitions.map(({id,name,levels})=>{
     const level=save.build.mysticSamples[id],controlId=`mystic-sample-${id}`;
-    const max=levels?.length??MYSTIC_SAMPLE_MAX,stage=levels?.[level-1];
+    const max=levels.length,stage=levels[level-1];
     return `<div class="mystic-sample">
      <label for="${controlId}">${name}</label>
      <div class="identity-stat-bar" style="--identity-stat-level:${level};--identity-stat-steps:${max}">
-      <input type="range" id="${controlId}" data-mystic-sample="${id}" min="1" max="${max}" step="1" value="${level}" aria-valuetext="${esc(mysticSampleValueText(level,stage))}"${stage?` aria-describedby="${controlId}-detail"`:''}>
+      <input type="range" id="${controlId}" data-mystic-sample="${id}" min="1" max="${max}" step="1" value="${level}" aria-valuetext="${esc(mysticSampleValueText(level,stage))}" aria-describedby="${controlId}-detail">
       <span class="identity-stat-segments" aria-hidden="true">${statBarSegments(1,max)}</span>
      </div>
      <output for="${controlId}" aria-hidden="true">${mysticSampleRanks[level-1]}</output>
-     ${stage?`<div id="${controlId}-detail" class="mystic-sample-detail">${mysticSampleStageUI(stage)}</div>`:''}
+     <div id="${controlId}-detail" class="mystic-sample-detail">${mysticSampleStageUI(stage)}</div>
     </div>`;
    }).join('')}
   </section>

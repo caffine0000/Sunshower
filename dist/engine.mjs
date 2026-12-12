@@ -14,25 +14,25 @@ export function normalizeProfile(raw={}){if(!raw||typeof raw!=='object'||Array.i
 
 export const THOUGHT_LIMIT_DEFAULT_MAX=600;
 export const MYSTIC_PROPOSAL_MAX_LENGTH=1000;
-export const MYSTIC_SAMPLE_MAX=5;
 export const mysticSampleDefinitions=[
  {id:'trigger',name:'격발',levels:[
   {name:'격정',cost:0,description:'강한 암시와 격정을 통해 신비술을 이끌어낸다.'},
   {name:'공명',cost:20,description:'적절한 감정과 암시를 통해 신비술을 이끌어낸다.'},
-  {name:'촉발',cost:50,description:'암시를 유도하는 가벼운 행동으로 신비술을 이끌어낸다.'},
-  {name:'유발',cost:80,description:'생각을 통해 신비술을 이끌어낸다.'}
+  {name:'촉발',cost:40,description:'암시를 유도하는 가벼운 행동으로 신비술을 이끌어낸다.'},
+  {name:'유발',cost:65,description:'생각을 통해 신비술을 이끌어낸다.'}
  ]},
  {id:'power',name:'위력',levels:[
-  {name:'약함',description:'경우에 따라 업무용으로도 부적합하다.'},
-  {name:'조금 약함',description:'업무용으로는 가장 적합한 단계다.'},
-  {name:'보통',description:'본격적으로 전투에 영향을 주는 단계이다.'},
-  {name:'강함',description:'전투에 매우 치명적으로 작용하는 단계이다.'},
-  {name:'천재지변',description:'신비술 자체가 국소적인 자연재해로 작용한다.'},
-  {name:'규격 외',description:'단순한 사회의 단계에서 통제할 수 없다.'}
+  {name:'약함',cost:0,description:'경우에 따라 업무용으로도 부적합하다.'},
+  {name:'조금 약함',cost:20,description:'업무용으로는 가장 적합한 단계다.'},
+  {name:'보통',cost:50,description:'본격적으로 전투에 영향을 주는 단계이다.'},
+  {name:'강함',cost:80,description:'전투에 매우 치명적으로 작용하는 단계이다.'},
+  {name:'천재지변',cost:100,description:'신비술 자체가 국소적인 자연재해로 작용한다.'},
+  {name:'규격 외',cost:150,description:'단순한 사회의 단계에서 통제할 수 없다.'}
  ]},
- {id:'influence',name:'영향력'},
- {id:'cost',name:'대가'}
+ {id:'influence',name:'영향력',levels:[0,15,30,50,80].map(cost=>({cost}))},
+ {id:'cost',name:'대가',levels:[10,30,50,70,100].map(cost=>({cost}))}
 ];
+const LEGACY_MYSTIC_TRIGGER_COSTS=[0,20,50,80];
 export const THOUGHT_LIMIT_GIFT_BONUS=100;
 export function thoughtLimitMaximum(build){return THOUGHT_LIMIT_DEFAULT_MAX+(build?.thoughtGiftReceived===true?THOUGHT_LIMIT_GIFT_BONUS:0)}
 export const IMMORTAL_THOUGHT_COST=100;
@@ -386,7 +386,7 @@ function normalizeMysticSamples(raw={}){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('신비술 견본 기록을 확인해 주세요.');
  return Object.fromEntries(mysticSampleDefinitions.map(({id,levels})=>{
   const level=Object.hasOwn(raw,id)?raw[id]:1;
-  const max=levels?.length??MYSTIC_SAMPLE_MAX;
+  const max=levels.length;
   // Earlier saves could store stage 5 for the placeholder trigger slider.
   if(id==='trigger'&&level===5)return [id,max];
   if(!Number.isInteger(level)||level<1||level>max)throw Error(`신비술 견본은 1단계에서 ${max}단계 사이로 설정해 주세요.`);
@@ -418,13 +418,15 @@ export function normalizePlayer(raw={}) {
  if(typeof rawProposal!=='string'||rawProposal.length>MYSTIC_PROPOSAL_MAX_LENGTH)throw Error('신비술 제언의 형식이나 길이를 확인해 주세요.');
  const mysticProposal=rawProposal.replace(/[\r\n\u0085\u2028\u2029]+/g,' ');
  const mysticSamples=normalizeMysticSamples(b.mysticSamples);
- const mysticCost=mysticProposal.trim()?mysticSampleDefinitions.reduce((sum,{id,levels})=>sum+(levels?.[mysticSamples[id]-1]?.cost??0),0):0;
+ const hasMysticProposal=!!mysticProposal.trim();
+ const mysticCost=hasMysticProposal?mysticSampleDefinitions.reduce((sum,{id,levels})=>sum+levels[mysticSamples[id]-1].cost,0):0;
  const customizationCost=traitCost+statCost+mysticCost;
  const storedThought=b.thoughtLimit??0,thoughtLimitBase=b.thoughtLimitBase??storedThought;
  const raceCost=raceThoughtCost(race);
- // Allow an old cached total that includes the retired example trait.
+ // Allow cached totals from saves written before the sample costs were updated.
  const legacyTraitCost=b.traitChoices?.example==='positive'?20:0;
- const maxStoredThought=1000000+Math.max(LEGACY_IMMORTAL_THOUGHT_COST,raceCost)+Math.max(0,customizationCost+legacyTraitCost);
+ const legacyMysticCost=hasMysticProposal?LEGACY_MYSTIC_TRIGGER_COSTS[mysticSamples.trigger-1]:0;
+ const maxStoredThought=1000000+Math.max(LEGACY_IMMORTAL_THOUGHT_COST,raceCost)+Math.max(0,traitCost+statCost+Math.max(mysticCost,legacyMysticCost)+legacyTraitCost);
  if(!Number.isInteger(storedThought)||storedThought<0||storedThought>maxStoredThought||!Number.isInteger(thoughtLimitBase)||thoughtLimitBase<0||thoughtLimitBase>1000000)throw Error('사고 한계 수치를 확인해 주세요.');
  const thoughtGiftReceived=b.thoughtGiftReceived??false;
  if(typeof thoughtGiftReceived!=='boolean')throw Error('사고 한계 확장 기록을 확인해 주세요.');
