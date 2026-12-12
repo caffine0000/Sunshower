@@ -2426,6 +2426,9 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  --cafe-photo-shade:linear-gradient(90deg,#321c29e8,#43243283 40%,#43242a15 74%);
  background:#623f38;
 }
+.cafe-sterna-world[data-period="dawn"]{--cafe-art:url('assets/cafe-sterna-dawn.webp')}
+.cafe-sterna-world[data-period="morning"]{--cafe-art:url('assets/cafe-sterna-morning.webp')}
+.cafe-sterna-world[data-period="evening"]{--cafe-art:url('assets/cafe-sterna-evening.webp')}
 .cafe-sterna-world::before,.cafe-photo-focus{
  content:"";
  position:absolute;

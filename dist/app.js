@@ -263,8 +263,14 @@ function velvetTrainWeather(){
  ).join('');
  return `<div class="weather-world velvet-train-world" aria-hidden="true"><div class="velvet-train-stars">${stars}</div><div class="velvet-train-frame"></div></div>`;
 }
+function cafeSternaPeriod(hour){
+ if(hour<5||hour>=18)return 'evening';
+ if(hour<7)return 'dawn';
+ return hour<12?'morning':'lunch';
+}
+const cafeSternaSessionPeriod=cafeSternaPeriod(new Date().getHours());
 function cafeSternaWeather(){
- return '<div class="weather-world cafe-sterna-world" aria-hidden="true"><div class="cafe-photo-focus"></div><div class="cafe-dream-haze"></div><div class="cafe-ornament-frame"></div></div>';
+ return `<div class="weather-world cafe-sterna-world" data-period="${cafeSternaSessionPeriod}" aria-hidden="true"><div class="cafe-photo-focus"></div><div class="cafe-dream-haze"></div><div class="cafe-ornament-frame"></div></div>`;
 }
 document.addEventListener('animationiteration',e=>{
  if(e.animationName!=='velvet-train-twinkle'||!e.target.classList.contains('velvet-train-star'))return;
