@@ -2657,7 +2657,8 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  height:calc(var(--staff-size) * .62 + 18px);
  margin-inline:auto;
  padding-top:18px;
- overflow:hidden;
+ /* Leave room for ears and the flag without moving the row or its tap targets. */
+ clip-path:inset(-45% 0 0);
  pointer-events:none;
 }
 .cafe-staff-stage:has(~ .thought-limit-page){
@@ -2688,6 +2689,14 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  filter:drop-shadow(0 5px 5px #3a213075);
  pointer-events:none;
  animation:var(--staff-motion) var(--staff-cycle) var(--staff-phase) ease-in-out infinite;
+}
+.cafe-staff-sprite img:is([src$="/staff-05.webp"],[src$="/staff-33.webp"]){
+ scale:1.28;
+ translate:0 16%;
+}
+.cafe-staff-sprite img[src$="/staff-14.webp"]{
+ scale:1.32;
+ translate:0 12%;
 }
 .cafe-staff-sprite:nth-child(even) img{animation-direction:reverse}
 .cafe-staff-arriving{
@@ -2741,6 +2750,9 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  100%{transform:translateY(90%)}
 }
 @media(max-width:600px){
+ .cafe-staff-stage:has(img:is([src$="/staff-05.webp"],[src$="/staff-33.webp"],[src$="/staff-14.webp"])) ~ .start-screen .start-bottom{
+  translate:0 -22px;
+ }
  .cafe-staff-stage:has(~ .thought-limit-page){
   bottom:calc(50px + env(safe-area-inset-bottom));
  }
