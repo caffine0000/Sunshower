@@ -1414,25 +1414,50 @@ async function openMagicTree(){
  if(firstVisit&&!await revealMagic(button,tier))return;
  const sky=document.createElement('dialog');
  sky.id='magicTree';
- if(firstVisit)sky.classList.add('magic-opening');
+
  sky.setAttribute('aria-labelledby','magicRootTitle');
- const stars=Array.from({length:170},(_,i)=>{
+ const stars=Array.from({length:260},(_,i)=>{
   const size=i%13===0?7:1+Math.random()*1.6;
   return `<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;width:${size}px;animation-delay:-${Math.random()*5}s"></i>`;
  }).join('');
- sky.innerHTML=`<div class="magic-stars" aria-hidden="true">${stars}</div>
-  <div class="magic-root">
-   <div class="magic-orbit"><img src="${tier.image}" alt=""></div>
-   <span>제 2위계</span>
-   <h2 id="magicRootTitle">${titleEcho('MAGIC')}마법</h2>
+ sky.innerHTML=`
+  <div class="magic-viewport" tabindex="0" autofocus role="region" aria-label="마법 지도">
+   <div class="magic-map">
+    <div class="magic-stars" aria-hidden="true">${stars}</div>
+    <div class="magic-orbits" aria-hidden="true"></div>
+    <article class="magic-node" data-node="magic" style="left:50%;top:50%">
+     <img src="${tier.image}" draggable="false" alt="">
+     <h2 id="magicRootTitle">${titleEcho('MAGIC')}마법</h2>
+    </article>
+   </div>
   </div>
-  <form method="dialog"><button autofocus aria-label="권한으로 돌아가기">✕</button></form>`;
+  <form method="dialog">
+   <button type="button" class="magic-center" aria-label="중앙 노드로 돌아가기" title="중앙 노드로 돌아가기">⌖</button>
+   <button aria-label="권한으로 돌아가기">✕</button>
+  </form>`;
+ const viewport=sky.querySelector('.magic-viewport');
+ function centerMap(){
+  viewport.scrollTo((viewport.scrollWidth-viewport.clientWidth)/2,(viewport.scrollHeight-viewport.clientHeight)/2);
+ }
+ sky.querySelector('.magic-center').addEventListener('click',centerMap);
+ viewport.addEventListener('pointerdown',event=>{
+  if(event.pointerType!=='mouse'||event.button!==0)return;
+  viewport.setPointerCapture(event.pointerId);
+  viewport.classList.add('dragging');
+ });
+ viewport.addEventListener('pointermove',event=>{
+  if(event.pointerType==='mouse'&&viewport.hasPointerCapture(event.pointerId)){
+   viewport.scrollBy(-event.movementX,-event.movementY);
+  }
+ });
+ viewport.addEventListener('lostpointercapture',()=>viewport.classList.remove('dragging'));
  sky.addEventListener('close',()=>{
   sky.remove();
   button.focus({preventScroll:true});
  },{once:true});
  document.body.append(sky);
  sky.showModal();
+ centerMap();
 }
 function authorizationTitle({id,rank,name}){
  const echo=id==='mystic'?titleEcho('ARCANICS'):id==='magic'?titleEcho('MAGIC'):'';
