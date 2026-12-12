@@ -1429,15 +1429,15 @@ async function openMagicTree(){
      <div class="magic-core"><button type="button" class="magic-node" data-node="magic" aria-expanded="false" aria-controls="magicDetails">
       <img src="${tier.image}" draggable="false" alt="">
      </button></div>
-     <section id="magicDetails" hidden aria-labelledby="magicDetailsTitle">
+    </div>
+   </div>
+  </div>
+  <section id="magicDetails" inert aria-labelledby="magicDetailsTitle">
       <h3 id="magicDetailsTitle">마법</h3>
       <span>사고 할당량: 0</span>
       <p>'신비술'은 무질서하고 미지적인 힘이다. 그것을 자신을 통해 고찰하고 규정하는 것이 '마법'이라고 할 수 있다.</p>
       <button type="button" class="magic-activate">노드 활성화</button>
-     </section>
-    </div>
-   </div>
-  </div>
+  </section>
   <form method="dialog">
    <button type="button" class="magic-center" aria-label="중앙 노드로 돌아가기" title="중앙 노드로 돌아가기">⌖</button>
    <button aria-label="권한으로 돌아가기">✕</button>
@@ -1463,16 +1463,19 @@ async function openMagicTree(){
   syncCore();
  });
  function showDetails(open){
-  details.hidden=!open;
+  details.inert=!open;
   node.setAttribute('aria-expanded',String(open));
   if(open)centerMap(true);
  }
- node.addEventListener('click',()=>showDetails(details.hidden));
+ node.addEventListener('click',()=>{
+  showDetails(details.inert);
+  if(details.inert)centerMap(true);
+ });
  viewport.addEventListener('click',event=>{
   if(!event.target.closest('.magic-anchor'))showDetails(false);
  });
  function centerMap(smooth=false){
-  const offset=details.hidden?0:(details.offsetLeft+details.offsetWidth-node.offsetWidth)/2;
+  const offset=details.inert?0:details.offsetWidth/2;
   viewport.scrollTo({
    left:(viewport.scrollWidth-viewport.clientWidth)/2+offset,
    top:(viewport.scrollHeight-viewport.clientHeight)/2,
@@ -1508,7 +1511,7 @@ async function openMagicTree(){
  });
  viewport.addEventListener('lostpointercapture',()=>viewport.classList.remove('dragging'));
  const resizeMap=new ResizeObserver(()=>{
-  if(!details.hidden)centerMap();
+  if(!details.inert)centerMap();
  });
  resizeMap.observe(viewport);
  sky.addEventListener('close',()=>{

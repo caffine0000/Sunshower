@@ -2728,7 +2728,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
   radial-gradient(ellipse 60% 36% at 95% 26%,#5a3aab85,transparent),
   linear-gradient(152deg,#080718,#1c1041 52%,#090820);
 }
-#magicTree[open]{animation:magic-unfold .8s ease-in-out both}
+#magicTree[open]{animation:magic-unfold .6s ease-in-out both}
 #magicTree::backdrop{background:#0f0629b0}
 #magicTree form{display:flex;gap:10px;position:absolute;top:max(20px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right))}
 #magicTree form button{
@@ -2804,26 +2804,27 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 }
 @keyframes magic-ignite{30%{filter:brightness(2.4)}}
 #magicDetails{
- position:absolute;left:100%;margin-left:min(4vw,36px);top:50%;transform:translateY(-50%);
- width:min(320px,58vw);padding:clamp(13px,3.8vw,21px);
- max-height:calc(100dvh - 144px);overflow:auto;overscroll-behavior:contain;
- border:1px solid #dac2ff87;border-radius:12px;color:#efe6ff;
- background:linear-gradient(140deg,#2f2050fa,#130e2afa);text-align:left;user-select:text;cursor:auto;
+ position:absolute;inset:0 0 0 auto;width:min(60vw,clamp(350px,32vw,480px));
+ display:flex;flex-direction:column;
+ padding:max(84px,calc(env(safe-area-inset-top) + 64px)) clamp(16px,3vw,40px) max(28px,env(safe-area-inset-bottom));
+ overflow:auto;overscroll-behavior:contain;
+ border-left:1px solid #dac2ff87;color:#efe6ff;
+ background:radial-gradient(ellipse at left center,#6a408a42,transparent 70%),linear-gradient(160deg,#2f2050fa,#130e2afa);
+ text-align:left;user-select:text;cursor:auto;
+ box-shadow:-10px 0 42px #09041a55;
 }
-#magicDetails h3{margin:0 0 7px;color:#fff;font:600 24px 'Gowun Batang',serif}
+#magicDetails[inert]{transform:translateX(100%);visibility:hidden;box-shadow:none}
+#magicDetails>*{flex:none}
+#magicDetails h3{margin:auto 0 7px;color:#fff;font:600 24px 'Gowun Batang',serif}
 #magicDetails span{font-size:12px;color:#ffe4a1}
 #magicDetails p{margin:15px 0 19px;font:italic 13px/1.85 'Gowun Batang',serif;color:#d2c5e7;word-break:keep-all}
 #magicDetails .magic-activate{
- width:100%;padding:12px;border-radius:6px;border:1px solid #e7d3ff99;
+ margin-bottom:auto;width:100%;padding:12px;border-radius:6px;border:1px solid #e7d3ff99;
  background:linear-gradient(115deg,#5b3888,#442b71);color:#fff;font-weight:600;
 }
 #magicDetails .magic-activate:disabled{opacity:1;color:#ffe4a1;background:#302448;cursor:default}
 @media(prefers-reduced-motion:no-preference){
- #magicDetails:not([hidden]){animation:magic-panel-in .45s cubic-bezier(.22,.78,.24,1) both}
-}
-@keyframes magic-panel-in{
- from{opacity:0;transform:translate(40px,-50%)}
- to{opacity:1;transform:translate(0,-50%)}
+ #magicDetails{transition:transform .4s cubic-bezier(.22,.78,.24,1),visibility .4s}
 }
 #magicReveal{
  position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
