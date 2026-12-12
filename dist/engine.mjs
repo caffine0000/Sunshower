@@ -399,6 +399,28 @@ export function mysticThoughtCost({mysticProposal,mysticSamples}){
  return mysticSampleDefinitions.reduce((sum,{id,levels})=>sum+levels[mysticSamples[id]-1].cost,0);
 }
 
+export const magicNodes=[
+ {id:'magic',cost:0,requires:[]}
+];
+export function canUseMagic(mysticCost,perks){
+ return mysticCost>=200||perks.includes('authorization-magic');
+}
+function resolveMagicNodes(build,available){
+ if(!available)return [];
+ const requested=new Set(Array.isArray(build.activeMagicNodes)?build.activeMagicNodes:
+  build.magicCoreActive===true?['magic']:[]);
+ const active=new Set();
+ // Resolve from the roots so orphaned branches and cycles cannot stay active.
+ let previousSize;
+ do{
+  previousSize=active.size;
+  for(const {id,requires} of magicNodes){
+   if(requested.has(id)&&requires.every(parent=>active.has(parent)))active.add(id);
+  }
+ }while(active.size!==previousSize);
+ return [...active];
+}
+
 function normalizeMysticSamples(raw={}){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('신비술 견본 기록을 확인해 주세요.');
  return Object.fromEntries(mysticSampleDefinitions.map(({id,levels})=>{
@@ -437,19 +459,22 @@ export function normalizePlayer(raw={}) {
  const mysticSamples=normalizeMysticSamples(b.mysticSamples);
  const hasMysticProposal=!!mysticProposal.trim();
  const mysticCost=mysticThoughtCost({mysticProposal,mysticSamples});
- const customizationCost=traitCost+statCost+mysticCost;
+ const perks=list('perks');
+ const activeMagicNodes=resolveMagicNodes(b,canUseMagic(mysticCost,perks));
+ const magicCost=magicNodes.reduce((sum,node)=>sum+(activeMagicNodes.includes(node.id)?node.cost:0),0);
+ const customizationCost=traitCost+statCost+mysticCost+magicCost;
  const storedThought=b.thoughtLimit??0,thoughtLimitBase=b.thoughtLimitBase??storedThought;
  const raceCost=raceThoughtCost(race);
  // Allow cached totals from saves written before the sample costs were updated.
  const legacyTraitCost=b.traitChoices?.example==='positive'?20:0;
  const legacyMysticCost=hasMysticProposal?LEGACY_MYSTIC_TRIGGER_COSTS[mysticSamples.trigger-1]:0;
- const maxStoredThought=1000000+Math.max(LEGACY_IMMORTAL_THOUGHT_COST,raceCost)+Math.max(0,traitCost+statCost+Math.max(mysticCost,legacyMysticCost)+legacyTraitCost);
+ const maxStoredThought=1000000+Math.max(LEGACY_IMMORTAL_THOUGHT_COST,raceCost)+Math.max(0,traitCost+statCost+Math.max(mysticCost,legacyMysticCost)+magicCost+legacyTraitCost);
  if(!Number.isInteger(storedThought)||storedThought<0||storedThought>maxStoredThought||!Number.isInteger(thoughtLimitBase)||thoughtLimitBase<0||thoughtLimitBase>1000000)throw Error('사고 한계 수치를 확인해 주세요.');
  const thoughtGiftReceived=b.thoughtGiftReceived??false;
  if(typeof thoughtGiftReceived!=='boolean')throw Error('사고 한계 확장 기록을 확인해 주세요.');
  const thoughtLimit=Math.max(0,thoughtLimitBase+raceCost+customizationCost);
  if(race.primary)profile.race=raceDisplay(race);
- return {v:2,history:history.map(h=>({choice:h.choice})),build:{name:b.name,gender,profile,race,traitChoices,identityStats,mysticProposal,mysticSamples,magicRevealed:b.magicRevealed===true,magicCoreActive:b.magicCoreActive===true,thoughtLimitBase,thoughtLimit,thoughtGiftReceived,stats:{...b.stats},completed:b.completed,cutscene:{scene:cut.scene,choices:{...cutChoices}}},bonds:list('bonds'),lore:list('lore'),events:list('events'),perks:list('perks'),collectibles};
+ return {v:2,history:history.map(h=>({choice:h.choice})),build:{name:b.name,gender,profile,race,traitChoices,identityStats,mysticProposal,mysticSamples,magicRevealed:b.magicRevealed===true,activeMagicNodes,thoughtLimitBase,thoughtLimit,thoughtGiftReceived,stats:{...b.stats},completed:b.completed,cutscene:{scene:cut.scene,choices:{...cutChoices}}},bonds:list('bonds'),lore:list('lore'),events:list('events'),perks,collectibles};
 }
 export function grantThoughtGift(raw){const next=normalizePlayer(raw);if(next.build.completed||next.build.thoughtGiftReceived||next.build.thoughtLimit<=thoughtLimitMaximum(next.build))throw Error('지금은 사고 한계를 확장할 수 없어요.');next.build.thoughtGiftReceived=true;return next}
 export function encodePlayer(p,raw){const s=normalizePlayer(raw),bytes=new TextEncoder().encode(JSON.stringify({...s,project:p.id}));let binary='';for(const b of bytes)binary+=String.fromCharCode(b);return 'GAL2.'+btoa(binary)}

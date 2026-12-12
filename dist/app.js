@@ -1,4 +1,4 @@
-import {fresh,validate,replay,encode,decode,normalizePlayer,encodePlayer,decodePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,chooseBuildingGender,formatPlayerText,chooseBuildingBranch,normalizeProfile,raceTypes,raceDivisionDetails,allowsMultipleRaceDivisions,selectedRaceDivisionIds,raceDisplay,selectRace,thoughtLimitMaximum,THOUGHT_LIMIT_GIFT_BONUS,grantThoughtGift,identityTraits,identityTraitLevels,raceModifierThoughtCost,raceDivisionThoughtCost,identityStatDefinitions,IDENTITY_STAT_MIN,IDENTITY_STAT_MAX,IDENTITY_STAT_STEP_COST,MYSTIC_PROPOSAL_MAX_LENGTH,mysticSampleDefinitions,mysticThoughtCost} from './engine.mjs';
+import {fresh,validate,replay,encode,decode,normalizePlayer,encodePlayer,decodePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,chooseBuildingGender,formatPlayerText,chooseBuildingBranch,normalizeProfile,raceTypes,raceDivisionDetails,allowsMultipleRaceDivisions,selectedRaceDivisionIds,raceDisplay,selectRace,thoughtLimitMaximum,THOUGHT_LIMIT_GIFT_BONUS,grantThoughtGift,identityTraits,identityTraitLevels,raceModifierThoughtCost,raceDivisionThoughtCost,identityStatDefinitions,IDENTITY_STAT_MIN,IDENTITY_STAT_MAX,IDENTITY_STAT_STEP_COST,MYSTIC_PROPOSAL_MAX_LENGTH,mysticSampleDefinitions,mysticThoughtCost,magicNodes,canUseMagic} from './engine.mjs';
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>crypto.randomUUID(),clone=x=>JSON.parse(JSON.stringify(x));
 const displayText=value=>esc(formatPlayerText(value,save?.build));
 const APP_VERSION='0.1.0';
@@ -1253,7 +1253,7 @@ function updateMysticSample(input){
   input.value=String(previous);
   return;
  }
- save=candidate;
+ commitMagicState(candidate);
  const stage=levels[level-1],row=input.closest('.mystic-sample');
  input.setAttribute('aria-valuetext',mysticSampleValueText(level,stage));
  input.parentElement.style.setProperty('--identity-stat-level',String(level));
@@ -1357,10 +1357,26 @@ function mysticProposalUI(){
   </div>
  </form>`;
 }
-const MAGIC_UNLOCK_COST=200;
+function commitMagicState(next,removedId){
+ const forced=save.build.activeMagicNodes.some(id=>id!==removedId&&!next.build.activeMagicNodes.includes(id));
+ save=next;
+ if(!forced)return;
+ const host=$('#magicTree')||$('#modal');
+ host.querySelector('.magic-notice')?.remove();
+ const notice=document.createElement('div');
+ notice.className='magic-notice';
+ notice.setAttribute('role','status');
+ notice.textContent='조건을 만족하지 않아 일부 노드가 비활성화되었습니다';
+ host.append(notice);
+ if(notice.showPopover){
+  notice.popover='manual';
+  notice.showPopover();
+ }
+ setTimeout(()=>notice.remove(),3400);
+}
 function authorizationLocked({id,unlockPerk}){
- if(!unlockPerk||save.perks.includes(unlockPerk))return false;
- return id!=='magic'||mysticThoughtCost(save.build)<MAGIC_UNLOCK_COST;
+ if(id==='magic')return !canUseMagic(mysticThoughtCost(save.build),save.perks);
+ return !!unlockPerk&&!save.perks.includes(unlockPerk);
 }
 function syncMagicTier(){
  const tier=authorizationTiers.find(item=>item.id==='magic');
@@ -1412,6 +1428,7 @@ async function openMagicTree(){
  const button=$('.magic-entry');
  const firstVisit=!save.build.magicRevealed;
  if(firstVisit&&!await revealMagic(button,tier))return;
+ const core=magicNodes.find(item=>item.id==='magic');
  const sky=document.createElement('dialog');
  sky.id='magicTree';
 
@@ -1426,7 +1443,9 @@ async function openMagicTree(){
     <div class="magic-stars" aria-hidden="true">${stars}</div>
     <div class="magic-orbits" aria-hidden="true"></div>
     <div class="magic-anchor">
-     <div class="magic-core"><button type="button" class="magic-node" data-node="magic" aria-expanded="false" aria-controls="magicDetails">
+     <div class="magic-core">
+      <div class="magic-gold-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+      <button type="button" class="magic-node" data-node="magic" aria-expanded="false" aria-controls="magicDetails">
       <img src="${tier.image}" draggable="false" alt="">
      </button></div>
     </div>
@@ -1434,10 +1453,11 @@ async function openMagicTree(){
   </div>
   <section id="magicDetails" inert aria-labelledby="magicDetailsTitle">
       <h3 id="magicDetailsTitle">마법</h3>
-      <span>사고 할당량: 0</span>
+      <span>사고 할당량: ${core.cost}</span>
       <p>'신비술'은 무질서하고 미지적인 힘이다. 그것을 자신을 통해 고찰하고 규정하는 것이 '마법'이라고 할 수 있다.</p>
       <button type="button" class="magic-activate">노드 활성화</button>
   </section>
+  ${buildingPointsUI('magic')}
   <form method="dialog">
    <button type="button" class="magic-center" aria-label="중앙 노드로 돌아가기" title="중앙 노드로 돌아가기">⌖</button>
    <button aria-label="권한으로 돌아가기">✕</button>
@@ -1448,18 +1468,22 @@ async function openMagicTree(){
  const activate=sky.querySelector('.magic-activate');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  function syncCore(){
-  const active=save.build.magicCoreActive;
+  const active=save.build.activeMagicNodes.includes(core.id);
   node.parentElement.classList.toggle('is-active',active);
   node.setAttribute('aria-label',active?'마법, 활성화됨':'마법');
-  activate.disabled=active;
-  activate.textContent=active?'활성화 완료':'노드 활성화';
+  activate.textContent=active?'노드 활성화 취소':'노드 활성화';
  }
  syncCore();
  activate.addEventListener('click',()=>{
-  if(save.build.magicCoreActive||authorizationLocked(tier))return;
-  const next={...save,build:{...save.build,magicCoreActive:true}};
+  if(authorizationLocked(tier)||sky.classList.contains('closing'))return;
+  const active=new Set(save.build.activeMagicNodes);
+  const removing=active.delete(core.id);
+  if(!removing)active.add(core.id);
+  const next=normalizePlayer({...save,build:{...save.build,activeMagicNodes:[...active],thoughtLimit:undefined}});
   if(!put(playerSaveKey(),next))return;
-  save=next;
+  commitMagicState(next,removing?core.id:null);
+  refreshBuildingPoints();
+  sky.querySelector('.thought-limit-magic').outerHTML=buildingPointsUI('magic');
   syncCore();
  });
  function showDetails(open){
