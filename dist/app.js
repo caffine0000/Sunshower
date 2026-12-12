@@ -86,7 +86,10 @@ const themeChoices=[{id:'rain',name:'수사관 사무실의 유리창',englishNa
  note:'별과 꽃과 메이드와 그대.',
  preview:'cafe-sterna',
  unlock:player=>player.events.includes('cafe-sterna-visit'),
- presentation:{symbolTone:'white',background:cafeSternaWeather,touch:cafeSternaTouchImpact,transition:prismTransition}
+ presentation:{
+  symbolTone:'white',background:cafeSternaWeather,touch:cafeSternaTouchImpact,transition:prismTransition,
+  bgm:{title:'Magic is Real',src:'assets/magic-is-real.m4a'}
+ }
 }];
 function characterBondComplete(player,work,id,name){
  const bonds=Array.isArray(work.bonds)?work.bonds:[];
@@ -275,8 +278,63 @@ const cafeStaffArtwork=Array.from({length:56},(_,index)=>
 const cafeStaffSeen=new Set();
 let cafeStaffOrder;
 function cafeSternaWeather(){
- return `<div class="weather-world cafe-sterna-world" data-period="${cafeSternaSessionPeriod}" aria-hidden="true"><div class="cafe-photo-focus"></div><div class="cafe-dream-haze"></div><div class="cafe-ornament-frame"></div></div><div class="cafe-staff-stage" aria-hidden="true"></div>`;
+ return `<div class="weather-world cafe-sterna-world" data-period="${cafeSternaSessionPeriod}" aria-hidden="true"><div class="cafe-photo-focus"></div><div class="cafe-dream-haze"></div><div class="cafe-ornament-frame"></div></div><div class="cafe-staff-stage"></div>`;
 }
+const cafeStaffMax=9;
+const cafeStaffPending=new Set();
+function varyCafeMotion(sprite){
+ const patterns=['cafe-staff-sway','cafe-staff-bob','cafe-staff-lean'];
+ const angle=(3+Math.random()*5)*(Math.random()<.5?1:-1);
+ sprite.style.setProperty('--staff-motion',patterns[Math.floor(Math.random()*patterns.length)]);
+ sprite.style.setProperty('--staff-angle',angle+'deg');
+ sprite.style.setProperty('--staff-cycle',(2.1+Math.random()*2.2)+'s');
+ sprite.style.setProperty('--staff-phase',(-Math.random()*4)+'s');
+}
+async function greetCafeStaff(sprite,index){
+ if(sprite.classList.contains('greeting'))return;
+ // Reserve outside all visible slots, including those a resize could reveal.
+ const choices=cafeStaffOrder.slice(cafeStaffMax).filter(src=>!cafeStaffPending.has(src));
+ if(!choices.length)return;
+ const src=choices[Math.floor(Math.random()*choices.length)];
+ cafeStaffPending.add(src);
+ sprite.classList.remove('cafe-staff-arriving');
+ sprite.classList.add('greeting');
+ const next=new Image();
+ next.alt='';
+ next.draggable=false;
+ next.src=src;
+ try{
+  const exit=sprite.getAnimations().find(a=>a.animationName==='cafe-staff-exit');
+  await Promise.all([next.decode(),exit?.finished]);
+  if(!sprite.isConnected)return;
+  const slot=cafeStaffOrder.indexOf(src);
+  cafeStaffOrder[slot]=cafeStaffOrder[index];
+  cafeStaffOrder[index]=src;
+  cafeStaffSeen.add(src);
+  sprite.querySelector('img').replaceWith(next);
+  varyCafeMotion(sprite);
+  sprite.style.setProperty('--staff-delay','0ms');
+ }catch{
+  // Bring the current character back if the replacement failed to load.
+ }finally{
+  cafeStaffPending.delete(src);
+  sprite.classList.remove('greeting');
+  sprite.classList.add('cafe-staff-arriving');
+ }
+}
+function cafeStaffAt(event){
+ if(preferences.theme!=='cafe-sterna'||event.target.closest('button,a,input,select,textarea,label,dialog,[data-action],.thought-limit-page,.game-header'))return;
+ const stage=$('#app .cafe-staff-stage');
+ if(!stage)return;
+ const rect=stage.getBoundingClientRect();
+ if(event.clientY<rect.top+18||event.clientY>rect.bottom||event.clientX<rect.left||event.clientX>=rect.right)return;
+ const index=Math.floor((event.clientX-rect.left)*stage.childElementCount/rect.width);
+ return stage.children[index];
+}
+// The start screen is painted over the staff. Forward taps through its empty space.
+document.addEventListener('click',event=>{
+ if(event.detail&&preferences.theme==='cafe-sterna')cafeStaffAt(event)?.click();
+});
 function syncCafeStaff(){
  const stage=$('#app .cafe-staff-stage');
  if(!stage||!cafeStaffArtwork.length)return;
@@ -287,14 +345,18 @@ function syncCafeStaff(){
    [cafeStaffOrder[i],cafeStaffOrder[j]]=[cafeStaffOrder[j],cafeStaffOrder[i]];
   }
  }
- const visible=Math.min(cafeStaffOrder.length,9,Math.max(3,Math.round(stage.clientWidth/160)));
+ const visible=Math.min(cafeStaffOrder.length,cafeStaffMax,Math.max(3,Math.round(stage.clientWidth/160)));
  stage.style.setProperty('--staff-count',visible);
  while(stage.childElementCount>visible)stage.lastElementChild.remove();
  for(let i=stage.childElementCount;i<visible;i++){
-  const src=cafeStaffOrder[i],sprite=document.createElement('div'),img=document.createElement('img');
+  const src=cafeStaffOrder[i],sprite=document.createElement('button'),img=document.createElement('img');
+  sprite.type='button';
+  sprite.setAttribute('aria-label',`카페 직원 ${i+1}에게 인사하기`);
+  sprite.addEventListener('click',()=>greetCafeStaff(sprite,i));
+  sprite.innerHTML='<span class="cafe-cheer" aria-hidden="true"><i></i><i></i><i></i></span>';
   sprite.className='cafe-staff-sprite';
   sprite.style.setProperty('--staff-delay',`${i*85}ms`);
-  sprite.style.setProperty('--staff-cycle',`${(2.55+(i%3)*.33).toFixed(2)}s`);
+  varyCafeMotion(sprite);
   img.alt='';
   img.decoding='async';
   img.draggable=false;
@@ -560,7 +622,7 @@ function resetDialogTouchEffects(){
 function beginRippleHold(e){
  if(e.button!==0||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
  endRippleHold(e.pointerId);
- if(e.target?.closest?.('#mysticProposalHold'))return;
+ if(e.target?.closest?.('#mysticProposalHold,.cafe-staff-sprite')||cafeStaffAt(e))return;
  if(rippleChoiceActions.has(e.target?.closest?.('button[data-action]')?.dataset.action))return;
  if(e.target?.matches?.('dialog[open]')){
   const rect=e.target.getBoundingClientRect();

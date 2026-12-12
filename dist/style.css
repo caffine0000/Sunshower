@@ -988,6 +988,16 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  z-index:-1;
  background:linear-gradient(0deg,var(--bgm-surface),transparent 76%),var(--bgm-shade);
 }
+.bgm-player[data-bgm-theme="cafe-sterna"]{
+ --bgm-scene:var(--cafe-art);
+ --bgm-surface:#39212e;
+ --bgm-shade:linear-gradient(100deg,#361729eb,#49283870 75%,transparent);
+ --bgm-secondary:#ecd8f5;
+ --bgm-control:#f1daff;
+ --bgm-control-text:#42243a;
+ --bgm-progress:#dab5ff;
+ --bgm-rail:#ffe5fc42;
+}
 .bgm-player[data-bgm-theme="rain"]{
  --bgm-scene:linear-gradient(96deg,transparent 63%,#152e39a6 63% 64%,transparent 64% 91%,#152e3980 91% 92%,transparent 92%),url('assets/curtain-city.svg');
 }
@@ -2656,7 +2666,9 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 .cafe-staff-stage ~ .start-screen .start-bottom{
  margin-bottom:clamp(96px,17vw,158px);
 }
-.cafe-staff-sprite{
+.cafe-staff-stage .cafe-staff-sprite{
+ position:relative;padding:0;background:transparent;border:0;box-shadow:none;
+ pointer-events:auto;touch-action:manipulation;border-radius:0;
  flex:1 1 0;
  min-width:0;
  height:var(--staff-size);
@@ -2674,7 +2686,8 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  object-position:center top;
  transform-origin:center 88%;
  filter:drop-shadow(0 5px 5px #3a213075);
- animation:cafe-staff-sway var(--staff-cycle) calc(-1 * var(--staff-delay)) ease-in-out infinite;
+ pointer-events:none;
+ animation:var(--staff-motion) var(--staff-cycle) var(--staff-phase) ease-in-out infinite;
 }
 .cafe-staff-sprite:nth-child(even) img{animation-direction:reverse}
 .cafe-staff-arriving{
@@ -2687,10 +2700,45 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  100%{transform:none}
 }
 @keyframes cafe-staff-sway{
- 0%,100%{transform:translateY(0) rotate(-4deg)}
- 26%{transform:translateY(-3px) rotate(1deg)}
- 52%{transform:translateY(0) rotate(4deg)}
- 74%{transform:translateY(-2px) rotate(-1deg)}
+ 0%,100%{transform:rotate(calc(-1 * var(--staff-angle)))}
+ 25%,75%{transform:translateY(-3px)}
+ 50%{transform:rotate(var(--staff-angle))}
+}
+@keyframes cafe-staff-bob{
+ 0%,65%,100%{transform:rotate(calc(-.5 * var(--staff-angle)))}
+ 22%,48%{transform:translateY(-5%) rotate(var(--staff-angle))}
+ 35%{transform:translateY(1%)}
+}
+@keyframes cafe-staff-lean{
+ 0%,18%,100%{transform:rotate(var(--staff-angle))}
+ 45%,62%{transform:translateY(-2%) rotate(calc(-1 * var(--staff-angle)))}
+ 80%{transform:translateY(-4%)}
+}
+.cafe-cheer{
+ position:absolute;top:15%;left:76%;z-index:1;
+ pointer-events:none;display:none;filter:drop-shadow(0 0 4px #af52ff);
+}
+.greeting .cafe-cheer{display:block;animation:cafe-cheer-burst .6s both}
+.cafe-cheer i{
+ position:absolute;bottom:0;width:clamp(4px,.65vw,8px);height:calc(var(--staff-size) * .13);
+ border-radius:10px;background:linear-gradient(#be75ff,#f1ceff);
+ border:1px solid #fbeaff;transform-origin:50% 100%;
+ transform:rotate(42deg) translateY(-9px);
+}
+.cafe-cheer i:first-child{transform:rotate(6deg) translateY(-9px)}
+.cafe-cheer i:last-child{transform:rotate(78deg) translateY(-9px)}
+.cafe-staff-sprite.greeting{z-index:2;animation:cafe-staff-exit .93s ease-in-out both}
+.greeting img{animation-play-state:paused}
+@keyframes cafe-cheer-burst{
+ 0%{opacity:0;scale:.3}
+ 30%{opacity:1;scale:1.22}
+ 55%,78%{opacity:1;scale:1}
+ 100%{opacity:0;scale:1.15}
+}
+@keyframes cafe-staff-exit{
+ 0%,34%{transform:none}
+ 18%,49%{transform:translateY(-5%)}
+ 100%{transform:translateY(90%)}
 }
 @media(max-width:600px){
  .cafe-staff-stage:has(~ .thought-limit-page){
@@ -2702,6 +2750,8 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 }
 @media(prefers-reduced-motion:reduce){
  .cafe-staff-arriving,.cafe-staff-sprite img{animation:none}
+ .cafe-staff-sprite.greeting,.greeting .cafe-cheer{animation:cafe-greet-still .45s}
+ @keyframes cafe-greet-still{from,to{opacity:1}}
 }
 
 .authorization-tier .magic-entry{
