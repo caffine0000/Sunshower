@@ -2625,7 +2625,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  bottom:calc(74px + env(safe-area-inset-bottom));
 }
 .cafe-staff-stage{
- --staff-size:clamp(88px,16vw,148px);
+ --staff-size:clamp(132px,22vw,208px);
  position:fixed;
  /* Paint after the café backdrop, behind the entire interface. */
  z-index:-1;
@@ -2634,7 +2634,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  align-items:flex-start;
  justify-content:space-evenly;
  gap:5px;
- width:min(98%,1160px);
+ width:min(98%,1360px);
  height:calc(var(--staff-size) * .62 + 18px);
  margin-inline:auto;
  padding-top:18px;
@@ -2645,12 +2645,12 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  bottom:calc(56px + env(safe-area-inset-bottom));
 }
 .cafe-staff-stage ~ .start-screen .start-bottom{
- margin-bottom:clamp(48px,9vw,86px);
+ margin-bottom:clamp(72px,13vw,120px);
 }
 .cafe-staff-sprite{
  flex:0 1 var(--staff-size);
  min-width:0;
- aspect-ratio:1;
+ height:var(--staff-size);
  display:grid;
  align-items:end;
  transform-origin:center bottom;
@@ -2661,7 +2661,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  height:100%;
  min-height:0;
  object-fit:contain;
- object-position:center bottom;
+ object-position:center top;
  transform-origin:center 88%;
  filter:drop-shadow(0 5px 5px #3a213075);
  animation:cafe-staff-sway var(--staff-cycle) calc(-1 * var(--staff-delay)) ease-in-out infinite;
@@ -2689,7 +2689,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  }
 }
 @media(max-height:500px){
- .cafe-staff-stage{--staff-size:clamp(68px,18dvh,120px)}
+ .cafe-staff-stage{--staff-size:clamp(88px,26dvh,140px)}
 }
 @media(prefers-reduced-motion:reduce){
  .cafe-staff-arriving,.cafe-staff-sprite img{animation:none}
