@@ -2702,6 +2702,14 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  scale:1.45;
  translate:0 39%;
 }
+.cafe-staff-sprite img[src$="/staff-29.webp"]{
+ scale:1.23;
+ translate:0 17%;
+}
+.cafe-staff-sprite img[src$="/staff-51.webp"]{
+ scale:1.27;
+ translate:0 19%;
+}
 .cafe-staff-sprite:nth-child(even) img{animation-direction:reverse}
 .cafe-staff-arriving{
  animation:cafe-staff-pop .69s var(--staff-delay) cubic-bezier(.26,.66,.37,1) both;
@@ -2754,7 +2762,10 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  100%{transform:translateY(90%)}
 }
 @media(max-width:600px){
- .cafe-staff-stage:has(img:is([src$="/staff-05.webp"],[src$="/staff-33.webp"],[src$="/staff-14.webp"])) ~ .start-screen .start-bottom{
+ .cafe-staff-stage:has(img:is(
+  [src$="/staff-05.webp"],[src$="/staff-33.webp"],[src$="/staff-14.webp"],
+  [src$="/staff-29.webp"],[src$="/staff-51.webp"]
+ )) ~ .start-screen .start-bottom{
   translate:0 -22px;
  }
  .cafe-staff-stage:has(~ .thought-limit-page){
