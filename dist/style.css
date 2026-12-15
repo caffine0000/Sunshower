@@ -2825,7 +2825,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 }
 .magic-viewport.dragging{cursor:grabbing}
 .magic-map{
- --branch-length:min(38vw,clamp(220px,33dvh,305px));
+ --branch-length:min(41vw,clamp(240px,37dvh,345px));
  position:relative;overflow:hidden;
  width:calc(100% + 1440px);height:calc(100% + 1440px);
  background:
@@ -2851,6 +2851,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  width:min(27vw,clamp(126px,20vmin,166px));
 }
 .magic-anchor:not([data-anchor="magic"]){
+ max-width:25vw;
  left:calc(50% - sin(var(--branch-angle)) * var(--branch-length));
  top:calc(50% + cos(var(--branch-angle)) * var(--branch-length));
 }
@@ -2882,7 +2883,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  100%{opacity:1;scale:1;filter:brightness(1)}
 }
 @media(max-height:500px){
- .magic-map{--branch-length:min(38vw,clamp(130px,34dvh,180px))}
+ .magic-map{--branch-length:min(41vw,clamp(140px,37dvh,200px))}
  .magic-map .magic-anchor{width:min(24dvh,110px)}
 }
 .magic-core{position:relative;filter:drop-shadow(0 0 12px #b288fa66)}
@@ -2924,6 +2925,28 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  .is-active .magic-node{animation:magic-ignite .8s ease-out}
 }
 @keyframes magic-ignite{30%{filter:brightness(2.4)}}
+/* The central seal stays aligned with the six corners as the gold squares turn. */
+.magic-anchor[data-anchor="magic"]::before{
+ content:"";position:absolute;pointer-events:none;
+ width:184%;aspect-ratio:1;left:50%;top:50%;translate:-50% -50%;
+ background:url("assets/magic-crown.svg") center/contain no-repeat,
+  radial-gradient(circle,#b08aff80 28%,#a16bfa40 52%,transparent 70%);
+ filter:drop-shadow(0 0 4px #ba8cff);
+}
+.magic-anchor[data-anchor="magic"] .magic-node::before{
+ background:conic-gradient(from 30deg,#30194e,#8766ac,#30194e,#8766ac,#30194e,#8766ac,#30194e);
+}
+.magic-anchor[data-anchor="magic"] .magic-node::after{
+ inset:8px;
+ background:radial-gradient(circle,#d8bfff66,transparent 54%),
+  repeating-conic-gradient(#f0ceff18 0deg,transparent 5deg 15deg),
+  radial-gradient(circle,#8656c6,#2f1753 68%);
+}
+.magic-anchor[data-anchor="magic"] .is-active .magic-node::after{
+ background:radial-gradient(circle,#fff6d98c,transparent 52%),
+  repeating-conic-gradient(#ffebb52b 0deg,transparent 5deg 15deg),
+  radial-gradient(circle,#c992ff,#7438b1 54%,#341861 72%);
+}
 #magicDetails{
  position:absolute;inset:0 0 0 auto;width:min(60vw,clamp(350px,32vw,480px));
  display:flex;flex-direction:column;
