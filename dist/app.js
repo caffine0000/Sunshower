@@ -1494,9 +1494,9 @@ async function openMagicTree(){
  const branches=magicNodes.filter(node=>node.requires.length);
  const nodeIcons={
   magic:tier.image,
-  emission:'assets/magic-emission.svg',
-  absorption:'assets/magic-absorption.svg',
-  manipulation:'assets/magic-manipulation.svg'
+  emission:'assets/magic-emission.webp',
+  absorption:'assets/magic-absorption.webp',
+  manipulation:'assets/magic-manipulation.webp'
  };
  const mainBranches=branches.filter(node=>node.requires.includes('magic'));
  const sky=document.createElement('dialog');
