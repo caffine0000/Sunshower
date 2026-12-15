@@ -403,7 +403,11 @@ export const magicNodes=[
  {id:'magic',name:'마법',cost:0,requires:[],
   description:"'신비술'은 무질서하고 미지적인 힘이다. 그것을 자신을 통해 고찰하고 규정하는 것이 '마법'이라고 할 수 있다."},
  {id:'emission',name:'방출',cost:50,requires:['magic'],
-  description:'기초적인 마법의 형태. 체내에 받아들인 마력을 마법의 형태로 변환해 밖으로 내보낸다.'}
+  description:'기초적인 마법의 형태. 체내에 받아들인 마력을 마법의 형태로 변환해 밖으로 내보낸다.'},
+ {id:'absorption',name:'흡수',cost:50,requires:['magic'],
+  description:'기초적인 마법의 형태. 외부에 흐르는 마력을 붙잡아 체내에 수용할 수 있는 형태로 저장한다.'},
+ {id:'manipulation',name:'조작',cost:50,requires:['magic'],
+  description:'기초적인 마법의 형태. 인지한 마력을 원하는대로 움직이고 변환시킨다.'}
 ];
 export function canUseMagic(mysticCost,perks){
  return mysticCost>=200||perks.includes('authorization-magic');

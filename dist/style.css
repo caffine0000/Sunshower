@@ -2825,7 +2825,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 }
 .magic-viewport.dragging{cursor:grabbing}
 .magic-map{
- --branch-length:clamp(220px,33dvh,305px);
+ --branch-length:min(38vw,clamp(220px,33dvh,305px));
  position:relative;overflow:hidden;
  width:calc(100% + 1440px);height:calc(100% + 1440px);
  background:
@@ -2848,20 +2848,24 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 #magicTree.closing>*{pointer-events:none}
 .magic-anchor{
  --core-shape:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
- width:clamp(126px,20vmin,166px);
+ width:min(27vw,clamp(126px,20vmin,166px));
 }
-.magic-anchor[data-anchor="emission"]{top:calc(50% + var(--branch-length))}
-#magicTree .magic-node[data-node="emission"]{
+.magic-anchor:not([data-anchor="magic"]){
+ left:calc(50% - sin(var(--branch-angle)) * var(--branch-length));
+ top:calc(50% + cos(var(--branch-angle)) * var(--branch-length));
+}
+#magicTree .magic-node:not([data-node="magic"]){
  font:500 clamp(19px,3vmin,26px) 'Gowun Batang',serif;
  color:#fff7ff;letter-spacing:.12em;text-indent:.12em;text-shadow:0 0 12px #edbfff;
 }
 .magic-link{
  position:absolute;left:calc(50% - 1px);top:50%;width:2px;height:var(--branch-length);
+ transform-origin:top;rotate:var(--branch-angle);
  background:linear-gradient(#ffe7aa,#f9edff,#ceadff);
  box-shadow:0 0 7px #e4acff,0 0 16px #aa73ff;pointer-events:none;
 }
 @media(prefers-reduced-motion:no-preference){
- .magic-link.connecting{animation:magic-path .8s ease-in-out both;transform-origin:top}
+ .magic-link.connecting{animation:magic-path .8s ease-in-out both}
  .magic-link.connecting::after{
   content:"";position:absolute;left:-5px;width:12px;height:12px;border-radius:50%;
   background:#fffce7;box-shadow:0 0 10px 5px #ffe19d,0 0 28px 10px #ce89ff;
@@ -2878,7 +2882,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  100%{opacity:1;scale:1;filter:brightness(1)}
 }
 @media(max-height:500px){
- .magic-map{--branch-length:clamp(145px,44dvh,200px)}
+ .magic-map{--branch-length:min(38vw,clamp(130px,34dvh,180px))}
  .magic-map .magic-anchor{width:min(24dvh,110px)}
 }
 .magic-core{position:relative;filter:drop-shadow(0 0 12px #b288fa66)}

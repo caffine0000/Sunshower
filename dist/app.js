@@ -1491,6 +1491,7 @@ async function openMagicTree(){
  const firstVisit=!save.build.magicRevealed;
  if(firstVisit&&!await revealMagic(button,tier))return;
  let selectedNode=null;
+ const branches=magicNodes.filter(node=>node.requires.includes('magic'));
  const sky=document.createElement('dialog');
  sky.id='magicTree';
 
@@ -1504,7 +1505,7 @@ async function openMagicTree(){
    <div class="magic-map">
     <div class="magic-stars" aria-hidden="true">${stars}</div>
     <div class="magic-orbits" aria-hidden="true"></div>
-    <div class="magic-link" aria-hidden="true" hidden></div>
+    ${branches.map(({id})=>`<div class="magic-link" data-link="${id}" aria-hidden="true" hidden></div>`).join('')}
     ${magicNodes.map(({id,name})=>`
      <div class="magic-anchor" data-anchor="${id}" hidden>
       <div class="magic-core">
@@ -1528,11 +1529,16 @@ async function openMagicTree(){
    <button aria-label="권한으로 돌아가기">✕</button>
   </form>`;
  const viewport=sky.querySelector('.magic-viewport');
- const link=sky.querySelector('.magic-link');
  const details=sky.querySelector('#magicDetails');
  const activate=sky.querySelector('.magic-activate');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const anchors=new Map([...sky.querySelectorAll('.magic-anchor')].map(el=>[el.dataset.anchor,el]));
+ const links=new Map([...sky.querySelectorAll('.magic-link')].map(el=>[el.dataset.link,el]));
+ branches.forEach(({id},index)=>{
+  const angle=360*index/branches.length+'deg';
+  anchors.get(id).style.setProperty('--branch-angle',angle);
+  links.get(id).style.setProperty('--branch-angle',angle);
+ });
  function syncNodes(animate=false){
   const active=save.build.activeMagicNodes;
   for(const item of magicNodes){
@@ -1540,7 +1546,8 @@ async function openMagicTree(){
    const node=anchor.querySelector('button');
    const available=item.requires.every(id=>active.includes(id));
    const enabled=active.includes(item.id);
-   if(item.id==='emission'){
+   const link=links.get(item.id);
+   if(link){
     const appearing=animate&&anchor.hidden&&available;
     link.hidden=!available;
     link.classList.toggle('connecting',appearing);
@@ -1569,8 +1576,13 @@ async function openMagicTree(){
   commitMagicState(next,removing?selectedNode.id:null);
   refreshBuildingPoints();
   sky.querySelector('.thought-limit-magic').outerHTML=buildingPointsUI('magic');
+  const revealing=selectedNode.id==='magic'&&!removing;
+  if(revealing){
+   selectedNode=null;
+   viewport.focus({preventScroll:true});
+  }
   syncNodes(true);
-  if(selectedNode.id==='magic')centerMap(true,!removing);
+  if(revealing)centerMap(true);
  });
  viewport.addEventListener('click',event=>{
   const node=event.target.closest('.magic-node');
@@ -1580,12 +1592,12 @@ async function openMagicTree(){
   syncNodes();
   if(node)centerMap(true);
  });
- function centerMap(smooth=false,showBranch=false){
+ function centerMap(smooth=false){
   const anchor=anchors.get(selectedNode?.id??'magic');
   const offset=details.inert?0:details.offsetWidth/2;
   viewport.scrollTo({
    left:anchor.offsetLeft-viewport.clientWidth/2+offset,
-   top:anchor.offsetTop-viewport.clientHeight/2+(showBranch?link.offsetHeight/2:0),
+   top:anchor.offsetTop-viewport.clientHeight/2,
    behavior:smooth&&!motion.matches?'smooth':'instant'
   });
  }
