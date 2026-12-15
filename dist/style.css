@@ -2707,8 +2707,8 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  translate:0 17%;
 }
 .cafe-staff-sprite img[src$="/staff-51.webp"]{
- scale:1.27;
- translate:0 19%;
+ scale:1.30;
+ translate:0 21%;
 }
 .cafe-staff-sprite:nth-child(even) img{animation-direction:reverse}
 .cafe-staff-arriving{
