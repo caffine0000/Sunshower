@@ -2887,6 +2887,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 }
 .magic-core{position:relative;filter:drop-shadow(0 0 12px #b288fa66)}
 #magicTree .magic-node{
+ --face-inset:6px;
  position:relative;isolation:isolate;display:grid;justify-items:center;align-content:center;
  width:100%;aspect-ratio:.866;padding:0;gap:5px;border:0;border-radius:0;
  background:linear-gradient(150deg,#fff3ff,#8974ad 44%,#d2bcff);
@@ -2896,8 +2897,15 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  content:"";position:absolute;inset:2px;z-index:-1;clip-path:inherit;
  background:linear-gradient(155deg,#271940 44%,#ac8fdb 45%,#342254 70%);
 }
-.magic-node::after{inset:6px;background:radial-gradient(circle at 50% 36%,#654486,#23163e 76%)}
-.magic-node img{width:76%;height:auto;filter:brightness(0) invert(1) drop-shadow(0 0 8px #dfaaff)}
+.magic-node::after{inset:var(--face-inset);background:radial-gradient(circle at 50% 36%,#654486,#23163e 76%)}
+/* Clip the artwork and its glow to the inner face, leaving the frame and orbit intact. */
+.magic-node img{
+ position:absolute;inset:var(--face-inset);box-sizing:border-box;
+ width:calc(100% - 2 * var(--face-inset));height:calc(100% - 2 * var(--face-inset));
+ padding-inline:calc(12% - var(--face-inset));object-fit:contain;
+ clip-path:var(--core-shape);pointer-events:none;
+ filter:brightness(0) invert(1) drop-shadow(0 0 8px #dfaaff);
+}
 .magic-anchor:has(.magic-node[aria-expanded=true]){max-width:29vw}
 #magicTree .magic-node:is(:hover,:focus-visible,[aria-expanded=true]){background:#fff}
 .magic-core.is-active::before{
@@ -2943,8 +2951,8 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 .magic-anchor[data-anchor="magic"] .magic-node::before{
  background:conic-gradient(from 30deg,#30194e,#8766ac,#30194e,#8766ac,#30194e,#8766ac,#30194e);
 }
+#magicTree .magic-node[data-node="magic"]{--face-inset:8px}
 .magic-anchor[data-anchor="magic"] .magic-node::after{
- inset:8px;
  background:radial-gradient(circle,#d8bfff66,transparent 54%),
   repeating-conic-gradient(#f0ceff18 0deg,transparent 5deg 15deg),
   radial-gradient(circle,#8656c6,#2f1753 68%);
