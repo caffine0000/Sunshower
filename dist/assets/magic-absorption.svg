@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1280" fill="white">
+ <defs>
+  <path id="arm" d="M507 606C286 529 306 288 495 187Q609 122 777 127L692 147C933 125 1102 345 1152 535C1069 344 918 267 754 261Q869 280 937 339C700 210 421 387 507 606Z"/>
+  <g id="swirl">
+   <use href="#arm"/>
+   <path d="M357 220Q502 59 705 93Q545 94 357 220ZM360 531Q280 419 364 326Q305 434 360 531Z"/>
+   <path d="M475 594Q287 488 370 326M447 528C420 242 818 137 1023 342M464 472Q511 351 626 327M845 207Q1109 286 1163 583" fill="none" stroke="white" stroke-width="10"/>
+   <path d="M840 93Q845 132 881 136Q847 141 840 178Q834 143 799 136Q833 131 840 93Z"/>
+   <ellipse cx="548" cy="145" rx="43" ry="14" transform="rotate(-24 548 145)"/>
+   <ellipse cx="330" cy="321" rx="26" ry="10" transform="rotate(-70 330 321)"/>
+   <circle cx="946" cy="193" r="15"/>
+  </g>
+ </defs>
+ <use href="#swirl"/><use href="#swirl" transform="rotate(120 630 637)"/><use href="#swirl" transform="rotate(240 630 637)"/>
+ <path d="M625 353C650 572 669 600 891 626C670 644 646 674 625 895C604 676 583 650 359 626C584 604 604 576 625 353Z"/>
+</svg>

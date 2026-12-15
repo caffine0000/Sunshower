@@ -1492,6 +1492,12 @@ async function openMagicTree(){
  if(firstVisit&&!await revealMagic(button,tier))return;
  let selectedNode=null;
  const branches=magicNodes.filter(node=>node.requires.length);
+ const nodeIcons={
+  magic:tier.image,
+  emission:'assets/magic-emission.svg',
+  absorption:'assets/magic-absorption.svg',
+  manipulation:'assets/magic-manipulation.svg'
+ };
  const mainBranches=branches.filter(node=>node.requires.includes('magic'));
  const sky=document.createElement('dialog');
  sky.id='magicTree';
@@ -1511,8 +1517,8 @@ async function openMagicTree(){
      <div class="magic-anchor${type==='sub'?' magic-sub':''}" data-anchor="${id}" hidden>
       <div class="magic-core">
        <div class="magic-gold-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
-       <button type="button" class="magic-node" data-node="${id}" aria-expanded="false" aria-controls="magicDetails">
-        ${id==='magic'?`<img src="${tier.image}" draggable="false" alt="">`:esc(name)}
+       <button type="button" class="magic-node" data-node="${id}" title="${esc(name)}" aria-expanded="false" aria-controls="magicDetails">
+        ${nodeIcons[id]?`<img src="${nodeIcons[id]}" draggable="false" alt="">`:esc(name)}
        </button>
       </div>
      </div>`).join('')}
