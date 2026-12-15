@@ -2826,6 +2826,9 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 .magic-viewport.dragging{cursor:grabbing}
 .magic-map{
  --branch-length:min(41vw,clamp(240px,37dvh,345px));
+ --sub-length:min(35vw,clamp(128px,25vmin,215px));
+ --focus-x:calc(50% - var(--sub-length) * .5);
+ --focus-y:calc(50% + var(--branch-length) + var(--sub-length) * cos(30deg));
  position:relative;overflow:hidden;
  width:calc(100% + 1440px);height:calc(100% + 1440px);
  background:
@@ -2921,6 +2924,23 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 #magicTree .magic-core.is-active .magic-node{background:#ffe696}
 .is-active .magic-node::before{inset:4px;background:#603d72}
 .is-active .magic-node::after{background:radial-gradient(circle at 50% 38%,#c79bff,#733ab2 53%,#3f1f68)}
+/* The two diamonds sit below emission. Only prerequisite edges are drawn. */
+.magic-map .magic-anchor.magic-sub{
+ --core-shape:polygon(50% 0,100% 50%,50% 100%,0 50%);
+ width:min(23vw,clamp(80px,16vmin,132px));
+ top:var(--focus-y);left:var(--focus-x);
+}
+.magic-map .magic-sub[data-anchor="density"]{left:calc(var(--focus-x) + var(--sub-length))}
+#magicTree .magic-sub .magic-node[data-node]{
+ aspect-ratio:1;font-size:clamp(15px,2.3vmin,21px);letter-spacing:.04em;text-indent:.04em;
+}
+.magic-sub .magic-gold-orbit{width:80%}
+.magic-link[data-link="focus"]{
+ top:calc(50% + var(--branch-length));height:var(--sub-length);--branch-angle:30deg;
+}
+.magic-link[data-link="density"]{
+ left:calc(var(--focus-x) - 1px);top:var(--focus-y);height:var(--sub-length);--branch-angle:-90deg;
+}
 @media(prefers-reduced-motion:no-preference){
  .is-active .magic-node{animation:magic-ignite .8s ease-out}
 }

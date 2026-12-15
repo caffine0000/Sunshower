@@ -1491,7 +1491,8 @@ async function openMagicTree(){
  const firstVisit=!save.build.magicRevealed;
  if(firstVisit&&!await revealMagic(button,tier))return;
  let selectedNode=null;
- const branches=magicNodes.filter(node=>node.requires.includes('magic'));
+ const branches=magicNodes.filter(node=>node.requires.length);
+ const mainBranches=branches.filter(node=>node.requires.includes('magic'));
  const sky=document.createElement('dialog');
  sky.id='magicTree';
 
@@ -1506,8 +1507,8 @@ async function openMagicTree(){
     <div class="magic-stars" aria-hidden="true">${stars}</div>
     <div class="magic-orbits" aria-hidden="true"></div>
     ${branches.map(({id})=>`<div class="magic-link" data-link="${id}" aria-hidden="true" hidden></div>`).join('')}
-    ${magicNodes.map(({id,name})=>`
-     <div class="magic-anchor" data-anchor="${id}" hidden>
+    ${magicNodes.map(({id,name,type})=>`
+     <div class="magic-anchor${type==='sub'?' magic-sub':''}" data-anchor="${id}" hidden>
       <div class="magic-core">
        <div class="magic-gold-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
        <button type="button" class="magic-node" data-node="${id}" aria-expanded="false" aria-controls="magicDetails">
@@ -1534,8 +1535,8 @@ async function openMagicTree(){
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const anchors=new Map([...sky.querySelectorAll('.magic-anchor')].map(el=>[el.dataset.anchor,el]));
  const links=new Map([...sky.querySelectorAll('.magic-link')].map(el=>[el.dataset.link,el]));
- branches.forEach(({id},index)=>{
-  const angle=360*index/branches.length+'deg';
+ mainBranches.forEach(({id},index)=>{
+  const angle=360*index/mainBranches.length+'deg';
   anchors.get(id).style.setProperty('--branch-angle',angle);
   links.get(id).style.setProperty('--branch-angle',angle);
  });
@@ -1576,13 +1577,15 @@ async function openMagicTree(){
   commitMagicState(next,removing?selectedNode.id:null);
   refreshBuildingPoints();
   sky.querySelector('.thought-limit-magic').outerHTML=buildingPointsUI('magic');
-  const revealing=selectedNode.id==='magic'&&!removing;
+  const origin=selectedNode.type==='sub'?selectedNode.requires[0]:selectedNode.id;
+  const revealing=!removing&&branches.some(node=>anchors.get(node.id).hidden&&
+   node.requires.every(id=>next.build.activeMagicNodes.includes(id)));
   if(revealing){
    selectedNode=null;
    viewport.focus({preventScroll:true});
   }
   syncNodes(true);
-  if(revealing)centerMap(true);
+  if(revealing)centerMap(true,origin);
  });
  viewport.addEventListener('click',event=>{
   const node=event.target.closest('.magic-node');
@@ -1592,8 +1595,8 @@ async function openMagicTree(){
   syncNodes();
   if(node)centerMap(true);
  });
- function centerMap(smooth=false){
-  const anchor=anchors.get(selectedNode?.id??'magic');
+ function centerMap(smooth=false,origin=selectedNode?.id??'magic'){
+  const anchor=anchors.get(origin);
   const offset=details.inert?0:details.offsetWidth/2;
   viewport.scrollTo({
    left:anchor.offsetLeft-viewport.clientWidth/2+offset,

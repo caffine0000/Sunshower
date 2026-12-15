@@ -407,7 +407,11 @@ export const magicNodes=[
  {id:'absorption',name:'흡수',cost:50,requires:['magic'],
   description:'기초적인 마법의 형태. 외부에 흐르는 마력을 붙잡아 체내에 수용할 수 있는 형태로 저장한다.'},
  {id:'manipulation',name:'조작',cost:50,requires:['magic'],
-  description:'기초적인 마법의 형태. 인지한 마력을 원하는대로 움직이고 변환시킨다.'}
+  description:'기초적인 마법의 형태. 인지한 마력을 원하는대로 움직이고 변환시킨다.'},
+ {id:'focus',name:'집중',type:'sub',cost:20,requires:['emission'],
+  description:'방출의 범위를 조정하여 좁은 범위에 순간적인 고출력 마법을 구사한다.'},
+ {id:'density',name:'밀집',type:'sub',cost:30,requires:['focus'],
+  description:'방출의 범위를 극한까지 제한함으로써, 일점에 비교를 불허하는 출력의 마법을 구사한다.'}
 ];
 export function canUseMagic(mysticCost,perks){
  return mysticCost>=200||perks.includes('authorization-magic');
