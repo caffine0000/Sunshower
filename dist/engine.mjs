@@ -411,7 +411,15 @@ export const magicNodes=[
  {id:'focus',name:'집중',type:'sub',cost:20,requires:['emission'],
   description:'방출의 범위를 조정하여 좁은 범위에 순간적인 고출력 마법을 구사한다.'},
  {id:'density',name:'밀집',type:'sub',cost:30,requires:['focus'],
-  description:'방출의 범위를 극한까지 제한함으로써, 일점에 비교를 불허하는 출력의 마법을 구사한다.'}
+  description:'방출의 범위를 극한까지 제한함으로써, 일점에 비교를 불허하는 출력의 마법을 구사한다.'},
+ {id:'dispersion',name:'분산',type:'sub',cost:20,requires:['emission'],
+  description:'마력의 방출 제약을 풀어 넓은 범위에 마법을 전개한다.'},
+ {id:'expansion',name:'확장',type:'sub',cost:30,requires:['dispersion'],
+  description:'방출의 범위가 끝없이 늘어나 사각이 없는 광범위한 마법을 펼친다.'},
+ {id:'adaptation',name:'적응',type:'sub',cost:10,requires:['absorption'],
+  description:'다른 힘을 받아들이는 방법을 통해 신비술과 마법으로 받는 영향을 줄인다.'},
+ {id:'accumulation',name:'축적',type:'sub',cost:15,requires:['absorption'],
+  description:'대기에 떠다니는 마력을 받아들여 자신의 마력을 충전하는 속도를 끌어올린다.'}
 ];
 export function canUseMagic(mysticCost,perks){
  return mysticCost>=200||perks.includes('authorization-magic');

@@ -1535,11 +1535,26 @@ async function openMagicTree(){
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const anchors=new Map([...sky.querySelectorAll('.magic-anchor')].map(el=>[el.dataset.anchor,el]));
  const links=new Map([...sky.querySelectorAll('.magic-link')].map(el=>[el.dataset.link,el]));
- mainBranches.forEach(({id},index)=>{
-  const angle=360*index/mainBranches.length+'deg';
-  anchors.get(id).style.setProperty('--branch-angle',angle);
-  links.get(id).style.setProperty('--branch-angle',angle);
- });
+ // Angles start at six o'clock. Each connecting line uses its parent's coordinates.
+ const angles={focus:30,density:0,dispersion:-30,expansion:0,adaptation:145,accumulation:215};
+ mainBranches.forEach(({id},index)=>{angles[id]=360*index/mainBranches.length});
+ const mapStyle=sky.querySelector('.magic-map').style;
+ for(const {id,type,requires:[parent]} of branches){
+  const angle=angles[id]+'deg';
+  const length=type==='sub'?'var(--sub-length)':'var(--branch-length)';
+  const x=parent==='magic'?'50%':`var(--${parent}-x)`;
+  const y=parent==='magic'?'50%':`var(--${parent}-y)`;
+  mapStyle.setProperty(`--${id}-x`,`calc(${x} - sin(${angle}) * ${length})`);
+  mapStyle.setProperty(`--${id}-y`,`calc(${y} + cos(${angle}) * ${length})`);
+  const anchor=anchors.get(id).style;
+  anchor.left=`var(--${id}-x)`;
+  anchor.top=`var(--${id}-y)`;
+  const link=links.get(id).style;
+  link.left=`calc(${x} - 1px)`;
+  link.top=y;
+  link.height=length;
+  link.rotate=angle;
+ }
  function syncNodes(animate=false){
   const active=save.build.activeMagicNodes;
   for(const item of magicNodes){
