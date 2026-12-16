@@ -1542,7 +1542,11 @@ async function openMagicTree(){
  const anchors=new Map([...sky.querySelectorAll('.magic-anchor')].map(el=>[el.dataset.anchor,el]));
  const links=new Map([...sky.querySelectorAll('.magic-link')].map(el=>[el.dataset.link,el]));
  // Angles start at six o'clock. Each connecting line uses its parent's coordinates.
- const angles={focus:30,density:0,dispersion:-30,expansion:0,adaptation:145,accumulation:215};
+ const angles={
+  focus:55,density:0,infusion:0,dispersion:-55,expansion:0,
+  adaptation:145,accumulation:215,
+  delay:130,construction:180,synthesis:180,understanding:230
+ };
  mainBranches.forEach(({id},index)=>{angles[id]=360*index/mainBranches.length});
  const mapStyle=sky.querySelector('.magic-map').style;
  for(const {id,type,requires:[parent]} of branches){
@@ -1598,15 +1602,16 @@ async function openMagicTree(){
   commitMagicState(next,removing?selectedNode.id:null);
   refreshBuildingPoints();
   sky.querySelector('.thought-limit-magic').outerHTML=buildingPointsUI('magic');
-  const origin=selectedNode.type==='sub'?selectedNode.requires[0]:selectedNode.id;
-  const revealing=!removing&&branches.some(node=>anchors.get(node.id).hidden&&
+  const revealing=!removing&&branches.find(node=>anchors.get(node.id).hidden&&
    node.requires.every(id=>next.build.activeMagicNodes.includes(id)));
+  const newMain=revealing&&revealing.type!=='sub'&&selectedNode.type==='sub';
+  const origin=selectedNode.type==='sub'&&!newMain?selectedNode.requires[0]:selectedNode.id;
   if(revealing){
    selectedNode=null;
    viewport.focus({preventScroll:true});
   }
   syncNodes(true);
-  if(revealing)centerMap(true,origin);
+  if(revealing)centerMap(true,origin,newMain?revealing.id:origin);
  });
  viewport.addEventListener('click',event=>{
   const node=event.target.closest('.magic-node');
@@ -1616,12 +1621,13 @@ async function openMagicTree(){
   syncNodes();
   if(node)centerMap(true);
  });
- function centerMap(smooth=false,origin=selectedNode?.id??'magic'){
+ function centerMap(smooth=false,origin=selectedNode?.id??'magic',end=origin){
   const anchor=anchors.get(origin);
+  const target=anchors.get(end);
   const offset=details.inert?0:details.offsetWidth/2;
   viewport.scrollTo({
-   left:anchor.offsetLeft-viewport.clientWidth/2+offset,
-   top:anchor.offsetTop-viewport.clientHeight/2,
+   left:(anchor.offsetLeft+target.offsetLeft-viewport.clientWidth)/2+offset,
+   top:(anchor.offsetTop+target.offsetTop-viewport.clientHeight)/2,
    behavior:smooth&&!motion.matches?'smooth':'instant'
   });
  }

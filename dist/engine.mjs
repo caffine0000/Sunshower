@@ -419,7 +419,17 @@ export const magicNodes=[
  {id:'adaptation',name:'적응',type:'sub',cost:10,requires:['absorption'],
   description:'다른 힘을 받아들이는 방법을 통해 신비술과 마법으로 받는 영향을 줄인다.'},
  {id:'accumulation',name:'축적',type:'sub',cost:15,requires:['absorption'],
-  description:'대기에 떠다니는 마력을 받아들여 자신의 마력을 충전하는 속도를 끌어올린다.'}
+  description:'대기에 떠다니는 마력을 받아들여 자신의 마력을 충전하는 속도를 끌어올린다.'},
+ {id:'delay',name:'지연',type:'sub',cost:20,requires:['manipulation'],
+  description:'마력의 변환/촉발의 시점을 일부러 늦춰 마법이 필요한 순간에 발동하도록 유도한다.'},
+ {id:'infusion',name:'주입',type:'sub',cost:15,requires:['emission'],
+  description:'매개체를 배제하여 마력을 대상에게 불어넣는다.'},
+ {id:'understanding',name:'이해',type:'sub',cost:20,requires:['manipulation'],
+  description:'신비술과 마법이 가지는 흐름을 읽어들여 그 영향을 파악한다.'},
+ {id:'construction',name:'구축',type:'sub',cost:20,requires:['manipulation'],
+  description:'자신이 다룰 수 있는 사물/현상의 구조를 원하는 형태로 쌓아올린다.'},
+ {id:'synthesis',name:'연성',cost:60,requires:['construction'],
+  description:'마법으로 불러들인 사물이나 현상을 하나의 도구나 구조물로 빚어낸다.'}
 ];
 export function canUseMagic(mysticCost,perks){
  return mysticCost>=200||perks.includes('authorization-magic');
