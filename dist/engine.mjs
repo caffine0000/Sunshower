@@ -437,7 +437,11 @@ export const magicNodes=[
  {id:'amplification',name:'증폭',type:'sub',cost:25,requires:['understanding','infusion'],
   description:'마력을 불어넣어 사람이나 신비술/마법의 힘을 증폭시킨다.'},
  {id:'interference',name:'간섭',type:'sub',cost:25,requires:['understanding','infusion'],
-  description:'자신의 마력을 불어넣어 신비술의 전개를 방해하거나 대상의 힘을 약화시킨다.'}
+  description:'자신의 마력을 불어넣어 신비술의 전개를 방해하거나 대상의 힘을 약화시킨다.'},
+ {id:'encroachment',name:'잠식',cost:60,requires:['inscription','interference','emission'],
+  description:'주변의 사물을 포함한 일대에 자신의 마법을 새겨넣어 장악한다.'},
+ {id:'barrier',name:'장막',type:'sub',cost:30,requires:['adaptation','emission'],
+  description:'마력으로 이루어진 막을 형성해 물리적, 마력적 접근을 차폐한다.'}
 ];
 export function canUseMagic(mysticCost,perks){
  return mysticCost>=200||perks.includes('authorization-magic');

@@ -1544,8 +1544,8 @@ async function openMagicTree(){
  const angles={
   focus:55,density:0,infusion:0,dispersion:-55,expansion:0,
   adaptation:145,accumulation:215,
-  delay:130,construction:180,synthesis:180,understanding:230,inscription:-45,
-  intake:215,amplification:200,interference:265
+  delay:130,construction:180,synthesis:180,understanding:225,inscription:-45,
+  intake:215,amplification:200,interference:270,encroachment:270,barrier:90
  };
  mainBranches.forEach(({id},index)=>{angles[id]=360*index/mainBranches.length});
  const map=sky.querySelector('.magic-map');
@@ -1566,9 +1566,9 @@ async function openMagicTree(){
  }
  mapStyle.setProperty('--magic-x','50%');
  mapStyle.setProperty('--magic-y','50%');
- for(const {id,type,requires:[parent]} of branches){
+ for(const {id,requires:[parent]} of branches){
   const angle=angles[id]+'deg';
-  const length=type==='sub'?'var(--sub-length)':'var(--branch-length)';
+  const length=parent==='magic'?'var(--branch-length)':'var(--sub-length)';
   const x=`var(--${parent}-x)`;
   const y=`var(--${parent}-y)`;
   mapStyle.setProperty(`--${id}-x`,`calc(${x} - sin(${angle}) * ${length})`);
@@ -1576,10 +1576,12 @@ async function openMagicTree(){
   const anchor=anchors.get(id).style;
   anchor.left=`var(--${id}-x)`;
   anchor.top=`var(--${id}-y)`;
-  // The first prerequisite anchors the node. Only intake has two visible paths.
+  // The first prerequisite sets the position. Additional requirements may be unlinked.
   links.set(id,[]);
   drawLink(id,parent,angle,length);
   if(id==='intake')drawLink(id,'accumulation',angles.adaptation+'deg',length);
+  // Both rightward paths start at mirror points 45 degrees above and below manipulation.
+  if(id==='encroachment')drawLink(id,'interference','0deg','calc(var(--sub-length) * 2 * cos(45deg))');
  }
  function syncNodes(animate=false){
   const active=save.build.activeMagicNodes;
