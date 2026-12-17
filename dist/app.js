@@ -1544,7 +1544,7 @@ async function openMagicTree(){
  const angles={
   focus:55,density:0,infusion:0,dispersion:-55,expansion:0,
   adaptation:145,accumulation:215,
-  delay:130,construction:180,synthesis:180,understanding:230,
+  delay:130,construction:180,synthesis:180,understanding:230,inscription:-45,
   intake:215,amplification:200,interference:265
  };
  mainBranches.forEach(({id},index)=>{angles[id]=360*index/mainBranches.length});
@@ -1617,18 +1617,19 @@ async function openMagicTree(){
   commitMagicState(next,removing?selectedNode.id:null);
   refreshBuildingPoints();
   sky.querySelector('.thought-limit-magic').outerHTML=buildingPointsUI('magic');
-  const revealing=!removing&&branches.find(node=>anchors.get(node.id).hidden&&
+  const unlocked=removing?[]:branches.filter(node=>anchors.get(node.id).hidden&&
    node.requires.every(id=>next.build.activeMagicNodes.includes(id)));
-  const newMain=revealing&&revealing.type!=='sub'&&selectedNode.type==='sub';
-  let origin=selectedNode.type==='sub'&&!newMain?selectedNode.requires[0]:selectedNode.id;
-  // Infusion may unlock a remote branch on the manipulation side of the map.
+  // Focus can reveal both density and a distant inscription on the same click.
+  const revealing=unlocked.find(node=>node.requires.length>1)??unlocked[0];
+  const followPath=revealing&&(revealing.id==='synthesis'||links.get(revealing.id).length>1);
+  let origin=selectedNode.type==='sub'&&!followPath?selectedNode.requires[0]:selectedNode.id;
   if(revealing&&revealing.requires.length>1)origin=revealing.id==='intake'?'absorption':revealing.requires[0];
   if(revealing){
    selectedNode=null;
    viewport.focus({preventScroll:true});
   }
   syncNodes(true);
-  if(revealing)centerMap(true,origin,newMain||links.get(revealing.id).length>1?revealing.id:origin);
+  if(revealing)centerMap(true,origin,followPath?revealing.id:origin);
  });
  viewport.addEventListener('click',event=>{
   const node=event.target.closest('.magic-node');

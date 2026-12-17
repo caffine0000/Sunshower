@@ -428,8 +428,10 @@ export const magicNodes=[
   description:'신비술과 마법이 가지는 흐름을 읽어들여 그 영향을 파악한다.'},
  {id:'construction',name:'구축',type:'sub',cost:20,requires:['manipulation'],
   description:'자신이 다룰 수 있는 사물/현상의 구조를 원하는 형태로 쌓아올린다.'},
- {id:'synthesis',name:'연성',cost:60,requires:['construction'],
+ {id:'synthesis',name:'연성',type:'sub',cost:30,requires:['construction'],
   description:'마법으로 불러들인 사물이나 현상을 하나의 도구나 구조물로 빚어낸다.'},
+ {id:'inscription',name:'각인',type:'sub',cost:30,requires:['manipulation','focus'],
+  description:'특수한 암시를 갖추고 마력을 불어넣으면 마법을 발동하는 문양을 새긴다.'},
  {id:'intake',name:'섭취',type:'sub',cost:30,requires:['adaptation','accumulation'],
   description:'다른 신비술이나 마법을 변환하여 자신의 마력을 보충한다.'},
  {id:'amplification',name:'증폭',type:'sub',cost:25,requires:['understanding','infusion'],
@@ -503,7 +505,8 @@ export function normalizePlayer(raw={}) {
  // Allow cached totals from saves written before the sample costs were updated.
  const legacyTraitCost=b.traitChoices?.example==='positive'?20:0;
  const legacyMysticCost=hasMysticProposal?LEGACY_MYSTIC_TRIGGER_COSTS[mysticSamples.trigger-1]:0;
- const maxStoredThought=1000000+Math.max(LEGACY_IMMORTAL_THOUGHT_COST,raceCost)+Math.max(0,traitCost+statCost+Math.max(mysticCost,legacyMysticCost)+magicCost+legacyTraitCost);
+ const legacySynthesisExtra=activeMagicNodes.includes('synthesis')?30:0;
+ const maxStoredThought=1000000+Math.max(LEGACY_IMMORTAL_THOUGHT_COST,raceCost)+Math.max(0,traitCost+statCost+Math.max(mysticCost,legacyMysticCost)+magicCost+legacyTraitCost+legacySynthesisExtra);
  if(!Number.isInteger(storedThought)||storedThought<0||storedThought>maxStoredThought||!Number.isInteger(thoughtLimitBase)||thoughtLimitBase<0||thoughtLimitBase>1000000)throw Error('사고 한계 수치를 확인해 주세요.');
  const thoughtGiftReceived=b.thoughtGiftReceived??false;
  if(typeof thoughtGiftReceived!=='boolean')throw Error('사고 한계 확장 기록을 확인해 주세요.');
