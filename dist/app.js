@@ -1512,7 +1512,6 @@ async function openMagicTree(){
    <div class="magic-map">
     <div class="magic-stars" aria-hidden="true">${stars}</div>
     <div class="magic-orbits" aria-hidden="true"></div>
-    ${branches.map(({id})=>`<div class="magic-link" data-link="${id}" aria-hidden="true" hidden></div>`).join('')}
     ${magicNodes.map(({id,name,type})=>`
      <div class="magic-anchor${type==='sub'?' magic-sub':''}" data-anchor="${id}" hidden>
       <div class="magic-core">
@@ -1540,30 +1539,47 @@ async function openMagicTree(){
  const activate=sky.querySelector('.magic-activate');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const anchors=new Map([...sky.querySelectorAll('.magic-anchor')].map(el=>[el.dataset.anchor,el]));
- const links=new Map([...sky.querySelectorAll('.magic-link')].map(el=>[el.dataset.link,el]));
+ const links=new Map();
  // Angles start at six o'clock. Each connecting line uses its parent's coordinates.
  const angles={
   focus:55,density:0,infusion:0,dispersion:-55,expansion:0,
   adaptation:145,accumulation:215,
-  delay:130,construction:180,synthesis:180,understanding:230
+  delay:130,construction:180,synthesis:180,understanding:230,
+  intake:215,amplification:200,interference:265
  };
  mainBranches.forEach(({id},index)=>{angles[id]=360*index/mainBranches.length});
- const mapStyle=sky.querySelector('.magic-map').style;
+ const map=sky.querySelector('.magic-map');
+ const mapStyle=map.style;
+ const firstAnchor=map.querySelector('.magic-anchor');
+ function drawLink(id,parent,angle,length){
+  const link=document.createElement('div');
+  link.className='magic-link';
+  link.dataset.link=id;
+  link.dataset.from=parent;
+  link.setAttribute('aria-hidden','true');
+  link.style.left=`calc(var(--${parent}-x) - 1px)`;
+  link.style.top=`var(--${parent}-y)`;
+  link.style.height=length;
+  link.style.rotate=angle;
+  map.insertBefore(link,firstAnchor);
+  links.get(id).push(link);
+ }
+ mapStyle.setProperty('--magic-x','50%');
+ mapStyle.setProperty('--magic-y','50%');
  for(const {id,type,requires:[parent]} of branches){
   const angle=angles[id]+'deg';
   const length=type==='sub'?'var(--sub-length)':'var(--branch-length)';
-  const x=parent==='magic'?'50%':`var(--${parent}-x)`;
-  const y=parent==='magic'?'50%':`var(--${parent}-y)`;
+  const x=`var(--${parent}-x)`;
+  const y=`var(--${parent}-y)`;
   mapStyle.setProperty(`--${id}-x`,`calc(${x} - sin(${angle}) * ${length})`);
   mapStyle.setProperty(`--${id}-y`,`calc(${y} + cos(${angle}) * ${length})`);
   const anchor=anchors.get(id).style;
   anchor.left=`var(--${id}-x)`;
   anchor.top=`var(--${id}-y)`;
-  const link=links.get(id).style;
-  link.left=`calc(${x} - 1px)`;
-  link.top=y;
-  link.height=length;
-  link.rotate=angle;
+  // The first prerequisite anchors the node. Only intake has two visible paths.
+  links.set(id,[]);
+  drawLink(id,parent,angle,length);
+  if(id==='intake')drawLink(id,'accumulation',angles.adaptation+'deg',length);
  }
  function syncNodes(animate=false){
   const active=save.build.activeMagicNodes;
@@ -1572,12 +1588,11 @@ async function openMagicTree(){
    const node=anchor.querySelector('button');
    const available=item.requires.every(id=>active.includes(id));
    const enabled=active.includes(item.id);
-   const link=links.get(item.id);
-   if(link){
-    const appearing=animate&&anchor.hidden&&available;
+   const appearing=animate&&anchor.hidden&&available;
+   anchor.classList.toggle('appearing',appearing);
+   for(const link of links.get(item.id)??[]){
     link.hidden=!available;
     link.classList.toggle('connecting',appearing);
-    anchor.classList.toggle('appearing',appearing);
    }
    anchor.hidden=!available;
    node.parentElement.classList.toggle('is-active',enabled);
@@ -1605,13 +1620,15 @@ async function openMagicTree(){
   const revealing=!removing&&branches.find(node=>anchors.get(node.id).hidden&&
    node.requires.every(id=>next.build.activeMagicNodes.includes(id)));
   const newMain=revealing&&revealing.type!=='sub'&&selectedNode.type==='sub';
-  const origin=selectedNode.type==='sub'&&!newMain?selectedNode.requires[0]:selectedNode.id;
+  let origin=selectedNode.type==='sub'&&!newMain?selectedNode.requires[0]:selectedNode.id;
+  // Infusion may unlock a remote branch on the manipulation side of the map.
+  if(revealing&&revealing.requires.length>1)origin=revealing.id==='intake'?'absorption':revealing.requires[0];
   if(revealing){
    selectedNode=null;
    viewport.focus({preventScroll:true});
   }
   syncNodes(true);
-  if(revealing)centerMap(true,origin,newMain?revealing.id:origin);
+  if(revealing)centerMap(true,origin,newMain||links.get(revealing.id).length>1?revealing.id:origin);
  });
  viewport.addEventListener('click',event=>{
   const node=event.target.closest('.magic-node');
