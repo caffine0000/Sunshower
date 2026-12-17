@@ -2821,6 +2821,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 #magicTree .magic-center{font-size:28px}
 .magic-viewport{
  position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;
+ overflow-anchor:none;isolation:isolate;
  scrollbar-width:none;cursor:grab;user-select:none;outline:none;
 }
 .magic-viewport.dragging{cursor:grabbing}
@@ -2865,21 +2866,21 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  box-shadow:0 0 7px #e4acff,0 0 16px #aa73ff;pointer-events:none;
 }
 @media(prefers-reduced-motion:no-preference){
- .magic-link.connecting{animation:magic-path .8s ease-in-out both}
+ .magic-link.connecting{animation:magic-path .8s ease-in-out}
  .magic-link.connecting::after{
   content:"";position:absolute;left:-5px;width:12px;height:12px;border-radius:50%;
   background:#fffce7;box-shadow:0 0 10px 5px #ffe19d,0 0 28px 10px #ce89ff;
   animation:magic-spark .8s ease-in-out both;
  }
- .magic-anchor.appearing .magic-core{animation:magic-arrival .5s .78s both}
+ .magic-anchor.appearing .magic-core{animation:magic-arrival .5s .78s backwards}
 }
 @keyframes magic-path{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes magic-spark{from{bottom:0}90%{opacity:1}to{bottom:0;opacity:0}}
 @keyframes magic-arrival{
- 0%{opacity:0;visibility:hidden;scale:.5;filter:brightness(3)}
+ 0%{opacity:0;visibility:hidden;scale:.5}
  1%{visibility:visible}
  70%{opacity:1;scale:1.07}
- 100%{opacity:1;scale:1;filter:brightness(1)}
+ 100%{opacity:1;scale:1}
 }
 @media(max-height:500px){
  .magic-map{--branch-length:min(41vw,clamp(140px,37dvh,200px))}
@@ -2888,6 +2889,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 .magic-core{position:relative;filter:drop-shadow(0 0 12px #b288fa66)}
 #magicTree .magic-node{
  --face-inset:6px;
+ transition:none;-webkit-tap-highlight-color:transparent;
  position:relative;isolation:isolate;display:grid;justify-items:center;align-content:center;
  width:100%;aspect-ratio:.866;padding:0;gap:5px;border:0;border-radius:0;
  background:linear-gradient(150deg,#fff3ff,#8974ad 44%,#d2bcff);
@@ -2906,8 +2908,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  clip-path:var(--core-shape);pointer-events:none;
  filter:brightness(0) invert(1) drop-shadow(0 0 8px #dfaaff);
 }
-.magic-anchor:has(.magic-node[aria-expanded=true]){max-width:29vw}
-#magicTree .magic-node:is(:hover,:focus-visible,[aria-expanded=true]){background:#fff}
+#magicTree .magic-node:is(:focus-visible,[aria-expanded=true]){background:#fff}
 .magic-core.is-active::before{
  content:"";position:absolute;inset:-2px;pointer-events:none;
  background:#ffd779;clip-path:var(--core-shape);
@@ -2927,7 +2928,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 @keyframes gold-orbit-turn{to{transform:rotate(360deg)}}
 #magicTree .magic-core.is-active .magic-node{background:#ffe696}
 .is-active .magic-node::before{inset:4px;background:#603d72}
-.is-active .magic-node::after{background:radial-gradient(circle at 50% 38%,#c79bff,#733ab2 53%,#3f1f68)}
+.is-active .magic-node::after{background:radial-gradient(circle at 50% 38%,#806174,#402a55 57%,#271940)}
 .magic-map .magic-anchor.magic-sub{
  --core-shape:polygon(50% 0,100% 50%,50% 100%,0 50%);
  width:min(23vw,clamp(80px,16vmin,132px));
@@ -2969,7 +2970,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  overflow:auto;overscroll-behavior:contain;
  border-left:1px solid #dac2ff87;color:#efe6ff;
  background:radial-gradient(ellipse at left center,#6a408a42,transparent 70%),linear-gradient(160deg,#2f20508c,#130e2a9c);
- backdrop-filter:blur(1.5px);text-align:left;user-select:text;cursor:auto;
+ text-align:left;user-select:text;cursor:auto;
  box-shadow:-10px 0 42px #09041a55;
 }
 #magicDetails[inert]{transform:translateX(100%);visibility:hidden;box-shadow:none}

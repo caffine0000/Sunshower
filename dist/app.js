@@ -1554,6 +1554,7 @@ async function openMagicTree(){
  function drawLink(id,parent,angle,length){
   const link=document.createElement('div');
   link.className='magic-link';
+  link.hidden=true;
   link.dataset.link=id;
   link.dataset.from=parent;
   link.setAttribute('aria-hidden','true');
@@ -1583,6 +1584,11 @@ async function openMagicTree(){
   // Both rightward paths start at mirror points 45 degrees above and below manipulation.
   if(id==='encroachment')drawLink(id,'interference','0deg','calc(var(--sub-length) * 2 * cos(45deg))');
  }
+ // Moving the map or opening details must not restart or cancel a reveal.
+ map.addEventListener('animationend',event=>{
+  if(event.animationName==='magic-arrival')event.target.closest('.magic-anchor')?.classList.remove('appearing');
+  if(event.animationName==='magic-path')event.target.classList.remove('connecting');
+ });
  function syncNodes(animate=false){
   const active=save.build.activeMagicNodes;
   for(const item of magicNodes){
@@ -1590,13 +1596,16 @@ async function openMagicTree(){
    const node=anchor.querySelector('button');
    const available=item.requires.every(id=>active.includes(id));
    const enabled=active.includes(item.id);
-   const appearing=animate&&anchor.hidden&&available;
-   anchor.classList.toggle('appearing',appearing);
-   for(const link of links.get(item.id)??[]){
-    link.hidden=!available;
-    link.classList.toggle('connecting',appearing);
+   const hidden=!available;
+   if(anchor.hidden!==hidden){
+    const appearing=animate&&available&&!motion.matches;
+    anchor.classList.toggle('appearing',appearing);
+    for(const link of links.get(item.id)??[]){
+     link.hidden=hidden;
+     link.classList.toggle('connecting',appearing);
+    }
+    anchor.hidden=hidden;
    }
-   anchor.hidden=!available;
    node.parentElement.classList.toggle('is-active',enabled);
    node.setAttribute('aria-label',enabled?item.name+', 활성화됨':item.name);
    node.setAttribute('aria-expanded',String(selectedNode===item));
