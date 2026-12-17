@@ -2805,8 +2805,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
   radial-gradient(ellipse 60% 36% at 95% 26%,#5a3aab85,transparent),
   linear-gradient(152deg,#080718,#1c1041 52%,#090820);
 }
-#magicTree[open]{animation:magic-unfold .6s ease-in-out both}
-#magicTree::backdrop{background:#0f0629b0}
+#magicTree::backdrop{background:#0f0629b0;backdrop-filter:none;-webkit-backdrop-filter:none}
 #magicTree form{display:flex;gap:10px;position:absolute;top:max(20px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right))}
 #magicTree form button{
  width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #dcc4ff70;
@@ -2815,9 +2814,9 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 .magic-stars{position:absolute;inset:0;pointer-events:none}
 .magic-stars i{
  position:absolute;aspect-ratio:1;border-radius:50%;background:#fffaff;
- box-shadow:0 0 7px #bc9aff;animation:magic-glint 2.6s ease-in-out infinite alternate;
+ box-shadow:0 0 7px #bc9aff;opacity:.64;
 }
-.magic-stars i:nth-child(13n){clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%)}
+.magic-stars i:nth-child(13n){animation:magic-glint 2.6s ease-in-out infinite alternate;clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%)}
 #magicTree .magic-center{font-size:28px}
 .magic-viewport{
  position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;
@@ -3051,7 +3050,6 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  #authorization-magic.magic-decoding{animation:magic-still 1s both}
 }
 @keyframes magic-still{from,to{opacity:1}}
-@keyframes magic-unfold{from{clip-path:circle(0 at center)}to{clip-path:circle(71% at center)}}
 @keyframes magic-glint{from{opacity:.23}to{opacity:1}}
 @keyframes magic-decipher{
  0%{opacity:0;filter:blur(16px);letter-spacing:.9em}
@@ -3060,5 +3058,5 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  100%{filter:blur(0);transform:none}
 }
 @media(prefers-reduced-motion:reduce){
- #magicTree[open],.magic-stars i{animation:none}
+ .magic-stars i:nth-child(13n){animation:none}
 }

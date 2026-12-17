@@ -1650,15 +1650,36 @@ async function openMagicTree(){
   syncNodes();
   if(node)centerMap(true);
  });
+ let panFrame=0;
+ function stopPan(){
+  cancelAnimationFrame(panFrame);
+  panFrame=0;
+ }
  function centerMap(smooth=false,origin=selectedNode?.id??'magic',end=origin){
+  stopPan();
   const anchor=anchors.get(origin);
   const target=anchors.get(end);
   const offset=details.inert?0:details.offsetWidth/2;
-  viewport.scrollTo({
-   left:(anchor.offsetLeft+target.offsetLeft-viewport.clientWidth)/2+offset,
-   top:(anchor.offsetTop+target.offsetTop-viewport.clientHeight)/2,
-   behavior:smooth&&!motion.matches?'smooth':'instant'
-  });
+  const left=(anchor.offsetLeft+target.offsetLeft-viewport.clientWidth)/2+offset;
+  const top=(anchor.offsetTop+target.offsetTop-viewport.clientHeight)/2;
+  const x=viewport.scrollLeft,y=viewport.scrollTop;
+  const distance=Math.hypot(left-x,top-y);
+  if(!smooth||motion.matches||distance<2){
+   viewport.scrollTo({left,top,behavior:'instant'});
+   return;
+  }
+  // Bound each step so a late first paint cannot skip most of the pan.
+  const duration=Math.min(510,285+distance*.3);
+  let elapsed=0,previous;
+  function step(now){
+   if(previous!==undefined)elapsed+=Math.min(duration / 6,now-previous);
+   previous=now;
+   const t=Math.min(1,elapsed/duration);
+   const progress=t*t*(3-2*t);
+   viewport.scrollTo({left:x+(left-x)*progress,top:y+(top-y)*progress,behavior:'instant'});
+   panFrame=t<1?requestAnimationFrame(step):0;
+  }
+  panFrame=requestAnimationFrame(step);
  }
  sky.querySelector('.magic-center').addEventListener('click',()=>{
   selectedNode=null;
@@ -1669,8 +1690,9 @@ async function openMagicTree(){
   event.preventDefault();
   if(sky.classList.contains('closing'))return;
   sky.classList.add('closing');
-  const iris=sky.getAnimations().find(animation=>animation.animationName==='magic-unfold');
-  if(iris){
+  stopPan();
+  if(iris&&!motion.matches){
+   iris.effect.updateTiming({fill:"backwards"});
    iris.reverse();
    await Promise.allSettled([iris.finished]);
   }
@@ -1678,7 +1700,10 @@ async function openMagicTree(){
  }
  sky.addEventListener('cancel',closeMap);
  sky.querySelector('form').addEventListener('submit',closeMap);
+ viewport.addEventListener('wheel',stopPan,{passive:true});
+ viewport.addEventListener('keydown',stopPan);
  viewport.addEventListener('pointerdown',event=>{
+  stopPan();
   if(event.pointerType!=='mouse'||event.button!==0||event.target.closest('.magic-anchor'))return;
   viewport.setPointerCapture(event.pointerId);
   viewport.classList.add('dragging');
@@ -1694,13 +1719,19 @@ async function openMagicTree(){
  });
  resizeMap.observe(viewport);
  sky.addEventListener('close',()=>{
+  stopPan();
   resizeMap.disconnect();
   sky.remove();
-  button.focus({preventScroll:true});
+  button?.focus({preventScroll:true});
  },{once:true});
  document.body.append(sky);
  sky.showModal();
  centerMap();
+ // Keep the reversible iris, but release its full-screen clip while exploring.
+ const iris=motion.matches?null:sky.animate(
+  [{clipPath:'circle(0% at center)'},{clipPath:'circle(71% at center)'}],
+  {duration:600,easing:'ease-in-out'}
+ );
 }
 function authorizationTitle({id,rank,name}){
  const echo=id==='mystic'?titleEcho('ARCANICS'):id==='magic'?titleEcho('MAGIC'):'';
