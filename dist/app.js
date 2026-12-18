@@ -1545,7 +1545,8 @@ async function openMagicTree(){
   focus:55,density:0,infusion:0,dispersion:-55,expansion:0,
   adaptation:145,accumulation:215,
   delay:130,construction:180,synthesis:180,understanding:225,inscription:-45,
-  intake:215,amplification:200,interference:270,encroachment:270,barrier:90
+  intake:215,amplification:200,interference:270,encroachment:270,barrier:90,
+  forging:180,siphon:180
  };
  mainBranches.forEach(({id},index)=>{angles[id]=360*index/mainBranches.length});
  const map=sky.querySelector('.magic-map');
@@ -1632,7 +1633,8 @@ async function openMagicTree(){
    node.requires.every(id=>next.build.activeMagicNodes.includes(id)));
   // Focus can reveal both density and a distant inscription on the same click.
   const revealing=unlocked.find(node=>node.requires.length>1)??unlocked[0];
-  const followPath=revealing&&(revealing.id==='synthesis'||links.get(revealing.id).length>1);
+  const followPath=revealing&&(revealing.id==='synthesis'||links.get(revealing.id).length>1||
+   (revealing.type!=='sub'&&revealing.requires.length>1));
   let origin=selectedNode.type==='sub'&&!followPath?selectedNode.requires[0]:selectedNode.id;
   if(revealing&&revealing.requires.length>1)origin=revealing.id==='intake'?'absorption':revealing.requires[0];
   if(revealing){

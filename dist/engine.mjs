@@ -441,7 +441,11 @@ export const magicNodes=[
  {id:'encroachment',name:'잠식',cost:60,requires:['inscription','interference','emission'],
   description:'주변의 사물을 포함한 일대에 자신의 마법을 새겨넣어 장악한다.'},
  {id:'barrier',name:'장막',type:'sub',cost:30,requires:['adaptation','emission'],
-  description:'마력으로 이루어진 막을 형성해 물리적, 마력적 접근을 차폐한다.'}
+  description:'마력으로 이루어진 막을 형성해 물리적, 마력적 접근을 차폐한다.'},
+ {id:'forging',name:'단조',cost:65,requires:['synthesis','inscription'],
+  description:'마법이 각인된 정밀한 도구를 창조한다.'},
+ {id:'siphon',name:'갈취',cost:50,requires:['intake','infusion','interference'],
+  description:'다른 생명체가 가진 마력을 자신의 것으로 전환해 가져온다.'}
 ];
 export function canUseMagic(mysticCost,perks){
  return mysticCost>=200||perks.includes('authorization-magic');

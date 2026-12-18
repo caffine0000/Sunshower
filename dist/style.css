@@ -2828,7 +2828,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  --branch-length:min(41vw,clamp(240px,37dvh,345px));
  --sub-length:min(35vw,clamp(128px,25vmin,215px));
  position:relative;overflow:hidden;
- width:calc(100% + 1440px);height:calc(100% + 1440px);
+ width:calc(100% + 1440px);height:calc(100% + 1800px);
  background:
   radial-gradient(circle,#ebdcff99 .7px,transparent 1.3px) 0 0/97px 143px,
   radial-gradient(circle,#d3ccff77 .8px,transparent 1.4px) 0 0/151px 89px,
