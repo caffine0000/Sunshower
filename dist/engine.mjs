@@ -445,7 +445,11 @@ export const magicNodes=[
  {id:'forging',name:'단조',cost:65,requires:['synthesis','inscription'],
   description:'마법이 각인된 정밀한 도구를 창조한다.'},
  {id:'siphon',name:'갈취',cost:50,requires:['intake','infusion','interference'],
-  description:'다른 생명체가 가진 마력을 자신의 것으로 전환해 가져온다.'}
+  description:'다른 생명체가 가진 마력을 자신의 것으로 전환해 가져온다.'},
+ {id:'multicast',name:'다발',cost:50,requires:['density','expansion'],
+  description:'여러 곳에서 마법을 동시 작동시킨다.'},
+ {id:'cancellation',name:'상쇄',cost:75,requires:['infusion','interference'],
+  description:'다른 이의 마법이나 신비술의 구사 과정에 자신의 마법을 끼워넣어 무너뜨린다.'}
 ];
 export function canUseMagic(mysticCost,perks){
  return mysticCost>=200||perks.includes('authorization-magic');

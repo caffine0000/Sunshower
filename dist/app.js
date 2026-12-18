@@ -1546,7 +1546,7 @@ async function openMagicTree(){
   adaptation:145,accumulation:215,
   delay:130,construction:180,synthesis:180,understanding:225,inscription:-45,
   intake:215,amplification:200,interference:270,encroachment:270,barrier:90,
-  forging:180,siphon:180
+  forging:180,siphon:180,multicast:-28,cancellation:0
  };
  mainBranches.forEach(({id},index)=>{angles[id]=360*index/mainBranches.length});
  const map=sky.querySelector('.magic-map');
@@ -1570,7 +1570,9 @@ async function openMagicTree(){
  mapStyle.setProperty('--magic-y','50%');
  for(const {id,requires:[parent]} of branches){
   const angle=angles[id]+'deg';
-  const length=parent==='magic'?'var(--branch-length)':'var(--sub-length)';
+  let length=parent==='magic'?'var(--branch-length)':'var(--sub-length)';
+  // Match the horizontal spread of 집중 and 분산 so both paths meet below 상쇄.
+  if(id==='multicast')length=`calc(var(--sub-length) * sin(${angles.focus}deg) / sin(${-angles.multicast}deg))`;
   const x=`var(--${parent}-x)`;
   const y=`var(--${parent}-y)`;
   mapStyle.setProperty(`--${id}-x`,`calc(${x} - sin(${angle}) * ${length})`);
@@ -1582,6 +1584,7 @@ async function openMagicTree(){
   links.set(id,[]);
   drawLink(id,parent,angle,length);
   if(id==='intake')drawLink(id,'accumulation',angles.adaptation+'deg',length);
+  if(id==='multicast')drawLink(id,'expansion',-angles.multicast+'deg',length);
   // Both rightward paths start at mirror points 45 degrees above and below manipulation.
   if(id==='encroachment')drawLink(id,'interference','0deg','calc(var(--sub-length) * 2 * cos(45deg))');
  }
@@ -1636,7 +1639,9 @@ async function openMagicTree(){
   const followPath=revealing&&(revealing.id==='synthesis'||links.get(revealing.id).length>1||
    (revealing.type!=='sub'&&revealing.requires.length>1));
   let origin=selectedNode.type==='sub'&&!followPath?selectedNode.requires[0]:selectedNode.id;
-  if(revealing&&revealing.requires.length>1)origin=revealing.id==='intake'?'absorption':revealing.requires[0];
+  if(revealing&&revealing.requires.length>1){
+   origin={intake:'absorption',multicast:'emission'}[revealing.id]??revealing.requires[0];
+  }
   if(revealing){
    selectedNode=null;
    viewport.focus({preventScroll:true});
