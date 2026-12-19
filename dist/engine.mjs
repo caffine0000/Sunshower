@@ -456,6 +456,13 @@ export const magicNodes=[
 export function canUseMagic(mysticCost,perks){
  return mysticCost>=200||perks.includes('authorization-magic');
 }
+function magicThoughtCost(active){
+ return magicNodes.reduce((sum,node)=>sum+(active.includes(node.id)?node.cost:0),0);
+}
+export function canAwakenAuthority(build){
+ return build.activeMagicNodes.includes('magic')&&
+  mysticThoughtCost(build)+magicThoughtCost(build.activeMagicNodes)>400;
+}
 function resolveMagicNodes(build,available){
  if(!available)return [];
  const requested=new Set(Array.isArray(build.activeMagicNodes)?build.activeMagicNodes:
@@ -512,7 +519,8 @@ export function normalizePlayer(raw={}) {
  const mysticCost=mysticThoughtCost({mysticProposal,mysticSamples});
  const perks=list('perks');
  const activeMagicNodes=resolveMagicNodes(b,canUseMagic(mysticCost,perks));
- const magicCost=magicNodes.reduce((sum,node)=>sum+(activeMagicNodes.includes(node.id)?node.cost:0),0);
+ const magicCost=magicThoughtCost(activeMagicNodes);
+ const authorityAwakened=b.authorityAwakened===true&&canAwakenAuthority({mysticProposal,mysticSamples,activeMagicNodes});
  const customizationCost=traitCost+statCost+mysticCost+magicCost;
  const storedThought=b.thoughtLimit??0,thoughtLimitBase=b.thoughtLimitBase??storedThought;
  const raceCost=raceThoughtCost(race);
@@ -526,7 +534,7 @@ export function normalizePlayer(raw={}) {
  if(typeof thoughtGiftReceived!=='boolean')throw Error('사고 한계 확장 기록을 확인해 주세요.');
  const thoughtLimit=Math.max(0,thoughtLimitBase+raceCost+customizationCost);
  if(race.primary)profile.race=raceDisplay(race);
- return {v:2,history:history.map(h=>({choice:h.choice})),build:{name:b.name,gender,profile,race,traitChoices,identityStats,mysticProposal,mysticSamples,magicRevealed:b.magicRevealed===true,activeMagicNodes,thoughtLimitBase,thoughtLimit,thoughtGiftReceived,stats:{...b.stats},completed:b.completed,cutscene:{scene:cut.scene,choices:{...cutChoices}}},bonds:list('bonds'),lore:list('lore'),events:list('events'),perks,collectibles};
+ return {v:2,history:history.map(h=>({choice:h.choice})),build:{name:b.name,gender,profile,race,traitChoices,identityStats,mysticProposal,mysticSamples,magicRevealed:b.magicRevealed===true||authorityAwakened,authorityAwakened,activeMagicNodes,thoughtLimitBase,thoughtLimit,thoughtGiftReceived,stats:{...b.stats},completed:b.completed,cutscene:{scene:cut.scene,choices:{...cutChoices}}},bonds:list('bonds'),lore:list('lore'),events:list('events'),perks,collectibles};
 }
 export function grantThoughtGift(raw){const next=normalizePlayer(raw);if(next.build.completed||next.build.thoughtGiftReceived||next.build.thoughtLimit<=thoughtLimitMaximum(next.build))throw Error('지금은 사고 한계를 확장할 수 없어요.');next.build.thoughtGiftReceived=true;return next}
 export function encodePlayer(p,raw){const s=normalizePlayer(raw),bytes=new TextEncoder().encode(JSON.stringify({...s,project:p.id}));let binary='';for(const b of bytes)binary+=String.fromCharCode(b);return 'GAL2.'+btoa(binary)}

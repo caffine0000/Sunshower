@@ -1,4 +1,4 @@
-import {fresh,validate,replay,encode,decode,normalizePlayer,encodePlayer,decodePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,chooseBuildingGender,formatPlayerText,chooseBuildingBranch,normalizeProfile,raceTypes,raceDivisionDetails,allowsMultipleRaceDivisions,selectedRaceDivisionIds,raceDisplay,selectRace,thoughtLimitMaximum,THOUGHT_LIMIT_GIFT_BONUS,grantThoughtGift,identityTraits,identityTraitLevels,raceModifierThoughtCost,raceDivisionThoughtCost,identityStatDefinitions,IDENTITY_STAT_MIN,IDENTITY_STAT_MAX,IDENTITY_STAT_STEP_COST,MYSTIC_PROPOSAL_MAX_LENGTH,mysticSampleDefinitions,mysticThoughtCost,magicNodes,canUseMagic} from './engine.mjs';
+import {fresh,validate,replay,encode,decode,normalizePlayer,encodePlayer,decodePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,chooseBuildingGender,formatPlayerText,chooseBuildingBranch,normalizeProfile,raceTypes,raceDivisionDetails,allowsMultipleRaceDivisions,selectedRaceDivisionIds,raceDisplay,selectRace,thoughtLimitMaximum,THOUGHT_LIMIT_GIFT_BONUS,grantThoughtGift,identityTraits,identityTraitLevels,raceModifierThoughtCost,raceDivisionThoughtCost,identityStatDefinitions,IDENTITY_STAT_MIN,IDENTITY_STAT_MAX,IDENTITY_STAT_STEP_COST,MYSTIC_PROPOSAL_MAX_LENGTH,mysticSampleDefinitions,mysticThoughtCost,magicNodes,canUseMagic,canAwakenAuthority} from './engine.mjs';
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>crypto.randomUUID(),clone=x=>JSON.parse(JSON.stringify(x));
 const displayText=value=>esc(formatPlayerText(value,save?.build));
 const APP_VERSION='0.1.0';
@@ -1273,7 +1273,7 @@ function identityEditorUI(){
 const authorizationTiers=[
  {id:'mystic',rank:1,name:'신비술',image:'assets/authorization-mystic.webp'},
  {id:'magic',rank:2,name:'마법',image:'assets/authorization-magic.webp',unlockPerk:'authorization-magic'},
- {id:'authority',rank:3,name:'권능',image:'assets/authorization-authority.webp',unlockPerk:'authorization-authority'}
+ {id:'authority',rank:3,name:'권능',image:'assets/authorization-authority.webp'}
 ];
 const MYSTIC_PROPOSAL_HOLD_MS=800;
 function beginMysticProposalHold(button,source,value){
@@ -1311,6 +1311,11 @@ function updateMysticSample(input){
  if(!Number.isInteger(level)||level<1||level>levels.length||level===previous)return;
  const mysticSamples={...save.build.mysticSamples,[id]:level};
  const candidate=normalizePlayer({...save,build:{...save.build,mysticSamples,thoughtLimit:undefined}});
+ if(save.build.authorityAwakened&&!candidate.build.authorityAwakened){
+  input.value=String(previous);
+  magicNotice('권능을 유지하려면 제1·2위계 합계가 400을 초과하고 마법이 활성화되어 있어야 합니다.');
+  return;
+ }
  if(!put(playerSaveKey(),candidate)){
   input.value=String(previous);
   return;
@@ -1422,13 +1427,15 @@ function mysticProposalUI(){
 function commitMagicState(next,removedId){
  const forced=save.build.activeMagicNodes.some(id=>id!==removedId&&!next.build.activeMagicNodes.includes(id));
  save=next;
- if(!forced)return;
+ if(forced)magicNotice('조건을 만족하지 않아 일부 노드가 비활성화되었습니다');
+}
+function magicNotice(message){
  const host=$('#magicTree')||$('#modal');
  host.querySelector('.magic-notice')?.remove();
  const notice=document.createElement('div');
  notice.className='magic-notice';
  notice.setAttribute('role','status');
- notice.textContent='조건을 만족하지 않아 일부 노드가 비활성화되었습니다';
+ notice.textContent=message;
  host.append(notice);
  if(notice.showPopover){
   notice.popover='manual';
@@ -1437,6 +1444,7 @@ function commitMagicState(next,removedId){
  setTimeout(()=>notice.remove(),3400);
 }
 function authorizationLocked({id,unlockPerk}){
+ if(id==='authority')return !save.build.authorityAwakened;
  if(id==='magic')return !canUseMagic(mysticThoughtCost(save.build),save.perks);
  return !!unlockPerk&&!save.perks.includes(unlockPerk);
 }
@@ -1549,7 +1557,9 @@ async function openMagicTree(){
       <h3 id="magicDetailsTitle"></h3>
       <span></span>
       <p></p>
+      <button type="button" class="authority-trigger" hidden aria-haspopup="dialog">???</button>
       <button type="button" class="magic-activate">노드 활성화</button>
+      <small class="authority-lock" hidden></small>
   </section>
   ${buildingPointsUI('magic')}
   <form method="dialog">
@@ -1559,6 +1569,14 @@ async function openMagicTree(){
  const viewport=sky.querySelector('.magic-viewport');
  const details=sky.querySelector('#magicDetails');
  const activate=sky.querySelector('.magic-activate');
+ const awaken=sky.querySelector('.authority-trigger');
+ const lock=sky.querySelector('.authority-lock');
+ const authority=authorizationTiers.find(item=>item.id==='authority');
+ function toggledNode(id){
+  const active=new Set(save.build.activeMagicNodes);
+  if(!active.delete(id))active.add(id);
+  return normalizePlayer({...save,build:{...save.build,activeMagicNodes:[...active],thoughtLimit:undefined}});
+ }
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const anchors=new Map([...sky.querySelectorAll('.magic-anchor')].map(el=>[el.dataset.anchor,el]));
  const links=new Map();
@@ -1637,20 +1655,25 @@ async function openMagicTree(){
    node.setAttribute('aria-label',enabled?item.name+', 활성화됨':item.name);
    node.setAttribute('aria-expanded',String(selectedNode===item));
   }
+  awaken.hidden=selectedNode?.id!=='magic'||save.build.authorityAwakened||!canAwakenAuthority(save.build);
   details.inert=!selectedNode;
   if(!selectedNode)return;
   details.querySelector('h3').textContent=selectedNode.name;
   details.querySelector('span').textContent='사고 할당량: '+selectedNode.cost;
   details.querySelector('p').textContent=selectedNode.description;
-  activate.textContent=active.includes(selectedNode.id)?'노드 활성화 취소':'노드 활성화';
+  const enabled=active.includes(selectedNode.id);
+  activate.textContent=enabled?'노드 활성화 취소':'노드 활성화';
+  activate.disabled=enabled&&save.build.authorityAwakened&&!toggledNode(selectedNode.id).build.authorityAwakened;
+  lock.hidden=!activate.disabled;
+  lock.textContent=selectedNode.id==='magic'?'권능을 깨운 마법은 비활성화할 수 없습니다.':
+   '취소하면 제1·2위계 합계가 400 이하가 되어 권능을 유지할 수 없습니다.';
  }
  syncNodes();
  activate.addEventListener('click',()=>{
   if(!selectedNode||authorizationLocked(tier)||sky.classList.contains('closing'))return;
-  const active=new Set(save.build.activeMagicNodes);
-  const removing=active.delete(selectedNode.id);
-  if(!removing)active.add(selectedNode.id);
-  const next=normalizePlayer({...save,build:{...save.build,activeMagicNodes:[...active],thoughtLimit:undefined}});
+  const removing=save.build.activeMagicNodes.includes(selectedNode.id);
+  const next=toggledNode(selectedNode.id);
+  if(save.build.authorityAwakened&&!next.build.authorityAwakened)return;
   if(!put(playerSaveKey(),next))return;
   commitMagicState(next,removing?selectedNode.id:null);
   refreshBuildingPoints();
@@ -1671,6 +1694,55 @@ async function openMagicTree(){
   }
   syncNodes(true);
   if(revealing)centerMap(true,origin,followPath?revealing.id:origin);
+ });
+ let ascending=false;
+ awaken.addEventListener('click',()=>{
+  if(ascending||selectedNode?.id!=='magic'||save.build.authorityAwakened||!canAwakenAuthority(save.build))return;
+  stopPan();
+  const gate=document.createElement('dialog');
+  gate.id='authorityGate';
+  gate.setAttribute('aria-labelledby','authorityQuestions');
+  gate.setAttribute('aria-describedby','authorityWarning');
+  gate.innerHTML=`
+   <div class="authority-question">
+    <h3 id="authorityQuestions"><span>정말, 그대는 정의할 수 있는가?</span><span>정말, 이해할 수 있는거야?</span></h3>
+    <p id="authorityWarning">확정하면 중앙 마법을 끌 수 없으며, 제1·2위계 합계를 400 이하로 낮출 수 없습니다.</p>
+    <div><button type="button" class="authority-yes">그렇다</button>
+    <button type="button" class="authority-no" autofocus>다시 생각한다</button></div>
+    <small role="alert"></small>
+   </div>
+   <div class="authority-seal" aria-hidden="true"><img src="${authority.image}" alt=""></div>`;
+  gate.addEventListener('cancel',event=>{if(ascending)event.preventDefault()});
+  gate.addEventListener('close',()=>gate.remove(),{once:true});
+  gate.querySelector('.authority-no').onclick=()=>gate.close();
+  gate.querySelector('.authority-yes').onclick=async()=>{
+   if(ascending||!canAwakenAuthority(save.build))return;
+   const next=normalizePlayer({...save,build:{...save.build,authorityAwakened:true}});
+   if(!next.build.authorityAwakened||!put(playerSaveKey(),next)){
+    gate.querySelector('small').textContent='저장하지 못했습니다. 저장 공간을 확인해 주세요.';
+    return;
+   }
+   save=next;
+   ascending=true;
+   gate.querySelector('.authority-question').inert=true;
+   gate.classList.add('ascending');
+   const seal=gate.querySelector('.authority-seal');
+   await Promise.allSettled(seal.getAnimations().map(a=>a.finished));
+   sky.close();
+   const old=$('#authorization-authority')?.closest('.authorization-tier');
+   if(old)old.outerHTML=authorizationTierUI(authority);
+   const heading=$('#authorization-authority');
+   heading?.scrollIntoView({block:'center',behavior:'instant'});
+   if(!motion.matches)await gate.animate([{opacity:1},{opacity:0}],{duration:480,fill:'forwards'}).finished.catch(()=>{});
+   gate.close();
+   if(heading){
+    heading.tabIndex=-1;
+    heading.focus({preventScroll:true});
+    if(!motion.matches)heading.classList.add('magic-decoding');
+   }
+  };
+  document.body.append(gate);
+  gate.showModal();
  });
  viewport.addEventListener('click',event=>{
   const node=event.target.closest('.magic-node');
@@ -1752,7 +1824,7 @@ async function openMagicTree(){
   stopPan();
   resizeMap.disconnect();
   sky.remove();
-  button?.focus({preventScroll:true});
+  if(!ascending)button?.focus({preventScroll:true});
  },{once:true});
  document.body.append(sky);
  sky.showModal();
