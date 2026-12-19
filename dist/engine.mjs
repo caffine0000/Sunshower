@@ -449,7 +449,9 @@ export const magicNodes=[
  {id:'multicast',name:'다발',cost:50,requires:['density','expansion'],
   description:'여러 곳에서 마법을 동시 작동시킨다.'},
  {id:'cancellation',name:'상쇄',cost:75,requires:['infusion','interference'],
-  description:'다른 이의 마법이나 신비술의 구사 과정에 자신의 마법을 끼워넣어 무너뜨린다.'}
+  description:'다른 이의 마법이나 신비술의 구사 과정에 자신의 마법을 끼워넣어 무너뜨린다.'},
+ {id:'derivation',name:'파생',cost:50,requires:['construction','inscription'],
+  description:'자신의 파생 의식으로부터 건져올린 유사 생명체를 만들어낸다.'}
 ];
 export function canUseMagic(mysticCost,perks){
  return mysticCost>=200||perks.includes('authorization-magic');

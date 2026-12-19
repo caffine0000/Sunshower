@@ -1546,7 +1546,7 @@ async function openMagicTree(){
   adaptation:145,accumulation:215,
   delay:130,construction:180,synthesis:180,understanding:225,inscription:-45,
   intake:215,amplification:200,interference:270,encroachment:270,barrier:90,
-  forging:180,siphon:180,multicast:-28,cancellation:0
+  forging:180,siphon:180,multicast:-28,cancellation:0,derivation:130
  };
  mainBranches.forEach(({id},index)=>{angles[id]=360*index/mainBranches.length});
  const map=sky.querySelector('.magic-map');
@@ -1571,6 +1571,7 @@ async function openMagicTree(){
  for(const {id,requires:[parent]} of branches){
   const angle=angles[id]+'deg';
   let length=parent==='magic'?'var(--branch-length)':'var(--sub-length)';
+  if(id==='derivation')length='calc(var(--sub-length) * 1.3)';
   // Match the horizontal spread of 집중 and 분산 so both paths meet below 상쇄.
   if(id==='multicast')length=`calc(var(--sub-length) * sin(${angles.focus}deg) / sin(${-angles.multicast}deg))`;
   const x=`var(--${parent}-x)`;
