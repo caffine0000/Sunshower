@@ -1570,6 +1570,14 @@ async function openMagicTree(){
   </form>`;
  const viewport=sky.querySelector('.magic-viewport');
  const details=sky.querySelector('#magicDetails');
+ const verse=details.querySelector('.authority-verse');
+ let verseTimer;
+ function alternateVerse(){
+  if(!sky.open||verse.hidden)return;
+  const word=verse.querySelector('strong');
+  word.textContent=word.textContent==='정의했다'?'이해했다':'정의했다';
+  verseTimer=setTimeout(alternateVerse,850+Math.random()*2300);
+ }
  const activate=sky.querySelector('.magic-activate');
  const awaken=sky.querySelector('.authority-trigger');
  const lock=sky.querySelector('.authority-lock');
@@ -1661,7 +1669,11 @@ async function openMagicTree(){
   const center=anchors.get('magic');
   center.classList.toggle('authority-ready',ready);
   center.classList.toggle('authority-awake',awakened);
-  if(awakened)details.querySelector('.authority-verse').hidden=selectedNode?.id!=='magic';
+  if(verse){
+   clearTimeout(verseTimer);
+   verse.hidden=selectedNode?.id!=='magic';
+   if(!verse.hidden)verseTimer=setTimeout(alternateVerse,850+Math.random()*2300);
+  }
   awaken.hidden=selectedNode?.id!=='magic'||!ready;
   details.inert=!selectedNode;
   if(!selectedNode)return;
@@ -1828,6 +1840,7 @@ async function openMagicTree(){
  });
  resizeMap.observe(viewport);
  sky.addEventListener('close',()=>{
+  clearTimeout(verseTimer);
   stopPan();
   resizeMap.disconnect();
   sky.remove();
@@ -1846,7 +1859,7 @@ function obscuredWord(length){
  return `<b class="authority-noise" role="img" aria-label="판독 불가" style="width:${length}em"></b>`;
 }
 function authorityVerse(){
- return `<div class="authority-verse">${obscuredWord(5)}는 이 힘을 <strong style="white-space:nowrap">정의=이해했다</strong></div>`;
+ return `<div class="authority-verse" hidden>${obscuredWord(5)}는 이 힘을 <strong style="white-space:nowrap">정의했다</strong></div>`;
 }
 function authorizationTitle({id,rank,name}){
  const echo=id==='mystic'?titleEcho('ARCANICS'):id==='magic'?titleEcho('MAGIC'):'';
@@ -1871,7 +1884,6 @@ function authorizationTierUI(tier){
     ${locked?`<span class="authorization-scramble authorization-emblem-noise">${noise}</span>`:''}
    </div>
    <h3 id="authorization-${id}">${title}</h3>
-   ${id==='authority'&&!locked?authorityVerse():''}
    ${mystic?(save.build.mysticProposal.trim()?mysticProposalRecordUI():mysticProposalUI()):''}
   </section>`;
 }
