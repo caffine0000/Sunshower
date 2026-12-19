@@ -1313,7 +1313,7 @@ function updateMysticSample(input){
  const candidate=normalizePlayer({...save,build:{...save.build,mysticSamples,thoughtLimit:undefined}});
  if(save.build.authorityAwakened&&!candidate.build.authorityAwakened){
   input.value=String(previous);
-  magicNotice('권능을 유지하려면 제1·2위계 합계가 400을 초과하고 마법이 활성화되어 있어야 합니다.');
+  magicNotice('권능을 유지하려면 제1·2위계 합계가 400 이상이어야 합니다.');
   return;
  }
  if(!put(playerSaveKey(),candidate)){
@@ -1441,7 +1441,8 @@ function magicNotice(message){
   notice.popover='manual';
   notice.showPopover();
  }
- setTimeout(()=>notice.remove(),3400);
+ const fade=notice.animate([{opacity:1},{opacity:0}],{delay:3400,duration:700,easing:'ease-in-out',fill:'forwards'});
+ fade.onfinish=()=>notice.remove();
 }
 function authorizationLocked({id,unlockPerk}){
  if(id==='authority')return !save.build.authorityAwakened;
@@ -1685,7 +1686,7 @@ async function openMagicTree(){
   activate.disabled=enabled&&save.build.authorityAwakened&&!toggledNode(selectedNode.id).build.authorityAwakened;
   lock.hidden=!activate.disabled;
   lock.textContent=selectedNode.id==='magic'?'권능을 깨운 마법은 비활성화할 수 없습니다.':
-   '취소하면 제1·2위계 합계가 400 이하가 되어 권능을 유지할 수 없습니다.';
+   '취소하면 제1·2위계 합계가 400 미만가 되어 권능을 유지할 수 없습니다.';
  }
  syncNodes();
  activate.addEventListener('click',()=>{
@@ -1725,7 +1726,7 @@ async function openMagicTree(){
   gate.innerHTML=`
    <div class="authority-question">
     <h3 id="authorityQuestions"><span>정말, 그대는 정의할 수 있는가?</span><span>정말, 이해할 수 있는거야?</span></h3>
-    <p id="authorityWarning">${obscuredWord(2)} 각성을 확정하면 중앙 마법을 끌 수 없으며, 제1·2위계 합계를 400 이하로 낮출 수 없습니다.</p>
+    <p id="authorityWarning">${obscuredWord(2)} 각성을 확정하면 중앙 마법을 끌 수 없으며, 제1·2위계 합계를 400 미만로 낮출 수 없습니다.</p>
     <div><button type="button" class="authority-yes">그렇다</button>
     <button type="button" class="authority-no" autofocus>다시 생각한다</button></div>
     <small role="alert"></small>

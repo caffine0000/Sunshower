@@ -461,7 +461,7 @@ function magicThoughtCost(active){
 }
 export function canAwakenAuthority(build){
  return build.activeMagicNodes.includes('magic')&&
-  mysticThoughtCost(build)+magicThoughtCost(build.activeMagicNodes)>400;
+  mysticThoughtCost(build)+magicThoughtCost(build.activeMagicNodes)>=400;
 }
 function resolveMagicNodes(build,available){
  if(!available)return [];
