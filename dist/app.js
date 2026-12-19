@@ -1500,8 +1500,9 @@ async function openMagicTree(){
  if(firstVisit&&!await revealMagic(button,tier))return;
  let selectedNode=null;
  const branches=magicNodes.filter(node=>node.requires.length);
+ const authority=authorizationTiers.find(item=>item.id==='authority');
  const nodeIcons={
-  magic:tier.image,
+  magic:save.build.authorityAwakened?authority.image:tier.image,
   emission:'assets/magic-emission.webp',
   absorption:'assets/magic-absorption.webp',
   manipulation:'assets/magic-manipulation.webp',
@@ -1557,6 +1558,7 @@ async function openMagicTree(){
       <h3 id="magicDetailsTitle"></h3>
       <span></span>
       <p></p>
+      ${save.build.authorityAwakened?authorityVerse():''}
       <button type="button" class="authority-trigger" hidden aria-haspopup="dialog">???</button>
       <button type="button" class="magic-activate">노드 활성화</button>
       <small class="authority-lock" hidden></small>
@@ -1571,7 +1573,6 @@ async function openMagicTree(){
  const activate=sky.querySelector('.magic-activate');
  const awaken=sky.querySelector('.authority-trigger');
  const lock=sky.querySelector('.authority-lock');
- const authority=authorizationTiers.find(item=>item.id==='authority');
  function toggledNode(id){
   const active=new Set(save.build.activeMagicNodes);
   if(!active.delete(id))active.add(id);
@@ -1655,7 +1656,13 @@ async function openMagicTree(){
    node.setAttribute('aria-label',enabled?item.name+', 활성화됨':item.name);
    node.setAttribute('aria-expanded',String(selectedNode===item));
   }
-  awaken.hidden=selectedNode?.id!=='magic'||save.build.authorityAwakened||!canAwakenAuthority(save.build);
+  const awakened=save.build.authorityAwakened;
+  const ready=!awakened&&canAwakenAuthority(save.build);
+  const center=anchors.get('magic');
+  center.classList.toggle('authority-ready',ready);
+  center.classList.toggle('authority-awake',awakened);
+  if(awakened)details.querySelector('.authority-verse').hidden=selectedNode?.id!=='magic';
+  awaken.hidden=selectedNode?.id!=='magic'||!ready;
   details.inert=!selectedNode;
   if(!selectedNode)return;
   details.querySelector('h3').textContent=selectedNode.name;
@@ -1706,7 +1713,7 @@ async function openMagicTree(){
   gate.innerHTML=`
    <div class="authority-question">
     <h3 id="authorityQuestions"><span>정말, 그대는 정의할 수 있는가?</span><span>정말, 이해할 수 있는거야?</span></h3>
-    <p id="authorityWarning">확정하면 중앙 마법을 끌 수 없으며, 제1·2위계 합계를 400 이하로 낮출 수 없습니다.</p>
+    <p id="authorityWarning">${obscuredWord(2)} 각성을 확정하면 중앙 마법을 끌 수 없으며, 제1·2위계 합계를 400 이하로 낮출 수 없습니다.</p>
     <div><button type="button" class="authority-yes">그렇다</button>
     <button type="button" class="authority-no" autofocus>다시 생각한다</button></div>
     <small role="alert"></small>
@@ -1733,7 +1740,7 @@ async function openMagicTree(){
    if(old)old.outerHTML=authorizationTierUI(authority);
    const heading=$('#authorization-authority');
    heading?.scrollIntoView({block:'center',behavior:'instant'});
-   if(!motion.matches)await gate.animate([{opacity:1},{opacity:0}],{duration:480,fill:'forwards'}).finished.catch(()=>{});
+   if(!motion.matches)await gate.animate([{opacity:1},{opacity:0}],{duration:720,easing:'ease-in-out',fill:'forwards'}).finished.catch(()=>{});
    gate.close();
    if(heading){
     heading.tabIndex=-1;
@@ -1835,6 +1842,12 @@ async function openMagicTree(){
   {duration:600,easing:'ease-in-out'}
  );
 }
+function obscuredWord(length){
+ return `<b class="authority-noise" role="img" aria-label="판독 불가" style="width:${length}em"></b>`;
+}
+function authorityVerse(){
+ return `<div class="authority-verse">${obscuredWord(5)}는 이 힘을 <strong style="white-space:nowrap">정의=이해했다</strong></div>`;
+}
 function authorizationTitle({id,rank,name}){
  const echo=id==='mystic'?titleEcho('ARCANICS'):id==='magic'?titleEcho('MAGIC'):'';
  return `<span class="authorization-rank">${rank}위계</span> <span class="authorization-title">${echo}${name}</span>`;
@@ -1858,6 +1871,7 @@ function authorizationTierUI(tier){
     ${locked?`<span class="authorization-scramble authorization-emblem-noise">${noise}</span>`:''}
    </div>
    <h3 id="authorization-${id}">${title}</h3>
+   ${id==='authority'&&!locked?authorityVerse():''}
    ${mystic?(save.build.mysticProposal.trim()?mysticProposalRecordUI():mysticProposalUI()):''}
   </section>`;
 }

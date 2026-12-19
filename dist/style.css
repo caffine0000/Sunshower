@@ -3110,28 +3110,74 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 #authorityGate button{flex:1;padding:13px 4px;color:#ece1ff;background:#211733;border:1px solid #b989e488;border-radius:4px;font-size:14px}
 #authorityGate .authority-yes{color:#ffe8ae;background:#3a2a2b;border-color:#f5cc82aa}
 #authorityGate button:hover,#authorityGate button:focus-visible{box-shadow:0 0 17px #ddbbff50;outline:1px solid currentColor}
-.authority-seal,#authorityGate.ascending .authority-question,#authorityGate.ascending::before{display:none}
-#authorityGate.ascending{overflow:hidden;background:radial-gradient(circle,#f7db9744,#432179 26%,#0b061a 66%),#110921}
+.authority-seal,#authorityGate.ascending::before{display:none}
+#authorityGate.ascending .authority-question{animation:authority-depart .55s ease-in both}
+#authorityGate.ascending::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(circle,#ffe3a655,#673fa388 26%,#0b061a 66%);
+ animation:authority-dawn 1.2s ease-in-out both;
+}
+#authorityGate.ascending{overflow:hidden}
 .ascending .authority-seal{
- display:grid;place-items:center;position:relative;width:min(55vmin,330px);aspect-ratio:1;
+ display:grid;place-items:center;position:absolute;inset:0;margin:auto;z-index:1;width:min(55vmin,330px);aspect-ratio:1;
  background:url("assets/magic-crown.svg") center/contain no-repeat;
- animation:authority-rise 1.85s cubic-bezier(.27,.67,.33,1) both;
+ animation:authority-rise 2.15s .32s ease-in-out both;
 }
 .authority-seal img{width:60%;filter:brightness(0) invert(1) drop-shadow(0 0 15px #ffde84)}
 .authority-seal::before,.authority-seal::after{
  content:"";position:absolute;inset:10%;border:1px solid #ffdf8c;box-shadow:0 0 20px #f8d67599;
- animation:authority-weave 1.7s both;
+ animation:authority-weave 2.4s .32s ease-in-out both;
 }
 .authority-seal::after{border-color:#c698ff;animation-direction:reverse;rotate:45deg}
 #authorization-authority.magic-decoding{animation:magic-decipher 1.25s both}
 @keyframes authority-question-in{from{visibility:hidden;opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes authority-weave{from{transform:rotate(-90deg) scale(.3)}to{transform:rotate(90deg) scale(1.4)}}
+@keyframes authority-depart{to{opacity:0;transform:scale(.9);filter:blur(6px)}}
+@keyframes authority-dawn{from{opacity:0}to{opacity:1}}
 @keyframes authority-rise{
- 0%{opacity:0;scale:.35;rotate:-30deg}
- 45%,72%{opacity:1;scale:1;rotate:0deg;filter:drop-shadow(0 0 22px #fff4bd)}
- 100%{opacity:0;scale:2.6;filter:brightness(2)}
+ 0%{opacity:0;scale:.5;rotate:-18deg}
+ 48%{opacity:1;scale:1;rotate:0deg;filter:drop-shadow(0 0 18px #ffe5a4)}
+ 78%{scale:1.04;filter:drop-shadow(0 0 32px #e4beff)}
+ 100%{scale:1.18;filter:drop-shadow(0 0 42px #fff4bd) brightness(1.4)}
 }
+.ascending .authority-seal img{animation:authority-dawn 1s .95s both}
+.authority-verse{
+ margin:0 auto 12px;font:700 16px/1.8 'Gowun Batang',serif;text-align:center;word-break:keep-all;
+ background:linear-gradient(115deg,#ffda69,#fff0ac 35%,#e3b7ff 65%,#bd83ff);
+ background-clip:text;color:transparent;filter:drop-shadow(0 0 6px #c789ff99) drop-shadow(0 1px 2px #28123c);
+}
+.authority-noise{
+ position:relative;display:inline-block;height:.92em;vertical-align:-.05em;overflow:hidden;
+ background:repeating-linear-gradient(0deg,transparent 0 2px,#e7c2ff 2px 3px);
+}
+.authority-noise::before,.authority-noise::after{
+ content:"";position:absolute;inset:0 -20%;background:repeating-linear-gradient(90deg,#fff1b2 0 2px,transparent 2px 4px,#c290ff 4px 9px,transparent 9px 12px);
+ clip-path:polygon(0 0,100% 0,100% 26%,0 26%,0 58%,100% 58%,100% 88%,0 88%);
+}
+.authority-noise::after{rotate:180deg;opacity:.6}
+.magic-anchor:is(.authority-ready,.authority-awake)::after{
+ content:"";position:absolute;top:50%;left:50%;translate:-50% -50%;width:175%;aspect-ratio:1;
+ pointer-events:none;border-radius:50%;border:1px solid #cf9fff61;
+ background:radial-gradient(circle at 50% 1%,#fff 1%,transparent 2%),
+ radial-gradient(circle at 50% 99%,#ffe697 1%,transparent 2%),
+ radial-gradient(circle at 1% 50%,#cc9aff 1%,transparent 2%),
+ radial-gradient(circle at 99% 50%,#fffacf 1%,transparent 2%);
+ box-shadow:0 0 18px #b46fff66,inset 0 0 22px #c58bff66;
+}
+.magic-anchor.authority-awake::after{width:202%;border:2px dotted #ffe7a488;box-shadow:0 0 25px #ffce8277,inset 0 0 32px #ba77ff88}
+.magic-anchor.authority-awake .magic-core.is-active{filter:drop-shadow(0 0 6px #ffe39b) drop-shadow(0 0 24px #b97dff)}
+#magicTree .authority-awake .magic-node[data-node=magic]{background:conic-gradient(#fff7c0,#ffcb64,#fff,#cd92ff,#fff7c0)}
+.authority-awake .magic-node img{filter:brightness(0) invert(1) drop-shadow(0 0 5px #ffce55)}
+@media(prefers-reduced-motion:no-preference){
+ .authority-noise::before{animation:authority-fray .36s steps(4) infinite alternate}
+ .magic-anchor:is(.authority-ready,.authority-awake)::after{animation:authority-orbit 14s linear infinite}
+ .magic-anchor:is(.authority-ready,.authority-awake)::before{animation:authority-breathe 2.4s ease-in-out infinite alternate}
+ .magic-anchor.authority-awake::before{animation:authority-orbit 40s linear infinite reverse;filter:drop-shadow(0 0 7px #ffde96) brightness(1.5)}
+}
+@keyframes authority-fray{to{translate:15% 2px}}
+@keyframes authority-orbit{to{rotate:360deg}}
+@keyframes authority-breathe{from{opacity:.55;scale:.97}to{opacity:1;scale:1.09;filter:drop-shadow(0 0 12px #f1bbff) brightness(1.65)}}
 @media(prefers-reduced-motion:reduce){
- #authorityGate::before{content:none}
+ #authorityGate::before,#authorityGate.ascending::after{content:none}
  #authorityGate::before,#authorityGate *,#authorityGate *::before,#authorityGate *::after,#authorization-authority.magic-decoding{animation:none}
 }
