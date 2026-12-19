@@ -1496,7 +1496,29 @@ async function openMagicTree(){
   magic:tier.image,
   emission:'assets/magic-emission.webp',
   absorption:'assets/magic-absorption.webp',
-  manipulation:'assets/magic-manipulation.webp'
+  manipulation:'assets/magic-manipulation.webp',
+  focus:'assets/magic-focus.webp',
+  density:'assets/magic-density.webp',
+  dispersion:'assets/magic-dispersion.webp',
+  expansion:'assets/magic-expansion.webp',
+  adaptation:'assets/magic-adaptation.webp',
+  accumulation:'assets/magic-accumulation.webp',
+  delay:'assets/magic-delay.webp',
+  infusion:'assets/magic-infusion.webp',
+  understanding:'assets/magic-understanding.webp',
+  construction:'assets/magic-construction.webp',
+  synthesis:'assets/magic-synthesis.webp',
+  inscription:'assets/magic-inscription.webp',
+  intake:'assets/magic-intake.webp',
+  amplification:'assets/magic-amplification.webp',
+  interference:'assets/magic-interference.webp',
+  encroachment:'assets/magic-encroachment.webp',
+  barrier:'assets/magic-barrier.webp',
+  forging:'assets/magic-forging.webp',
+  siphon:'assets/magic-siphon.webp',
+  multicast:'assets/magic-multicast.webp',
+  cancellation:'assets/magic-cancellation.webp',
+  derivation:'assets/magic-derivation.webp'
  };
  const mainBranches=branches.filter(node=>node.requires.includes('magic'));
  const sky=document.createElement('dialog');

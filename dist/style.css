@@ -2936,6 +2936,14 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  aspect-ratio:1;font-size:clamp(15px,2.3vmin,21px);letter-spacing:.04em;text-indent:.04em;
 }
 .magic-sub .magic-gold-orbit{width:80%}
+/* Leave room for diagonal artwork at the sloping edges of diamonds. */
+.magic-sub .magic-node img{
+ padding-inline:calc(25% - var(--face-inset));
+ filter:brightness(0) invert(1) drop-shadow(0 0 4px #dfaaff);
+}
+.magic-sub :is([data-node="delay"],[data-node="infusion"],[data-node="amplification"]) img{padding-inline:calc(22% - var(--face-inset))}
+.magic-sub :is([data-node="intake"],[data-node="interference"]) img{padding-inline:calc(17% - var(--face-inset))}
+.magic-node:is([data-node="forging"],[data-node="multicast"]) img{padding-inline:calc(16% - var(--face-inset))}
 @media(prefers-reduced-motion:no-preference){
  .is-active .magic-node{animation:magic-ignite .8s ease-out}
 }
