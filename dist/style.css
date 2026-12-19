@@ -3147,6 +3147,26 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  background:linear-gradient(115deg,#ffda69,#fff0ac 35%,#e3b7ff 65%,#bd83ff);
  background-clip:text;color:transparent;filter:drop-shadow(0 0 6px #c789ff99) drop-shadow(0 1px 2px #28123c);
 }
+.authority-word{position:relative;font:inherit}
+@media(prefers-reduced-motion:no-preference){
+ .authority-word[data-echo]::before,.authority-word[data-echo]::after{
+  content:attr(data-echo) / "";position:absolute;inset:0;pointer-events:none;
+  color:#ffe89b;text-shadow:2px 0 #bc71ff;opacity:0;
+  animation:authority-split .32s steps(1,end);
+ }
+ .authority-word[data-echo]::after{
+  color:#daacff;text-shadow:-2px 0 #fff4ae;animation-direction:reverse;
+  animation-delay:45ms;
+ }
+}
+@keyframes authority-split{
+ 0%{opacity:1;translate:-2px 0;clip-path:inset(8% 0 32%)}
+ 18%{translate:4px -1px;clip-path:inset(46% 0 17%)}
+ 36%{translate:-3px 1px;clip-path:inset(19% 0 56%)}
+ 54%{opacity:.85;translate:2px 0;clip-path:inset(62% 0 14%)}
+ 76%{opacity:.6;translate:-1px 0;clip-path:inset(35% 0 52%)}
+ 100%{opacity:0}
+}
 .authority-noise{
  position:relative;display:inline-block;height:.92em;vertical-align:-.05em;overflow:hidden;
  background:repeating-linear-gradient(0deg,transparent 0 2px,#e7c2ff 2px 3px);

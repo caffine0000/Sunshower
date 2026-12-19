@@ -1575,8 +1575,11 @@ async function openMagicTree(){
  let verseTimer;
  function alternateVerse(){
   if(!sky.open||verse.hidden)return;
-  const word=verse.querySelector('strong');
-  word.textContent=word.textContent==='정의했다'?'이해했다':'정의했다';
+  const word=verse.querySelector('.authority-word');
+  const next=word.cloneNode(false);
+  next.dataset.echo=word.textContent;
+  next.textContent=word.textContent==='정의'?'이해':'정의';
+  word.replaceWith(next);
   verseTimer=setTimeout(alternateVerse,850+Math.random()*2300);
  }
  const activate=sky.querySelector('.magic-activate');
@@ -1860,7 +1863,7 @@ function obscuredWord(length){
  return `<b class="authority-noise" role="img" aria-label="판독 불가" style="width:${length}em"></b>`;
 }
 function authorityVerse(){
- return `<div class="authority-verse" hidden>${obscuredWord(5)}는 이 힘을 <strong style="white-space:nowrap">정의했다</strong></div>`;
+ return `<div class="authority-verse" hidden>${obscuredWord(5)}는 이 힘을 <strong style="white-space:nowrap"><b class="authority-word">정의</b>했다</strong></div>`;
 }
 function authorizationTitle({id,rank,name}){
  const echo=id==='mystic'?titleEcho('ARCANICS'):id==='magic'?titleEcho('MAGIC'):'';
