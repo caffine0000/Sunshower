@@ -1898,7 +1898,7 @@ function authorityVerse(){
  return `<div class="authority-verse" hidden>${obscuredWord(5)}는 이 힘을 <strong style="white-space:nowrap"><b class="authority-word">정의</b>했다</strong></div>`;
 }
 function authorizationTitle({id,rank,name}){
- const echo=id==='mystic'?titleEcho('ARCANICS'):id==='magic'?titleEcho('MAGIC'):'';
+ const echo=titleEcho({mystic:'ARCANICS',magic:'MAGIC',authority:'Authority'}[id]);
  return `<span class="authorization-rank">${rank}위계</span> <span class="authorization-title">${echo}${name}</span>`;
 }
 function overloreReady({title,effect}){
@@ -1949,8 +1949,8 @@ function authorizationEditorUI(){
 function monadEditorUI(){
  return `<section class="monad-editor" aria-labelledby="monad-title">
   <h3 id="monad-title" class="authorization-title">${titleEcho('Monad')}모나드</h3>
+  <p>이야기를 구성하는 최소 단위의 '흔적'들.<br>당신과 공명할 수 있는 듯 하다.</p>
   <div class="monad-count" role="status"></div>
-  <p>인적 정보를 확정하면 선택한 모나드가 고정됩니다.<br>이후 플레이로 얻은 포인트로 추가 습득할 수 있습니다.</p>
   <div class="monad-list">${monadDefinitions.map(({id,name,description})=>`
    <button type="button" class="monad-choice" data-action="toggle-monad" data-id="${id}">
     <span class="monad-name">${esc(name)}</span>
