@@ -1158,7 +1158,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  35%{opacity:.75}
  100%{opacity:0;transform:translateY(-31%) scale(1.14)}
 }
-.immortal-details h3{
+.immortal-details h3,.overlore h4{
  position:relative;
  isolation:isolate;
  display:grid;
@@ -1864,6 +1864,27 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  --tier-light:var(--amber);
  --tier-delay:200ms;
 }
+@media(min-width:641px){
+ .customization-dialog:has(.overlore){width:min(1060px,calc(100vw - 30px));max-width:calc(100vw - 30px)}
+ .authorization-tiers:has(.overlore){grid-template-columns:minmax(0,1fr) minmax(152px,.65fr) minmax(0,1.15fr)}
+}
+@media(max-width:640px){
+ .authorization-tiers:has(.overlore){grid-template-columns:1fr}
+}
+.overlore.immortal-details{
+ width:100%;min-width:0;margin:4px 0 0;padding:20px clamp(4px,1vw,16px);
+ color:var(--ink);--aeon-mist:#b385f035;--aeon-spark:#fada92bd;
+}
+.overlore.immortal-details::before{inset:24% 0 -30%}
+.overlore p{margin:0 0 6px;font:14px/1.8 'Gowun Batang',serif;word-break:keep-all;overflow-wrap:anywhere}
+.overlore label{display:grid;gap:6px;width:100%;min-width:0;margin:4px 0;color:var(--ink);font:700 15px 'Gowun Batang',serif}
+.overlore :is(input,textarea){
+ width:100%;min-width:0;margin:0;padding:8px;border:1px solid var(--line);border-radius:5px;
+ background:color-mix(in srgb,var(--paper) 63%,transparent);color:var(--ink);font:16px/1.6 'Gowun Batang',serif;
+}
+.overlore input{text-align:center}
+.overlore textarea{resize:vertical;min-height:7em}
+.overlore :is(input,textarea):focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .authorization-tier.is-locked{
  --tier-light:#858e9c;
  background:#13161de8;

@@ -14,6 +14,7 @@ export function normalizeProfile(raw={}){if(!raw||typeof raw!=='object'||Array.i
 
 export const THOUGHT_LIMIT_DEFAULT_MAX=600;
 export const MYSTIC_PROPOSAL_MAX_LENGTH=1000;
+export const overloreLimits={title:100,effect:5000};
 export const mysticSampleDefinitions=[
  {id:'trigger',name:'격발',levels:[
   {name:'격정',cost:0,description:'강한 암시와 격정을 통해 신비술을 이끌어낸다.'},
@@ -521,6 +522,14 @@ export function normalizePlayer(raw={}) {
  const activeMagicNodes=resolveMagicNodes(b,canUseMagic(mysticCost,perks));
  const magicCost=magicThoughtCost(activeMagicNodes);
  const authorityAwakened=b.authorityAwakened===true&&canAwakenAuthority({mysticProposal,mysticSamples,activeMagicNodes});
+ const overlore={title:'',effect:''};
+ if(authorityAwakened){
+  for(const [field,limit] of Object.entries(overloreLimits)){
+   const value=b.overlore?.[field]??'';
+   if(typeof value!=='string'||value.length>limit)throw Error('오버로어의 형식이나 길이를 확인해 주세요.');
+   overlore[field]=field==='title'?value.replace(/[\r\n]+/g,' '):value;
+  }
+ }
  const customizationCost=traitCost+statCost+mysticCost+magicCost;
  const storedThought=b.thoughtLimit??0,thoughtLimitBase=b.thoughtLimitBase??storedThought;
  const raceCost=raceThoughtCost(race);
@@ -534,7 +543,7 @@ export function normalizePlayer(raw={}) {
  if(typeof thoughtGiftReceived!=='boolean')throw Error('사고 한계 확장 기록을 확인해 주세요.');
  const thoughtLimit=Math.max(0,thoughtLimitBase+raceCost+customizationCost);
  if(race.primary)profile.race=raceDisplay(race);
- return {v:2,history:history.map(h=>({choice:h.choice})),build:{name:b.name,gender,profile,race,traitChoices,identityStats,mysticProposal,mysticSamples,magicRevealed:b.magicRevealed===true||authorityAwakened,authorityAwakened,activeMagicNodes,thoughtLimitBase,thoughtLimit,thoughtGiftReceived,stats:{...b.stats},completed:b.completed,cutscene:{scene:cut.scene,choices:{...cutChoices}}},bonds:list('bonds'),lore:list('lore'),events:list('events'),perks,collectibles};
+ return {v:2,history:history.map(h=>({choice:h.choice})),build:{name:b.name,gender,profile,race,traitChoices,identityStats,mysticProposal,mysticSamples,magicRevealed:b.magicRevealed===true||authorityAwakened,authorityAwakened,overlore,activeMagicNodes,thoughtLimitBase,thoughtLimit,thoughtGiftReceived,stats:{...b.stats},completed:b.completed,cutscene:{scene:cut.scene,choices:{...cutChoices}}},bonds:list('bonds'),lore:list('lore'),events:list('events'),perks,collectibles};
 }
 export function grantThoughtGift(raw){const next=normalizePlayer(raw);if(next.build.completed||next.build.thoughtGiftReceived||next.build.thoughtLimit<=thoughtLimitMaximum(next.build))throw Error('지금은 사고 한계를 확장할 수 없어요.');next.build.thoughtGiftReceived=true;return next}
 export function encodePlayer(p,raw){const s=normalizePlayer(raw),bytes=new TextEncoder().encode(JSON.stringify({...s,project:p.id}));let binary='';for(const b of bytes)binary+=String.fromCharCode(b);return 'GAL2.'+btoa(binary)}

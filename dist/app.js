@@ -1,4 +1,4 @@
-import {fresh,validate,replay,encode,decode,normalizePlayer,encodePlayer,decodePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,chooseBuildingGender,formatPlayerText,chooseBuildingBranch,normalizeProfile,raceTypes,raceDivisionDetails,allowsMultipleRaceDivisions,selectedRaceDivisionIds,raceDisplay,selectRace,thoughtLimitMaximum,THOUGHT_LIMIT_GIFT_BONUS,grantThoughtGift,identityTraits,identityTraitLevels,raceModifierThoughtCost,raceDivisionThoughtCost,identityStatDefinitions,IDENTITY_STAT_MIN,IDENTITY_STAT_MAX,IDENTITY_STAT_STEP_COST,MYSTIC_PROPOSAL_MAX_LENGTH,mysticSampleDefinitions,mysticThoughtCost,magicNodes,canUseMagic,canAwakenAuthority} from './engine.mjs';
+import {fresh,validate,replay,encode,decode,normalizePlayer,encodePlayer,decodePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,chooseBuildingGender,formatPlayerText,chooseBuildingBranch,normalizeProfile,raceTypes,raceDivisionDetails,allowsMultipleRaceDivisions,selectedRaceDivisionIds,raceDisplay,selectRace,thoughtLimitMaximum,THOUGHT_LIMIT_GIFT_BONUS,grantThoughtGift,identityTraits,identityTraitLevels,raceModifierThoughtCost,raceDivisionThoughtCost,identityStatDefinitions,IDENTITY_STAT_MIN,IDENTITY_STAT_MAX,IDENTITY_STAT_STEP_COST,MYSTIC_PROPOSAL_MAX_LENGTH,mysticSampleDefinitions,mysticThoughtCost,magicNodes,canUseMagic,canAwakenAuthority,overloreLimits} from './engine.mjs';
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>crypto.randomUUID(),clone=x=>JSON.parse(JSON.stringify(x));
 const displayText=value=>esc(formatPlayerText(value,save?.build));
 const APP_VERSION='0.1.0';
@@ -1301,6 +1301,11 @@ function syncMysticProposalButton(input){
 document.addEventListener('input',e=>{
  if(e.target.id==='mysticProposal')syncMysticProposalButton(e.target);
  if(e.target.dataset?.mysticSample)updateMysticSample(e.target);
+ const field=e.target.dataset?.overlore;
+ if((field==='title'||field==='effect')&&editableCustomization('authorization')&&save.build.authorityAwakened){
+  save.build.overlore[field]=e.target.value;
+  if(!put(playerSaveKey(),save))magicNotice('오버로어를 저장하지 못했습니다. 저장 공간을 확인해 주세요.');
+ }
 });
 function updateMysticSample(input){
  const id=input.dataset.mysticSample;
@@ -1689,7 +1694,7 @@ async function openMagicTree(){
   activate.disabled=enabled&&save.build.authorityAwakened&&!toggledNode(selectedNode.id).build.authorityAwakened;
   lock.hidden=!activate.disabled;
   lock.textContent=selectedNode.id==='magic'?'권능을 깨운 마법은 비활성화할 수 없습니다.':
-   '취소하면 제1·2위계 합계가 400 미만가 되어 권능을 유지할 수 없습니다.';
+   '취소하면 제1·2위계 합계가 400 미만이 되어 권능을 유지할 수 없습니다.';
  }
  syncNodes();
  activate.addEventListener('click',()=>{
@@ -1729,7 +1734,7 @@ async function openMagicTree(){
   gate.innerHTML=`
    <div class="authority-question">
     <h3 id="authorityQuestions"><span>정말, 그대는 정의할 수 있는가?</span><span>정말, 이해할 수 있는거야?</span></h3>
-    <p id="authorityWarning">${obscuredWord(2)} 각성을 확정하면 중앙 마법을 끌 수 없으며, 제1·2위계 합계를 400 미만로 낮출 수 없습니다.</p>
+    <p id="authorityWarning">${obscuredWord(2)} 각성을 확정하면 중앙 마법을 끌 수 없으며, 제1·2위계 합계를 400 미만으로 낮출 수 없습니다.</p>
     <div><button type="button" class="authority-yes">그렇다</button>
     <button type="button" class="authority-no" autofocus>다시 생각한다</button></div>
     <small role="alert"></small>
@@ -1869,6 +1874,16 @@ function authorizationTitle({id,rank,name}){
  const echo=id==='mystic'?titleEcho('ARCANICS'):id==='magic'?titleEcho('MAGIC'):'';
  return `<span class="authorization-rank">${rank}위계</span> <span class="authorization-title">${echo}${name}</span>`;
 }
+function overloreUI(){
+ const {title,effect}=save.build.overlore;
+ return `<section class="immortal-details immortal-appearing overlore" aria-labelledby="overlore-title">
+  <img class="immortal-symbol" src="assets/overlore.webp" alt="" width="72" height="72">
+  <h4 id="overlore-title"><span class="immortal-title-echo" aria-hidden="true">${geometricGlyphs('Overlore')}</span>오버로어</h4>
+  <p>존재와 신비. 당신이 가진 것을 이용해 불가해한 개념으로 승화시켰다. 당신이 이것을 각성했다는 것은 아르카디아의 인류도 점차 빠르게 이 힘을 알게 된다는 뜻이다.</p>
+  <label>제목<input type="text" data-overlore="title" maxlength="${overloreLimits.title}" value="${esc(title)}"></label>
+  <label>효과<textarea data-overlore="effect" rows="5" maxlength="${overloreLimits.effect}">${esc(effect)}</textarea></label>
+ </section>`;
+}
 function authorizationTierUI(tier){
   const {id,image}=tier;
   const noise='<i></i><i></i><i></i>';
@@ -1888,6 +1903,7 @@ function authorizationTierUI(tier){
     ${locked?`<span class="authorization-scramble authorization-emblem-noise">${noise}</span>`:''}
    </div>
    <h3 id="authorization-${id}">${title}</h3>
+   ${id==='authority'&&!locked?overloreUI():''}
    ${mystic?(save.build.mysticProposal.trim()?mysticProposalRecordUI():mysticProposalUI()):''}
   </section>`;
 }
