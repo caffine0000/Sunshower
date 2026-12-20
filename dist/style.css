@@ -3247,3 +3247,30 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  #authorityGate::before,#authorityGate.ascending::after{content:none}
  #authorityGate::before,#authorityGate *,#authorityGate *::before,#authorityGate *::after,#authorization-authority.magic-decoding{animation:none}
 }
+
+/* Special · Monad */
+.monad-editor{text-align:center;color:var(--ink)}
+.monad-editor h3{margin:0;font:700 23px 'Gowun Batang',serif}
+.monad-count{margin:12px 0 6px;color:var(--green);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.monad-editor p{margin:0 0 22px;word-break:keep-all}
+.monad-list{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.monad-list .monad-choice{
+ position:relative;isolation:isolate;overflow:hidden;display:grid;justify-items:center;align-content:start;gap:12px;
+ padding:26px 18px 20px;border-radius:8px;border:1px solid var(--line);color:var(--ink);
+ background:radial-gradient(ellipse at top,color-mix(in srgb,var(--amber) 15%,transparent),transparent 70%),color-mix(in srgb,var(--paper) 55%,transparent);
+}
+.monad-choice[data-id="futurist-nostalgia"]::before{
+ content:"";width:94px;height:53px;
+ background:radial-gradient(circle at 18% 28%,var(--green) 1px,transparent 2px),
+ radial-gradient(circle at 84% 48%,var(--amber) 1px,transparent 2px),
+ radial-gradient(circle at 50% 80%,var(--amber) 0 16px,transparent 17px),
+ radial-gradient(circle at 50% 80%,transparent 27px,var(--amber) 28px,transparent 29px),
+ linear-gradient(90deg,transparent,var(--green),transparent) center bottom/100% 1px no-repeat;
+ clip-path:polygon(0 0,100% 0,100% 80%,0 80%,0 85%,100% 85%,100% 89%,0 89%,0 96%,100% 96%,100% 100%,0 100%);
+}
+.monad-name{font:700 21px 'Gowun Batang',serif}
+.monad-description{max-width:36em;font:400 15px/1.85 'Gowun Batang',serif;word-break:keep-all}
+.monad-state{font-size:13px;color:var(--green);padding:6px 20px;border-block:1px solid var(--line)}
+.monad-choice[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 32px color-mix(in srgb,var(--green) 16%,transparent)}
+.monad-choice[aria-pressed=true] .monad-state{border-color:currentColor;font-weight:700}
+.monad-choice:focus-visible{outline:2px solid var(--green);outline-offset:3px}

@@ -14,6 +14,13 @@ export function normalizeProfile(raw={}){if(!raw||typeof raw!=='object'||Array.i
 
 export const THOUGHT_LIMIT_DEFAULT_MAX=600;
 export const MYSTIC_PROPOSAL_MAX_LENGTH=1000;
+export const MONAD_LIMIT=3;
+export const monadDefinitions=[
+ {id:'futurist-nostalgia',name:'미래주의자의 향수',description:'뒤를 돌아보지 않는다던 자들은 모두 거짓말쟁이다. 모든 꿈은 향수이다. 사용하면 가장 그리운 순간을 꿈으로 등장시키지만 약 7일동안 효과를 잃는다.'}
+];
+function knownMonads(ids){
+ return Array.isArray(ids)?[...new Set(ids.filter(id=>monadDefinitions.some(m=>m.id===id)))]:[];
+}
 export const overloreLimits={title:100,effect:5000};
 export const mysticSampleDefinitions=[
  {id:'trigger',name:'격발',levels:[
@@ -508,6 +515,8 @@ export function normalizePlayer(raw={}) {
  const list=key=>{const a=raw[key]??[];if(!Array.isArray(a)||a.length>10000||a.some(x=>typeof x!=='string'||x.length>300))throw Error('해금 데이터 형식을 확인해 주세요.');return [...new Set(a)]};
  const collectibles=list('collectibles'),profile=normalizeProfile(b.profile??{portrait:b.appearance?.portrait??'',height:b.appearance?.height??170});if(profile.collectible&&!collectibles.includes(profile.collectible))profile.collectible='';
  const race=normalizeRace(b.race??{primary:raceTypes.find(r=>r.name===profile.race)?.id||''});
+ const earnedMonads=knownMonads(b.earnedMonads);
+ const monads=knownMonads(b.monads).filter(id=>!earnedMonads.includes(id)).slice(0,MONAD_LIMIT);
  const traitChoices=normalizeIdentityTraits(b.traitChoices);
  const traitCost=identityTraits.reduce((total,{id,levels})=>total+levels[traitChoices[id]??'neutral'].cost,0);
  const identityStats=normalizeIdentityStats(b.identityStats);
@@ -544,7 +553,7 @@ export function normalizePlayer(raw={}) {
  if(typeof thoughtGiftReceived!=='boolean')throw Error('사고 한계 확장 기록을 확인해 주세요.');
  const thoughtLimit=Math.max(0,thoughtLimitBase+raceCost+customizationCost);
  if(race.primary)profile.race=raceDisplay(race);
- return {v:2,history:history.map(h=>({choice:h.choice})),build:{name:b.name,gender,profile,race,traitChoices,identityStats,mysticProposal,mysticSamples,magicRevealed:b.magicRevealed===true||authorityAwakened,authorityAwakened,overlore,activeMagicNodes,thoughtLimitBase,thoughtLimit,thoughtGiftReceived,stats:{...b.stats},completed:b.completed,cutscene:{scene:cut.scene,choices:{...cutChoices}}},bonds:list('bonds'),lore:list('lore'),events:list('events'),perks,collectibles};
+ return {v:2,history:history.map(h=>({choice:h.choice})),build:{name:b.name,gender,profile,race,traitChoices,identityStats,mysticProposal,mysticSamples,magicRevealed:b.magicRevealed===true||authorityAwakened,authorityAwakened,overlore,monads,earnedMonads,activeMagicNodes,thoughtLimitBase,thoughtLimit,thoughtGiftReceived,stats:{...b.stats},completed:b.completed,cutscene:{scene:cut.scene,choices:{...cutChoices}}},bonds:list('bonds'),lore:list('lore'),events:list('events'),perks,collectibles};
 }
 export function grantThoughtGift(raw){const next=normalizePlayer(raw);if(next.build.completed||next.build.thoughtGiftReceived||next.build.thoughtLimit<=thoughtLimitMaximum(next.build))throw Error('지금은 사고 한계를 확장할 수 없어요.');next.build.thoughtGiftReceived=true;return next}
 export function encodePlayer(p,raw){const s=normalizePlayer(raw),bytes=new TextEncoder().encode(JSON.stringify({...s,project:p.id}));let binary='';for(const b of bytes)binary+=String.fromCharCode(b);return 'GAL2.'+btoa(binary)}

@@ -1,4 +1,4 @@
-import {fresh,validate,replay,encode,decode,normalizePlayer,encodePlayer,decodePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,chooseBuildingGender,formatPlayerText,chooseBuildingBranch,normalizeProfile,raceTypes,raceDivisionDetails,allowsMultipleRaceDivisions,selectedRaceDivisionIds,raceDisplay,selectRace,thoughtLimitMaximum,THOUGHT_LIMIT_GIFT_BONUS,grantThoughtGift,identityTraits,identityTraitLevels,raceModifierThoughtCost,raceDivisionThoughtCost,identityStatDefinitions,IDENTITY_STAT_MIN,IDENTITY_STAT_MAX,IDENTITY_STAT_STEP_COST,MYSTIC_PROPOSAL_MAX_LENGTH,mysticSampleDefinitions,mysticThoughtCost,magicNodes,canUseMagic,canAwakenAuthority,overloreLimits} from './engine.mjs';
+import {fresh,validate,replay,encode,decode,normalizePlayer,encodePlayer,decodePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,chooseBuildingGender,formatPlayerText,chooseBuildingBranch,normalizeProfile,raceTypes,raceDivisionDetails,allowsMultipleRaceDivisions,selectedRaceDivisionIds,raceDisplay,selectRace,thoughtLimitMaximum,THOUGHT_LIMIT_GIFT_BONUS,grantThoughtGift,identityTraits,identityTraitLevels,raceModifierThoughtCost,raceDivisionThoughtCost,identityStatDefinitions,IDENTITY_STAT_MIN,IDENTITY_STAT_MAX,IDENTITY_STAT_STEP_COST,MYSTIC_PROPOSAL_MAX_LENGTH,mysticSampleDefinitions,mysticThoughtCost,magicNodes,canUseMagic,canAwakenAuthority,overloreLimits,monadDefinitions,MONAD_LIMIT} from './engine.mjs';
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>crypto.randomUUID(),clone=x=>JSON.parse(JSON.stringify(x));
 const displayText=value=>esc(formatPlayerText(value,save?.build));
 const APP_VERSION='0.1.0';
@@ -587,6 +587,7 @@ function cafeSternaTouchImpact(event){
  };
 }
 const inlineRippleActions=new Set([
+ 'toggle-monad',
  'race-primary','race-option','race-division','identity-trait','card-theme','display-collectible','set-theme'
 ]);
 const rippleChoiceActions=new Set([
@@ -648,6 +649,20 @@ function moveRippleHold(e){const hold=rippleHolds.get(e.pointerId);if(!hold)retu
 
 const actions={
  'open-magic':openMagicTree,
+ 'toggle-monad'(id){
+  if(!editableCustomization('privilege')||!monadDefinitions.some(m=>m.id===id))return;
+  const {monads,earnedMonads}=save.build;
+  if(earnedMonads.includes(id))return;
+  const selected=new Set(monads);
+  if(!selected.delete(id)){
+   if(selected.size>=MONAD_LIMIT)return;
+   selected.add(id);
+  }
+  const next={...save,build:{...save.build,monads:[...selected]}};
+  if(!put(playerSaveKey(),next))return magicNotice('모나드를 저장하지 못했습니다. 저장 공간을 확인해 주세요.');
+  save=next;
+  syncMonads();
+ },
  'toggle-overlore'(){
   if(!editableCustomization('authorization')||!save.build.authorityAwakened)return;
   const editor=$('.overlore-editor');
@@ -846,7 +861,7 @@ syncBgmPlayback();
 function buildSummary(){return `<div class="player-summary"><strong>${esc(save.build.name||'이름 미설정')}</strong><span class="status-pill">${save.build.completed?'빌딩 완료':'빌딩 진행 중'}</span>${save.build.gender?`<span class="profile-gender">${save.build.gender==='male'?'남성':'여성'}</span>`:''}</div><div class="stat-grid">${identityStatDefinitions.map(({id,name})=>{
  const {rank,label}=identityStatGrade(save.build.identityStats[id]);
  return `<div class="stat-tile"><span>${name}</span><b>${rank} · ${label}</b></div>`;
- }).join('')}${(project.stats||[]).map(d=>`<div class="stat-tile"><span>${displayText(d.name)}</span><b>${esc(save.build.stats[d.id]??d.initial)}</b></div>`).join('')||'<p class="hint">아직 설정된 스탯 항목이 없어요.</p>'}</div>${profileSummary()}`}
+ }).join('')}${(project.stats||[]).map(d=>`<div class="stat-tile"><span>${displayText(d.name)}</span><b>${esc(save.build.stats[d.id]??d.initial)}</b></div>`).join('')||'<p class="hint">아직 설정된 스탯 항목이 없어요.</p>'}</div>${monadSummary()}${profileSummary()}`}
 function loreResults(){const items=(project.lore||[]).filter(i=>save.lore.includes(i.id)&&(!loreQuery||formatPlayerText(i.title+' '+i.body+' '+(i.category||''),save.build).toLowerCase().includes(loreQuery.toLowerCase())));return items.length?items.map(i=>`<article class="info-card"><small>${displayText(i.category||'설정')}</small><h3>${displayText(i.title)}</h3><p class="prose">${displayText(i.body||'')}</p></article>`).join(''):'<div class="empty">'+(loreQuery?'검색 결과가 없어요.':'해금한 정보가 아직 없어요. 스토리에서 발견한 설정이 여기에 모여요.')+'</div>'}
 function renderLoreResults(){const el=$('#loreResults');if(el)el.innerHTML=loreResults()}
 function playerUI(state){const tabs=investigatorTabs.map(tab=>[tab.id,tab.label]);let content='';
@@ -1931,7 +1946,35 @@ function authorizationTierUI(tier){
 function authorizationEditorUI(){
  return `<div class="authorization-tiers">${authorizationTiers.map(authorizationTierUI).join('')}</div>`;
 }
-function customizationPopup(id,revealImmortal=false){const category=customCategories.find(item=>item.id===id);if(!category)return;const content={profile:profileEditorUI,race:()=>raceEditorUI(revealImmortal),identity:identityEditorUI,authorization:authorizationEditorUI};modal(`<div class="custom-popup-heading"><div><span class="custom-popup-english" role="img" aria-label="${category.english}">${geometricGlyphs(category.english).replace('<svg ','<svg preserveAspectRatio="xMinYMid" ')}</span><h2>${category.name}</h2></div><button type="button" class="quiet" data-action="close" aria-label="${category.name} 선택 창 닫기">✕</button></div><div class="custom-popup-options">${content[id]?.()??'<p>세부 항목은 아직 준비되지 않았습니다.</p>'}</div>${buildingPointsUI('popup')}`);$('#modal').classList.add('customization-dialog');$('#modal').setAttribute('aria-label',category.name+' 선택')}
+function monadEditorUI(){
+ return `<section class="monad-editor" aria-labelledby="monad-title">
+  <h3 id="monad-title" class="authorization-title">${titleEcho('Monad')}모나드</h3>
+  <div class="monad-count" role="status"></div>
+  <p>인적 정보를 확정하면 선택한 모나드가 고정됩니다.<br>이후 플레이로 얻은 포인트로 추가 습득할 수 있습니다.</p>
+  <div class="monad-list">${monadDefinitions.map(({id,name,description})=>`
+   <button type="button" class="monad-choice" data-action="toggle-monad" data-id="${id}">
+    <span class="monad-name">${esc(name)}</span>
+    <span class="monad-description">${esc(description)}</span>
+    <span class="monad-state"></span>
+   </button>`).join('')}</div>
+ </section>`;
+}
+function syncMonads(){
+ const {monads,earnedMonads}=save.build;
+ const editor=$('.monad-editor');
+ editor.querySelector('.monad-count').textContent=`기본 선택  ${monads.length} / ${MONAD_LIMIT}`;
+ for(const button of editor.querySelectorAll('.monad-choice')){
+  const id=button.dataset.id,earned=earnedMonads.includes(id),selected=monads.includes(id);
+  button.disabled=earned||(!selected&&monads.length>=MONAD_LIMIT);
+  button.setAttribute('aria-pressed',String(selected||earned));
+  button.querySelector('.monad-state').textContent=earned?'추가 습득':selected?'선택됨 ✓':button.disabled?'선택 한도 도달':'선택';
+ }
+}
+function monadSummary(){
+ const ids=[...save.build.monads,...save.build.earnedMonads];
+ return ids.length?`<p class="monad-summary">모나드 · ${monadDefinitions.filter(m=>ids.includes(m.id)).map(m=>esc(m.name)).join(' · ')}</p>`:'';
+}
+function customizationPopup(id,revealImmortal=false){const category=customCategories.find(item=>item.id===id);if(!category)return;const content={profile:profileEditorUI,race:()=>raceEditorUI(revealImmortal),identity:identityEditorUI,authorization:authorizationEditorUI,privilege:monadEditorUI};modal(`<div class="custom-popup-heading"><div><span class="custom-popup-english" role="img" aria-label="${category.english}">${geometricGlyphs(category.english).replace('<svg ','<svg preserveAspectRatio="xMinYMid" ')}</span><h2>${category.name}</h2></div><button type="button" class="quiet" data-action="close" aria-label="${category.name} 선택 창 닫기">✕</button></div><div class="custom-popup-options">${content[id]?.()??'<p>세부 항목은 아직 준비되지 않았습니다.</p>'}</div>${buildingPointsUI('popup')}`);if(id==='privilege')syncMonads();$('#modal').classList.add('customization-dialog');$('#modal').setAttribute('aria-label',category.name+' 선택')}
 function customizationUI(){return `<article class="customization-hub"><div class="cutscene-top"><span>SHAPE / SOLIPISIS</span></div><div class="customization-heading"><p class="cutscene-speaker">${displayText(save.build.name)}</p><h1>커스터마이징</h1></div><div class="custom-category-grid" role="group" aria-label="커스터마이징 종류">${customCategories.map(item=>`<button type="button" class="custom-category ${item.id==='profile'?'custom-profile-wide':''}" data-action="custom-section" data-id="${item.id}" aria-haspopup="dialog" aria-controls="modal"><span class="custom-category-mark" aria-hidden="true">◇</span><strong>${item.name}</strong><span class="custom-category-english" role="img" aria-label="${item.english}">${geometricGlyphs(item.english)}</span></button>`).join('')}</div><div class="customization-footer"><button class="quiet" data-action="build-back">← 이전 장면</button><button class="primary" data-action="build-next">프로필 작성 계속 <span aria-hidden="true">→</span></button></div></article>`}
 function buildingUI(){if(save.build.completed)return `<div class="tab-heading"><span class="eyebrow">PERSONNEL FILE</span><h1>수사관의 인적 정보</h1><p>확정한 프로필을 살펴봅니다.</p></div>${buildSummary()}<p class="thought-limit-archived">${thoughtUsageLabel}: ${save.build.thoughtLimit}/${thoughtMaximumUI()}</p><div class="profile-actions"><button data-action="build-reopen">인적 정보 다시 작성</button><button class="primary" data-action="player-tab" data-id="story">진술 내용으로 →</button></div>`;
  const {stages,index,stage}=buildingPosition(project,save.build),icon=investigatorTabs.find(tab=>tab.id==='building').icon;
