@@ -16,7 +16,7 @@ export const THOUGHT_LIMIT_DEFAULT_MAX=600;
 export const MYSTIC_PROPOSAL_MAX_LENGTH=1000;
 export const MONAD_LIMIT=3;
 export const monadDefinitions=[
- {id:'futurist-nostalgia',name:'미래주의자의 향수',description:'뒤를 돌아보지 않는다던 자들은 모두 거짓말쟁이다. 모든 꿈은 향수이다. 사용하면 가장 그리운 순간을 꿈으로 등장시키지만 약 7일동안 효과를 잃는다.'}
+ {id:'futurist-nostalgia',name:'미래주의자의 향수',description:'뒤를 돌아보지 않는다던 자들은 모두 거짓말쟁이다. 모든 꿈은 향수이다.\n사용하면 가장 그리운 순간을 꿈으로 등장시키지만 약 7일동안 효과를 잃는다.'}
 ];
 function knownMonads(ids){
  return Array.isArray(ids)?[...new Set(ids.filter(id=>monadDefinitions.some(m=>m.id===id)))]:[];
