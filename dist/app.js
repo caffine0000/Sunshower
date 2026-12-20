@@ -648,6 +648,17 @@ function moveRippleHold(e){const hold=rippleHolds.get(e.pointerId);if(!hold)retu
 
 const actions={
  'open-magic':openMagicTree,
+ 'toggle-overlore'(){
+  if(!editableCustomization('authorization')||!save.build.authorityAwakened)return;
+  const editor=$('.overlore-editor');
+  const current=save.build.overlore;
+  if(!editor||(!current.defined&&!overloreReady(current)))return;
+  const next={...save,build:{...save.build,overlore:{...current,defined:!current.defined}}};
+  if(!put(playerSaveKey(),next))return magicNotice('오버로어를 저장하지 못했습니다. 저장 공간을 확인해 주세요.');
+  save=next;
+  editor.innerHTML=overloreEditorUI();
+  editor.querySelector(current.defined?'input':'button').focus({preventScroll:true});
+ },
  'confirm-mystic-proposal'(){finishMysticProposal(true)},
  'cancel-mystic-proposal'(){finishMysticProposal(false)},
  'reset-site-data'(){resetCurrentSiteData()},
@@ -1302,8 +1313,9 @@ document.addEventListener('input',e=>{
  if(e.target.id==='mysticProposal')syncMysticProposalButton(e.target);
  if(e.target.dataset?.mysticSample)updateMysticSample(e.target);
  const field=e.target.dataset?.overlore;
- if((field==='title'||field==='effect')&&editableCustomization('authorization')&&save.build.authorityAwakened){
+ if((field==='title'||field==='effect')&&editableCustomization('authorization')&&save.build.authorityAwakened&&!save.build.overlore.defined){
   save.build.overlore[field]=e.target.value;
+  $('.overlore-editor button').disabled=!overloreReady(save.build.overlore);
   if(!put(playerSaveKey(),save))magicNotice('오버로어를 저장하지 못했습니다. 저장 공간을 확인해 주세요.');
  }
 });
@@ -1874,15 +1886,24 @@ function authorizationTitle({id,rank,name}){
  const echo=id==='mystic'?titleEcho('ARCANICS'):id==='magic'?titleEcho('MAGIC'):'';
  return `<span class="authorization-rank">${rank}위계</span> <span class="authorization-title">${echo}${name}</span>`;
 }
+function overloreReady({title,effect}){
+ return !!title.trim()&&!!effect.trim();
+}
+function overloreEditorUI(){
+ const {title,effect,defined}=save.build.overlore;
+ const content=defined?`<strong>${esc(title)}</strong><p>${esc(effect)}</p>`:`
+  <label>명칭<input type="text" data-overlore="title" maxlength="${overloreLimits.title}" value="${esc(title)}"></label>
+  <label>묘사<textarea data-overlore="effect" rows="5" maxlength="${overloreLimits.effect}">${esc(effect)}</textarea></label>
+  `;
+ return `${content}<button type="button" data-action="toggle-overlore" ${overloreReady(save.build.overlore)?'':'disabled'}>${defined?'재정의':'정의'}</button>`;
+}
 function overloreUI(){
- const {title,effect}=save.build.overlore;
  return `<section class="immortal-details immortal-appearing overlore" aria-labelledby="overlore-title">
-  <img class="immortal-symbol" src="assets/overlore.webp" alt="" width="72" height="72">
+  <div class="overlore-aura"><img class="immortal-symbol" src="assets/overlore.webp" alt="" width="108" height="108"></div>
   <h4 id="overlore-title"><span class="immortal-title-echo" aria-hidden="true">${geometricGlyphs('Overlore')}</span>오버로어</h4>
   <p>존재와 신비. 당신이 가진 것을 이용해 불가해한 개념으로 승화시켰다. 당신이 이것을 각성했다는 것은 아르카디아의 인류도 점차 빠르게 이 힘을 알게 된다는 뜻이다.</p>
-  <label>제목<input type="text" data-overlore="title" maxlength="${overloreLimits.title}" value="${esc(title)}"></label>
-  <label>효과<textarea data-overlore="effect" rows="5" maxlength="${overloreLimits.effect}">${esc(effect)}</textarea></label>
- </section>`;
+  <div class="overlore-editor">${overloreEditorUI()}</div>
+  </section>`;
 }
 function authorizationTierUI(tier){
   const {id,image}=tier;

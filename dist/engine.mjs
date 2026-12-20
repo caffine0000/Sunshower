@@ -530,6 +530,7 @@ export function normalizePlayer(raw={}) {
    overlore[field]=field==='title'?value.replace(/[\r\n]+/g,' '):value;
   }
  }
+ overlore.defined=b.overlore?.defined===true&&!!overlore.title.trim()&&!!overlore.effect.trim();
  const customizationCost=traitCost+statCost+mysticCost+magicCost;
  const storedThought=b.thoughtLimit??0,thoughtLimitBase=b.thoughtLimitBase??storedThought;
  const raceCost=raceThoughtCost(race);

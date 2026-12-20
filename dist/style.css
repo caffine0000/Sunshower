@@ -1877,6 +1877,30 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 }
 .overlore.immortal-details::before{inset:24% 0 -30%}
 .overlore p{margin:0 0 6px;font:14px/1.8 'Gowun Batang',serif;word-break:keep-all;overflow-wrap:anywhere}
+.overlore-aura{position:relative;isolation:isolate;margin:8px 0}
+.overlore-aura .immortal-symbol{width:108px;height:108px}
+.overlore-aura::before,.overlore-aura::after{
+ content:"";position:absolute;inset:-14%;border-radius:50%;z-index:-1;pointer-events:none;
+ background:conic-gradient(from 15deg,#ffe16a,transparent 26%,#be7aff 49%,transparent 78%,#ffe16a);
+ filter:blur(12px);opacity:.75;
+}
+.overlore-aura::after{
+ inset:-6%;filter:blur(2px);mask:radial-gradient(transparent 57%,black 65%,transparent 71%);
+}
+@media(prefers-reduced-motion:no-preference){
+ .overlore-aura::before{animation:authority-orbit 10s linear infinite}
+ .overlore-aura::after{animation:authority-orbit 6s linear infinite reverse}
+}
+.overlore-editor{display:grid;justify-items:center;width:100%;min-width:0;gap:8px}
+.overlore-editor strong{font:700 21px/1.5 'Gowun Batang',serif;overflow-wrap:anywhere}
+.overlore-editor p{white-space:pre-wrap;max-width:100%;font-size:16px}
+.overlore-editor button{
+ width:min(100%,180px);margin-top:5px;padding:10px;border:1px solid transparent;border-radius:6px;
+ background:linear-gradient(115deg,#392d48,#241c38) padding-box,linear-gradient(115deg,#ffe17d,#bc86ff) border-box;
+ color:#fff4db;font:700 16px 'Gowun Batang',serif;letter-spacing:.14em;
+}
+.overlore-editor button:disabled{cursor:not-allowed;opacity:.55}
+.overlore-editor button:enabled:is(:hover,:focus-visible){box-shadow:-4px 0 14px #ffda6850,4px 0 14px #b878ff60}
 .overlore label{display:grid;gap:6px;width:100%;min-width:0;margin:4px 0;color:var(--ink);font:700 15px 'Gowun Batang',serif}
 .overlore :is(input,textarea){
  width:100%;min-width:0;margin:0;padding:8px;border:1px solid var(--line);border-radius:5px;
