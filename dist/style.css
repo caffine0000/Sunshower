@@ -3278,34 +3278,47 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 /* Birth after end */
 :root{--birthday-art:url('assets/birth-after-end.webp')}
 :root[data-theme="birth-after-end"]{
- --paper:#20162f;--ink:#fffaff;--muted:#e1d4f0;--green:#e3c4ff;--mint:#563d78;--amber:#ffdda5;--line:#edd5ff59;
- --theme-accent:#dfb1ff;--settings-bg:#281938;--menu-symbol-shadow:#c797ff82;--menu-symbol-active-shadow:#f3ceff9c;
- --choice-cost-bg:#38244d;--choice-cost-ink:#fff3ff;--choice-cost-edge:#d6b2ef8f;--identity-stat-rank:#ecd5ff;
+ --paper:#fff;--ink:#231931;--muted:#594b6d;--green:#633492;--mint:#eee6fb;--amber:#8c5cb5;--line:#6742894d;
+ --theme-accent:#7942a6;--settings-bg:#fff;--menu-symbol-invert:1;--menu-symbol-shadow:#5a3a7033;
+ --choice-cost-bg:#faf6ff;--choice-cost-ink:#4f2768;--choice-cost-edge:#9e71bf8f;--identity-stat-rank:#653191;
  --selection-ripple:#dbadff;--selection-ripple-edge:#9851e9;
- --race-trait-surface:#34204be8;--race-trait-edge:#dfbeff73;--race-trait-caption:#e0cbff;
- --race-trait-special-surface:linear-gradient(125deg,#59406a,#4a2f59);--race-trait-special-edge:#ffd5acaa;--race-trait-special-label:#ffdda5;
- --birthday-panel:linear-gradient(130deg,#341e4bd9,#150d24e8);
+ --race-trait-surface:#fff;--race-trait-edge:#78519a66;--race-trait-caption:#58366f;
+ --race-trait-special-surface:linear-gradient(125deg,#eee2ff,#f7edff);--race-trait-special-edge:#7947aa;--race-trait-special-label:#691d94;
+ --birthday-panel:linear-gradient(130deg,#fffffffa,#faf8ffed);--birthday-tile:#ffffffdc;
+ --birthday-action:#fff;--birthday-label:#381952;--birthday-accent:#b88bf6;
+ --birthday-stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='233' height='158' viewBox='0 0 233 158'%3E%3Cpath fill='%23b087e3' opacity='.19' d='M22 10Q23 20 30 21Q23 22 22 32Q21 22 14 21Q21 20 22 10M198 86Q199 99 208 100Q199 101 198 114Q197 101 188 100Q197 99 198 86M175 112l1 5 4 1-4 1-1 5-1-5-4-1 4-1zM83 126l1 6 5 1-5 1-1 6-1-6-5-1 5-1z'/%3E%3C/svg%3E");
 }
 :root[data-theme="birth-after-end"]:has(#app .birthday-scene [aria-pressed=false]){
- --paper:#110d19;--mint:#362445;--birthday-panel:linear-gradient(125deg,#1d1127e3,#09070fee);
+ --paper:#070609;--ink:#fffbff;--muted:#d3c9df;--green:#e2baff;--mint:#251935;--amber:#dec4ff;--line:#e2caff55;
+ --theme-accent:#d1a7ff;--settings-bg:#09080c;--menu-symbol-invert:0;
+ --choice-cost-bg:#15101e;--choice-cost-ink:#faeeff;--identity-stat-rank:#e8d5ff;
+ --race-trait-surface:#100d16;--race-trait-caption:#ded0ed;--race-trait-special-surface:#251735;--race-trait-special-label:#deb7ff;
+ --birthday-panel:linear-gradient(125deg,#100c16f7,#020204f5);--birthday-tile:#08070cde;--birthday-action:#09080e;--birthday-label:#f1ddff;
 }
 [data-theme="birth-after-end"] #app{isolation:isolate}
-.birthday-world{background:#25133b}
+.birthday-world{background:#20152b;transition:background-color 1s}
 .birthday-scene{
  position:absolute;width:max(100vw,177.684dvh);aspect-ratio:1672/941;top:67%;left:50%;translate:-50% -67%;
 }
-.birthday-art{position:absolute;inset:0;background:var(--birthday-art) center/100% 100%;transition:filter 1.1s}
+.birthday-art{position:absolute;inset:0;background:var(--birthday-art) center/100% 100%;isolation:isolate}
 .birthday-art::after{
  content:"";position:absolute;inset:0;background:linear-gradient(90deg,#140920e0,#29134c80 28%,transparent 52%),
  linear-gradient(0deg,#1e0a3d85,transparent 23%,transparent 82%,#34155355);
 }
-.birthday-world:has([aria-pressed=false]) .birthday-art{filter:brightness(.34) saturate(.78) hue-rotate(-17deg)}
-.birthday-world:has([aria-pressed=false]){background:#0d0716}
+.birthday-art::before{
+ content:"";position:absolute;inset:0;z-index:1;opacity:0;transition:opacity 1.1s ease-in-out;
+ background:radial-gradient(ellipse 11% 20% at 50.4% 66%,#170c2522 29%,#14092066 53%,#08050fc9 76%,#030207fa 100%);
+}
+.birthday-world:has([aria-pressed=false]) .birthday-art::before{opacity:1}
+.birthday-world:has([aria-pressed=false]){background:#030207}
+.birthday-confetti{transition:opacity 1s}
+.birthday-world:has([aria-pressed=false]) .birthday-confetti{opacity:.13}
 .birthday-scene button{
  position:absolute;left:42.5%;top:49.8%;width:15.8%;height:28%;border:0;background:none;box-shadow:none;
  padding:0;pointer-events:auto;border-radius:30%;touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;appearance:none;user-select:none;-webkit-user-select:none;
 }
-.birthday-scene button:hover,.birthday-scene button:active{background:none;box-shadow:none;transform:none}
+.birthday-scene button:is(:hover,:active,:focus,[aria-pressed]){background:none;box-shadow:none;transform:none}
 .birthday-scene button:focus-visible{outline:2px dashed #fff0c6;outline-offset:3px}
 .birthday-scene button i{
  position:absolute;top:10%;left:49.5%;width:5.6%;height:11%;translate:-50% -50%;
@@ -3330,30 +3343,28 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  100%{transform:translate(-3vw,106dvh) rotate(520deg) rotateY(780deg);opacity:0}
 }
 .birthday-touch i{position:absolute;width:10px;height:16px;border-radius:85% 10% 85% 35%;
- background:linear-gradient(140deg,#f5deff,#ba79fc 48%,#7328ba);box-shadow:0 0 6px #e4baff88;
+ background:#c584ff;box-shadow:0 0 5px #ce88ff,0 0 13px #b44affaa;
  animation:birthday-petal 1.08s var(--delay) ease-out both}
 .birthday-touch i:nth-child(3n){background:#fff9ff;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 60%,50% 100%,39% 60%,0 50%,39% 39%);animation-duration:.74s}
 @keyframes birthday-petal{
- 0%{opacity:0;transform:scale(.2)}
- 16%{opacity:1}
- 47%{transform:translate(var(--x),var(--y)) rotate(var(--turn));filter:brightness(1.55)}
- 64%{opacity:.78}
- 100%{transform:translate(calc(var(--x) + 14px),calc(var(--y) + 45px)) rotate(calc(var(--turn) + 98deg)) scale(.4);opacity:0}
+ 0%{opacity:0;transform:scale(.3)}
+ 15%{opacity:1}
+ 45%,100%{transform:translate(var(--x),var(--y)) rotate(var(--turn))}
+ 45%{opacity:.95}
+ 100%{opacity:0}
 }
 [data-theme="birth-after-end"] .start-screen{pointer-events:none}
 [data-theme="birth-after-end"] .start-screen button{pointer-events:auto}
-[data-theme="birth-after-end"] .start-card{width:min(40vw,490px);padding:10px 0 10px 2vw;text-shadow:0 2px 8px #210731}
-[data-theme="birth-after-end"] .title-rule{background:linear-gradient(90deg,#fff,#d3a2ff,transparent);width:118px;margin-bottom:14px}
+[data-theme="birth-after-end"] .title-rule{background:linear-gradient(90deg,#fff,#d3a2ff,transparent);width:118px}
 [data-theme="birth-after-end"] :is(.start-description,.start-import,.continue-note,.start-kicker,.start-top,.start-bottom,.window-caption){color:#fff8ff;text-shadow:0 1px 5px #190c2e,0 0 12px #1f0a33}
-[data-theme="birth-after-end"] .start-description{margin:10px 0 18px}
 [data-theme="birth-after-end"] .start-title img{filter:drop-shadow(0 2px 14px #281946)}
 [data-theme="birth-after-end"] :is(.start-button,.player .primary,dialog .primary){
- background:linear-gradient(110deg,#fffaff,#e5d0ff);color:#351354;border:1px solid #fff7ff;box-shadow:0 5px 20px #321a4938}
-[data-theme="birth-after-end"] .start-button span:last-child{color:#60309b}
+ background:var(--birthday-stars),var(--birthday-action);color:var(--birthday-label);border:1px solid var(--birthday-accent);box-shadow:0 5px 20px #321a4938}
+[data-theme="birth-after-end"] .start-button span:last-child{color:var(--green)}
 [data-theme="birth-after-end"] :is(dialog,.game-header,.customization-dialog .custom-popup-heading,.player-panel,.player-panel.cutscene-panel,.player .story,.settings-toggle){
- background:var(--birthday-panel);border-color:var(--line);color:var(--ink)}
+ background:var(--birthday-stars),var(--birthday-panel);border-color:var(--line);color:var(--ink)}
 [data-theme="birth-after-end"] :is(.race-choice,.race-modifiers button,.race-division-options button,.custom-category,.identity-stat,.player .choice,.transfer-section,.player .data-code,.player .field input){
- background:#281a3ccc;border-color:var(--line);color:var(--ink)}
+ background:var(--birthday-stars),var(--birthday-tile);border-color:var(--line);color:var(--ink)}
 [data-theme="birth-after-end"] .game-footer{margin-top:48dvh;pointer-events:none;color:#f4e7ff}
 .theme-namecard[data-preview="birth-after-end"]{color:#fffaff;border-color:#dcbfff99}
 .theme-namecard[data-preview="birth-after-end"] .theme-card-city{
@@ -3363,25 +3374,30 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 .theme-namecard[data-preview="birth-after-end"] .theme-card-status{color:#fff;background:#34204cef;border-color:#f1d4ff99}
 @media(max-aspect-ratio:11/10),(max-width:650px) and (orientation:portrait){
  .birthday-scene{width:118dvh;top:auto;bottom:-4dvh;translate:-50% 0}
+ .birthday-world:has(~ .start-screen) .birthday-scene{width:108dvh;bottom:-12.5dvh}
  .birthday-art{mask-image:linear-gradient(transparent,#000 19%)}
  .birthday-art::after{background:linear-gradient(#260f49a6,transparent 47%,transparent 77%,#1809299c)}
- [data-theme="birth-after-end"] .start-card{width:100%;margin:1svh auto 0;text-align:center;padding:0}
- [data-theme="birth-after-end"] .start-title img{width:min(51vw,23svh);margin:auto}
- [data-theme="birth-after-end"] :is(.start-kicker,.title-rule,.start-bottom,.window-caption){display:none}
- [data-theme="birth-after-end"] .start-description{margin:0 0 8px}
- [data-theme="birth-after-end"] .start-card button{margin:auto}
- [data-theme="birth-after-end"] .start-import{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){
  .birthday-confetti i,.birthday-scene button i{animation:none}
- .birthday-art,.birthday-scene button i{transition:none}
+ .birthday-art::before,.birthday-scene button i,.birthday-world,.birthday-confetti{transition:none}
 }
-@media(orientation:landscape) and (max-height:600px){
- [data-theme="birth-after-end"] .start-screen{padding:8px 4vw;justify-content:center}
- [data-theme="birth-after-end"] :is(.rune-ornament,.start-top,.start-bottom,.title-rule,.start-kicker,.window-caption){display:none}
- [data-theme="birth-after-end"] .start-card{padding:0;margin:0;width:36vw}
- [data-theme="birth-after-end"] .start-title img{width:min(36vw,45svh)}
- [data-theme="birth-after-end"] .start-description{margin:0 0 6px;font-size:12px}
- [data-theme="birth-after-end"] .start-button{min-width:0;width:100%;padding:11px;gap:6px}
- [data-theme="birth-after-end"] .start-import{padding:10px 0;gap:6px}
+[data-theme="birth-after-end"] :is(.menu-toggle,.home-button,.drawer-nav>button,.player .stat-tile,.player .info-card,.player .progress-grid div,.player .field textarea,.cutscene-top,.cutscene-field input,.player button.quiet,.settings-reset-button){
+ background:var(--birthday-tile);color:var(--ink);border-color:var(--line)
 }
+[data-theme="birth-after-end"] :is(.wordmark,.tab-heading h1,.cutscene-body h1,.cutscene-prose .narrative-emphasis,.customization-heading h1,.navigation-dialog h2,.drawer-nav .nav-title,.race-trait-card h4,.custom-popup-heading h2,.profile-fixed-field strong,.settings-heading h2,.settings-section h3,.transfer-section h3,.settings-toggle,.player .field){
+ color:var(--ink)
+}
+[data-theme="birth-after-end"] :is(.wordmark small,.tab-heading p,.cutscene-prose,.cutscene-speaker,.navigation-dialog .suitcase-subtitle,.drawer-nav .nav-quotation,.drawer-nav .nav-arrow,.race-description,.race-trait-card p,.race-division>p,.race-division-options small:not(.choice-thought-cost),.race-modifiers button span,.hint,.chapter,.prose,.choose-label,.choice small,.storyfooter,.progress-grid span,.cutscene-draft,.name-entry-hint,.profile-gender,.gender-choice-description,.custom-popup-options p:not(.idcard-intro),.nav-num){
+ color:var(--muted)
+}
+[data-theme="birth-after-end"] :is(.custom-category-mark,.custom-category-english,.race-introduction-echo,.race-modifier-echo){color:var(--green)}
+[data-theme="birth-after-end"] :is(.thought-limit-page,.thought-limit-popup){--meter-base:var(--paper)}
+[data-theme="birth-after-end"] :is(.race-modifiers,.race-division-options) button[aria-pressed=true]{background:var(--mint);border-color:var(--green)}
+[data-theme="birth-after-end"] .birthday-world::after{content:"";position:absolute;inset:0;background:var(--birthday-stars);opacity:.55}
+[data-theme="birth-after-end"] .menu-toggle span{background:var(--ink)}
+[data-theme="birth-after-end"] :is(.player,.customization-dialog) :is(input,textarea)::placeholder{color:var(--muted);opacity:.85}
+[data-theme="birth-after-end"] :is(.settings-heading button,.custom-popup-heading button,.drawer-top button,.navigation-dialog .suitcase-subtitle,.credits-section dt,.credits-section details,.wordmark small,.player .field,.customization-heading .cutscene-speaker,.race-division-options small:not(.choice-thought-cost)){color:var(--muted)}
+[data-theme="birth-after-end"] :is(.player .transfer-section button,.player .profile-actions button,.drawer-nav>button.active){color:var(--green);border-color:var(--line);background:var(--mint)}
+[data-theme="birth-after-end"] .player :is(.data-code,.transfer-section .field input){background:var(--birthday-tile);color:var(--ink)}
+[data-theme="birth-after-end"] .settings-dialog :is(.credit-title,.credit-title small,.settings-heading .eyebrow,.settings-section>p){color:var(--ink)}

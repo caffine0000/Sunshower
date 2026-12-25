@@ -301,8 +301,8 @@ function birthdayWeather(){
 function birthdayTouchImpact(event){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const petals=Array.from({length:18},(_,i)=>{
-  const angle=(i+Math.random())*Math.PI/9,r=28+Math.random()*62;
-  return `<i style="--x:${Math.cos(angle)*r}px;--y:${Math.sin(angle)*r-26}px;--turn:${Math.random()*480-240}deg;--delay:${Math.random()*110}ms"></i>`;
+  const angle=(i+Math.random())*Math.PI/9,r=14+Math.random()*43;
+  return `<i style="--x:${Math.cos(angle)*r}px;--y:${Math.sin(angle)*r}px;--turn:${Math.random()*480-240}deg;--delay:${Math.random()*110}ms"></i>`;
  }).join('');
  appendTouchImpact(...touchImpactOrigin(event),'birthday-touch',petals,1250);
 }
