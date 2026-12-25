@@ -26,6 +26,9 @@ function toast(t){$('#toast').textContent=formatPlayerText(t,save?.build);$('#to
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{storageOK=false;toast('브라우저 저장 공간이 부족해요. 파일이나 세이브 코드로 보관해 주세요.');return false}}
 function loadSave(){try{save=JSON.parse(localStorage.getItem(playerSaveKey()))||fresh();const r=replay(project,save);save={...normalizePlayer(save),history:r.history};if(r.warning)toast(r.warning)}catch{save=normalizePlayer()}}loadSave();save=normalizePlayer(save);
 const settingsKey=storagePrefix+'sunshower.preferences.v1';
+const perkCatalog=()=>[{code:'MagiAca3rd',id:'birth-after-end',name:'끝 이후의 탄생일'},...(project.perkCodes||[])];
+const birthdayTrack={title:'Magic is Real',src:'assets/magic-is-real.m4a',themeId:'birth-after-end',source:'슈테른블뤼헨'};
+let candlesLit=true;
 const defaultBgm={
  title:'Sunshower',
  src:'assets/sunshower-bgm.m4a',
@@ -88,8 +91,13 @@ const themeChoices=[{id:'rain',name:'수사관 사무실의 유리창',englishNa
  unlock:player=>player.events.includes('cafe-sterna-visit'),
  presentation:{
   symbolTone:'white',background:cafeSternaWeather,touch:cafeSternaTouchImpact,transition:prismTransition,
-  bgm:{title:'Magic is Real',src:'assets/magic-is-real.m4a'}
+  bgm:birthdayTrack
  }
+},{
+ id:'birth-after-end',name:'끝 이후의 탄생일',englishName:'Birth after end',
+ unlockLabel:'선택의 끝 이후의 12월 25일을 기념하며',note:'',preview:'birth-after-end',
+ unlock:player=>player.perks.includes('birth-after-end'),
+ presentation:{symbolTone:'white',background:birthdayWeather,touch:birthdayTouchImpact,transition:prismTransition,bgm:birthdayTrack}
 }];
 function characterBondComplete(player,work,id,name){
  const bonds=Array.isArray(work.bonds)?work.bonds:[];
@@ -198,7 +206,7 @@ function themeNamecard(theme){const selected=preferences.theme===theme.id,unlock
 function bgmSettingsUI(){
  if(!bgmAudio)return '';
  const track=themeBgm(),duration=bgmDuration(),elapsed=Math.min(bgmAudio.currentTime,duration);
- const themeName=themeChoices.find(theme=>theme.id===track.themeId)?.name;
+ const themeName=track.source??themeChoices.find(theme=>theme.id===track.themeId)?.name;
  return `<section class="settings-section bgm-section"><h3>배경음악</h3>
   <div class="bgm-player" data-bgm-theme="${esc(track.themeId)}">
    <div class="bgm-player-track">
@@ -277,6 +285,27 @@ const cafeStaffArtwork=Array.from({length:56},(_,index)=>
 );
 const cafeStaffSeen=new Set();
 let cafeStaffOrder;
+function birthdayWeather(){
+ const confetti=Array.from({length:44},(_,i)=>
+  `<i style="left:${Math.random()*100}%;--fall:${8+Math.random()*10}s;--delay:-${Math.random()*18}s;--drift:${Math.random()*22-11}vw;--size:${4+i%6}px"></i>`
+ ).join('');
+ return `<div class="weather-world birthday-world">
+  <div class="birthday-scene"><div class="birthday-art"></div>
+   <button type="button" data-action="birthday-cake" aria-label="케이크 촛불 밝기 전환" aria-pressed="${candlesLit}">
+    <i></i><i></i><i></i>
+   </button>
+  </div>
+  <div class="birthday-confetti" aria-hidden="true">${confetti}</div>
+ </div>`;
+}
+function birthdayTouchImpact(event){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const petals=Array.from({length:18},(_,i)=>{
+  const angle=(i+Math.random())*Math.PI/9,r=28+Math.random()*62;
+  return `<i style="--x:${Math.cos(angle)*r}px;--y:${Math.sin(angle)*r-26}px;--turn:${Math.random()*480-240}deg;--delay:${Math.random()*110}ms"></i>`;
+ }).join('');
+ appendTouchImpact(...touchImpactOrigin(event),'birthday-touch',petals,1250);
+}
 function cafeSternaWeather(){
  return `<div class="weather-world cafe-sterna-world" data-period="${cafeSternaSessionPeriod}" aria-hidden="true"><div class="cafe-photo-focus"></div><div class="cafe-dream-haze"></div><div class="cafe-ornament-frame"></div></div><div class="cafe-staff-stage"></div>`;
 }
@@ -648,6 +677,11 @@ function beginRippleHold(e){
 function moveRippleHold(e){const hold=rippleHolds.get(e.pointerId);if(!hold)return;if(e.pointerType==='mouse'&&e.buttons===0){endRippleHold(e.pointerId);return}hold.clientX=e.clientX;hold.clientY=e.clientY;hold.target=e.target}
 
 const actions={
+ 'birthday-cake'(){
+  if(preferences.theme!=='birth-after-end')return;
+  candlesLit=!candlesLit;
+  $('#app .birthday-scene button').setAttribute('aria-pressed',String(candlesLit));
+ },
  'open-magic':openMagicTree,
  'toggle-monad'(id){
   if(!editableCustomization('privilege')||!monadDefinitions.some(m=>m.id===id))return;
@@ -734,7 +768,7 @@ const actions={
  'player-copy'(){actions.copydata()},async copydata(){try{await navigator.clipboard.writeText(encodePlayer(project,save));toast('플레이 데이터를 복사했어요.')}catch{const t=$('#playerCode');if(t)t.select();toast('선택한 코드를 직접 복사해 주세요.')}},
  'player-download'(){download(encodePlayer(project,save),project.title+'-플레이.txt','text/plain')},
  'player-restore'(){try{const candidate=decodePlayer(project,$('#playerInput').value.trim()),r=replay(project,candidate);save={...candidate,history:r.history};screen='game';playerTab=save.build.completed?'story':'building';persist();close();render();toast(r.warning||'빌딩과 진행 데이터를 불러왔어요.')}catch(e){toast(e.message)}},
- 'apply-perk'(){const code=$('#perkInput').value.trim(),perk=(project.perkCodes||[]).find(p=>p.code===code);if(!perk)return toast('등록되지 않은 특전 코드예요.');if(save.perks.includes(perk.id))return toast('이미 적용한 특전이에요.');save.perks.push(perk.id);persist();render();toast('특전을 적용했어요.')},
+ 'apply-perk'(){const code=$('#perkInput').value.trim(),perk=perkCatalog().find(p=>p.code===code);if(!perk)return toast('등록되지 않은 특전 코드예요.');if(save.perks.includes(perk.id))return toast('이미 적용한 특전이에요.');save.perks.push(perk.id);persist();render();toast('특전을 적용했어요.')},
  'event'(id){const event=(project.bonds||[]).filter(b=>save.bonds.includes(b.id)).flatMap(b=>b.events||[]).find(e=>e.id===id);if(!event)return;modal('<h2>'+displayText(event.title)+'</h2><div class="prose">'+displayText(event.body||'')+'</div><div class="actions"><button data-action="close">닫기</button><button class="primary" data-action="event-complete" data-id="'+esc(id)+'">이벤트 완료</button></div>')},
  'event-complete'(id){const event=(project.bonds||[]).filter(b=>save.bonds.includes(b.id)).flatMap(b=>b.events||[]).find(e=>e.id===id);if(!event)return;if(!save.events.includes(id))save.events.push(id);persist();close();render();toast('이벤트 완료를 기록했어요.')},
  edit(){mode='edit';render()},play(){mode='play';render()},'select-scene'(id){selected=id;selectedChoice=null;render()},'select-choice'(id){selectedChoice=id;render()},choose,
@@ -869,7 +903,7 @@ function playerUI(state){const tabs=investigatorTabs.map(tab=>[tab.id,tab.label]
  if(playerTab==='story'){content=`<div class="tab-heading"><span class="eyebrow">YOUR STORY</span><h1>진술 내용</h1><p>아직 본편이 열리지 않았습니다. 지금은 선택과 기록을 확인할 수 있는 임시 이야기입니다.</p></div><div class="playtools"><span class="score">${state.history.length}번의 선택</span><button data-action="undo" ${!state.history.length||busy?'disabled':''}>↶ 한 단계 전</button><button data-action="records">여정 기록</button></div>${story(state.scene,true)}`}
  if(playerTab==='bonds'){const bonds=(project.bonds||[]).filter(b=>save.bonds.includes(b.id));content=`<div class="tab-heading"><span class="eyebrow">CONNECTIONS</span><h1>연락처</h1><p>만난 인연의 정보를 살펴보고 개인 이벤트를 진행합니다.</p></div>${bonds.length?bonds.map(b=>`<article class="info-card"><small>${displayText(b.subtitle||'인연')}</small><h3>${displayText(b.name)}</h3><p class="prose">${displayText(b.body||'')}</p><div class="event-list">${(b.events||[]).map(e=>`<button data-action="event" data-id="${esc(e.id)}" ${save.events.includes(e.id)?'disabled':''}>${save.events.includes(e.id)?'✓ 완료':'▷ 이벤트'} · ${displayText(e.title)}</button>`).join('')}</div></article>`).join(''):'<div class="empty">아직 만난 인연이 없어요.<p class="hint">스토리를 통해 인연이 해금되면 정보와 개인 이벤트가 표시됩니다.</p></div>'}`}
  if(playerTab==='info'){content=`<div class="tab-heading"><span class="eyebrow">DISCOVERED KNOWLEDGE</span><h1>데이터베이스</h1><p>해금한 세계관과 설정을 찾아보세요.</p></div><label class="field">해금한 정보 검색<input id="loreSearch" type="search" value="${esc(loreQuery)}" placeholder="제목, 내용, 분류로 검색"></label><div id="loreResults">${loreResults()}</div>`}
- if(playerTab==='transfer'){content=`<div class="tab-heading"><span class="eyebrow">YOUR JOURNEY, PRESERVED</span><h1>익스트렉션/인스크립트</h1><p>빌드와 진행 상황을 요약하고, 보관하거나 다시 불러옵니다.</p></div>${buildSummary()}<div class="progress-grid"><div><b>${state.history.length}</b><span>스토리 선택</span></div><div><b>${save.bonds.length}</b><span>인연</span></div><div><b>${save.lore.length}</b><span>해금 정보</span></div><div><b>${save.events.length}</b><span>완료 이벤트</span></div></div><p class="hint">현재 장면 · ${displayText(state.scene.title)}</p><button data-action="records">진행 기록 보기 / 이미지 저장</button><section class="transfer-section"><h3>플레이 데이터 추출</h3><p class="hint">빌딩 · 스토리 선택 · 인연 · 정보 · 개인 이벤트 · 특전 적용 내역을 함께 저장해요.</p><textarea id="playerCode" class="data-code" readonly aria-label="내 플레이 데이터">${esc(encodePlayer(project,save))}</textarea><div class="row"><button data-action="player-copy">코드 복사</button><button data-action="player-download">데이터 파일 저장 ↓</button></div></section><section class="transfer-section"><h3>플레이 데이터 입력</h3><p class="hint">동일한 작품의 코드를 입력하세요. 불러오면 현재 빌드와 진행 데이터가 교체됩니다.</p><textarea id="playerInput" class="data-code" placeholder="GAL2. 또는 이전 GAL1. 코드를 붙여 넣으세요" aria-label="불러올 플레이 데이터"></textarea><button class="primary" data-action="player-restore">빌드와 진행 데이터 불러오기</button></section><section class="transfer-section"><h3>특전 코드 입력</h3><label class="field">특전 코드<input id="perkInput" autocomplete="off" placeholder="특전 코드를 입력하세요"></label><button data-action="apply-perk">특전 적용</button><div class="hint">${save.perks.length?'적용한 특전: '+save.perks.map(id=>esc((project.perkCodes||[]).find(p=>p.id===id)?.name||id)).join(', '):'현재 적용한 특전이 없어요.'}</div></section>`}
+ if(playerTab==='transfer'){content=`<div class="tab-heading"><span class="eyebrow">YOUR JOURNEY, PRESERVED</span><h1>익스트렉션/인스크립트</h1><p>빌드와 진행 상황을 요약하고, 보관하거나 다시 불러옵니다.</p></div>${buildSummary()}<div class="progress-grid"><div><b>${state.history.length}</b><span>스토리 선택</span></div><div><b>${save.bonds.length}</b><span>인연</span></div><div><b>${save.lore.length}</b><span>해금 정보</span></div><div><b>${save.events.length}</b><span>완료 이벤트</span></div></div><p class="hint">현재 장면 · ${displayText(state.scene.title)}</p><button data-action="records">진행 기록 보기 / 이미지 저장</button><section class="transfer-section"><h3>플레이 데이터 추출</h3><p class="hint">빌딩 · 스토리 선택 · 인연 · 정보 · 개인 이벤트 · 특전 적용 내역을 함께 저장해요.</p><textarea id="playerCode" class="data-code" readonly aria-label="내 플레이 데이터">${esc(encodePlayer(project,save))}</textarea><div class="row"><button data-action="player-copy">코드 복사</button><button data-action="player-download">데이터 파일 저장 ↓</button></div></section><section class="transfer-section"><h3>플레이 데이터 입력</h3><p class="hint">동일한 작품의 코드를 입력하세요. 불러오면 현재 빌드와 진행 데이터가 교체됩니다.</p><textarea id="playerInput" class="data-code" placeholder="GAL2. 또는 이전 GAL1. 코드를 붙여 넣으세요" aria-label="불러올 플레이 데이터"></textarea><button class="primary" data-action="player-restore">빌드와 진행 데이터 불러오기</button></section><section class="transfer-section"><h3>특전 코드 입력</h3><label class="field">특전 코드<input id="perkInput" autocomplete="off" placeholder="특전 코드를 입력하세요"></label><button data-action="apply-perk">특전 적용</button><div class="hint">${save.perks.length?'적용한 특전: '+save.perks.map(id=>esc(perkCatalog().find(p=>p.id===id)?.name||id)).join(', '):'현재 적용한 특전이 없어요.'}</div></section>`}
  return `<main class="player player-five"><div class="section-location"><span>${tabs.find(t=>t[0]===playerTab)?.[1]}</span></div><section class="player-panel ${playerTab==='building'&&!save.build.completed?'cutscene-panel':''}" aria-label="${tabs.find(t=>t[0]===playerTab)?.[1]}">${content}</section></main>${!save.build.completed?buildingPointsUI():''}`}
 
 function cutsceneProse(stage){const raw=String(stage.body??''),mark=stage.emphasis;if(!mark||!Number.isInteger(mark.start)||!Number.isInteger(mark.length)||mark.start<0||mark.length<1||mark.start+mark.length>raw.length)return displayText(raw);return displayText(raw.slice(0,mark.start))+'<strong class="narrative-emphasis">'+displayText(raw.slice(mark.start,mark.start+mark.length))+'</strong>'+displayText(raw.slice(mark.start+mark.length))}
