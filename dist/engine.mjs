@@ -25,7 +25,10 @@ export const monadDefinitions=[
  {id:'bare-cradle',name:'담요 없는 요람',lore:'태어나기만을 고대하며 삶에 무책임함은 세상의 나쁜 버릇이다.',effect:'사용한다면 잠시동안 물리적 위해에 완전히 면역이 되지만 사용 후 1일동안 힘을 잃는다.'},
  {id:'gifted-tickets',name:'누군가 준 열차표',lore:'우리는 모두 누군가에게 이끌리고 있다.',effect:'목적지를 기입하고 하루가 지난 뒤 사용할 시 그 지점으로 순간이동하는 표 10장이다.'},
  {id:'sinners-garden',name:'죄인의 정원 표지판',lore:'마땅히 불행해야한다 여겨지는 존재도 스스로 행복할 수 있어야 한다.',effect:'세워둔다면 반경 50m 내의 이미 있던 이를 제외한 이들이 진입할 수 없는 편안한 영역을 형성한다.'},
- {id:'empty-parfait',name:'비어버린 파르페 글라스',lore:'당신의 과거에게만 그 화려하고 달콤한 그 모습이 남아있다.',effect:'활성화하면 배고픔으로 쉽게 힘을 잃지 않는다.'}
+ {id:'empty-parfait',name:'비어버린 파르페 글라스',lore:'당신의 과거에게만 그 화려하고 달콤한 그 모습이 남아있다.',effect:'활성화하면 배고픔으로 쉽게 힘을 잃지 않는다.'},
+ {id:'frozen-notebooks',name:'얽혀 얼어붙은 수첩묶음',lore:'서로 다른 과거와 현재가 접붙여졌지만 되려 완성되어갔다.',effect:"잠시동안 신비술/마법이 강화되고, 당신이 '해결'한 타인의 과거의 총량에 따라 이 효과가 강화된다."},
+ {id:'salty-record',name:'소금기가 감도는 레코드',lore:'소통하기 위한 최소한의 약속조차도 없지만 누군가에게 무언가를 호소할 수 있었다.',effect:'일정 기간 내의 사람의 발화를 제외한 모든 소리를 기록하고 재생할 수 있다.'},
+ {id:'possible-paradise',name:'낙원일지도 모르는 것',lore:'지나친 것은 자연스레 눈 앞의 있는 것보다 나아져만 간다.',effect:'필름을 펼치면 관찰한 화자에 따라 특정한 기억의 풍경을 연결된 장면으로 보여준다.'}
 ];
 function knownMonads(ids){
  return Array.isArray(ids)?[...new Set(ids.filter(id=>monadDefinitions.some(m=>m.id===id)))]:[];

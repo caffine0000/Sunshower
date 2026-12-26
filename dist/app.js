@@ -2042,7 +2042,27 @@ const monadArt={
   <ellipse cx="24" cy="7" rx="17" ry="4"/>
   <path d="M7 7c7 6 4 19 14 22h6c10-3 7-16 14-22M21 29q4 9-5 11c-12 5 28 5 16 0q-9-2-5-11M21 32h6"/>
   <path d="M15 13q2 10 6 13m-1-12 3 11m9-11-4 11" stroke-width="1.3" opacity=".75"/>
-  <path d="M39 20v7m-3-3.5h6M9 27v4m-2-2h4" stroke-width="1.5"/>`
+  <path d="M39 20v7m-3-3.5h6M9 27v4m-2-2h4" stroke-width="1.5"/>`,
+ 'frozen-notebooks':`
+  <path d="M13 37 3 13l17-7 2 5M12 32 9 7l19-3 1 7M7 15l3 8"/>
+  <g transform="rotate(12 27 26)">
+   <rect x="15" y="11" width="24" height="31" rx="2" fill="currentColor" fill-opacity=".09"/>
+   <path d="M19 11v31m-6-26h4m-4 6h4m-4 6h4m-4 6h4m-4 5h4"/>
+   <path d="M29 17v18m-7-13 14 8m0-8-14 8m4-12 3 3 3-3m-6 16 3-3 3 3M22 26l3-2-1-4m10 12-1-4 3-2" stroke-width="1.4"/>
+  </g>
+  <path d="M5 23C0 42 42 43 44 26M37 4v6m-3-3h6M7 36l2 8 2-6"/>`,
+ 'salty-record':`
+  <rect x="4" y="8" width="39" height="25" rx="3"/>
+  <rect x="9" y="14" width="29" height="10" rx="5"/>
+  <circle cx="15" cy="19" r="2.4"/><circle cx="32" cy="19" r="2.4"/>
+  <path d="M20 19h7M12 33l3-5h17l3 5M14 33C2 46 32 48 24 38c-4-4-8 8 12 5q9-2 8-8"/>
+  <path d="M6 9 9 2l6 3-2 7Zm10-1 4-4 3 4-4 4Zm21 21 6-4 3 6-6 4Z" fill="currentColor" fill-opacity=".65" stroke-width="1.3"/>`,
+ 'possible-paradise':`
+  <ellipse cx="17" cy="10" rx="13" ry="6"/>
+  <ellipse cx="17" cy="10" rx="6" ry="2.5"/>
+  <path d="M4 10v24c0 8 19 8 26 8q10 0 14-4V14c-8 5-16 2-27 2M30 10v6"/>
+  <path d="M5 15q3 5 17 5t21-1M5 31q3 6 17 6t21-3" stroke-dasharray="2 3" stroke-width="2.3"/>
+  <path d="M7 21q3 3 10 3v9q-7 0-10-3Zm14 3h10v9H21Zm14 0 6-1v8l-6 2Z" fill="currentColor" fill-opacity=".18" stroke-width="1.3"/>`
 };
 function monadIcon(id){
  return `<svg class="monad-icon" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${monadArt[id]||'<path d="M24 5Q24 24 43 24Q24 24 24 43Q24 24 5 24Q24 24 24 5Z"/>'}</svg>`;
