@@ -21,7 +21,11 @@ export const monadDefinitions=[
  {id:'indefinite-time',name:'기약없는 시간',lore:'존재의 시간은 끝나지 않고 떠날 뿐이다.',effect:'최대 5분까지 시간을 감을 수 있으나 당신과 관련된 일이 생긴다면 그 때까지만 감기고 사용 후 3일동안 힘을 잃는다.'},
  {id:'unknown-prophecy',name:'출처불명의 예언',lore:'뜬소문과 예언의 차이는 결과와의 일치다.',effect:'개봉하면 모호하긴 하나 부합하고 필요한 진실 하나가 적힌 종이가 나온다.'},
  {id:'passing-obituary',name:'지나친 이의 부고',lore:'어제 잠깐 본 이가 죽었다는 말로도 사람의 마음은 요동친다.',effect:'30일 이내에 마주쳤던 지인에게 좋지 못한 일이 생긴다면 그 사실을 알 수 있다.'},
- {id:'spear-butterfly',name:'창살촉과 나비',lore:'세상 그 어떤 것에게도 그 자체를 사랑해줄 이는 존재한다.',effect:'동반자에게 사용할 수 있으며 사용한다면 그 동반자와 능력치를 일부 상호전승한다.'}
+ {id:'spear-butterfly',name:'창살촉과 나비',lore:'세상 그 어떤 것에게도 그 자체를 사랑해줄 이는 존재한다.',effect:'동반자에게 사용할 수 있으며 사용한다면 그 동반자와 능력치를 일부 상호전승한다.'},
+ {id:'bare-cradle',name:'담요 없는 요람',lore:'태어나기만을 고대하며 삶에 무책임함은 세상의 나쁜 버릇이다.',effect:'사용한다면 잠시동안 물리적 위해에 완전히 면역이 되지만 사용 후 1일동안 힘을 잃는다.'},
+ {id:'gifted-tickets',name:'누군가 준 열차표',lore:'우리는 모두 누군가에게 이끌리고 있다.',effect:'목적지를 기입하고 하루가 지난 뒤 사용할 시 그 지점으로 순간이동하는 표 10장이다.'},
+ {id:'sinners-garden',name:'죄인의 정원 표지판',lore:'마땅히 불행해야한다 여겨지는 존재도 스스로 행복할 수 있어야 한다.',effect:'세워둔다면 반경 50m 내의 이미 있던 이를 제외한 이들이 진입할 수 없는 편안한 영역을 형성한다.'},
+ {id:'empty-parfait',name:'비어버린 파르페 글라스',lore:'당신의 과거에게만 그 화려하고 달콤한 그 모습이 남아있다.',effect:'활성화하면 배고픔으로 쉽게 힘을 잃지 않는다.'}
 ];
 function knownMonads(ids){
  return Array.isArray(ids)?[...new Set(ids.filter(id=>monadDefinitions.some(m=>m.id===id)))]:[];

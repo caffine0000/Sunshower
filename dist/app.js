@@ -2017,7 +2017,32 @@ const monadArt={
    <path d="M23 16C18 6 4 1 4 5Q5 16 12 17C5 20 11 29 16 25Q20 23 23 16Z" fill="currentColor" fill-opacity=".2"/>
    <path d="M12 17 22 16 11 10M21 17l-6 4"/>
    <circle cx="9" cy="9" r="1.4" fill="currentColor"/><circle cx="14" cy="22" r="1.6"/>
-  </g>`).join('')}`
+  </g>`).join('')}`,
+ 'bare-cradle':`
+  <ellipse cx="24" cy="14" rx="21" ry="6"/>
+  <path d="M3 14Q5 34 24 34T45 14M16 33l-3 6m19-6 3 6M5 35q19 14 38 0"/>
+  <g stroke-width="1.4">
+   <path d="M5 21q19 8 38 0M8 26q16 7 32 0M10 19q1 7 7 14m0-13 4 13m3-13v14m7-14-4 13m11-14q-1 7-7 14"/>
+   <path d="M6 16q18-8 36 0" opacity=".55"/>
+  </g>`,
+ 'gifted-tickets':`
+  <g transform="rotate(-13 24 24)">
+   <path d="M5 31v4h38v-4M7 36v3h34v-3"/>
+   <path d="M4 10h40v7a4 4 0 0 0 0 8v6H4v-6a4 4 0 0 0 0-8Z" fill="currentColor" fill-opacity=".1"/>
+   <path d="M33 11v19" stroke-dasharray="2 3"/>
+   <rect x="14" y="14" width="12" height="11" rx="3"/>
+   <path d="M14 20h12m-6-6v6m-3 5-3 3m9-3 3 3m11-13v11"/>
+  </g>`,
+ 'sinners-garden':`
+  <path d="M21 10V4h6v6m0 15v19h-6V25M5 10h31l9 8-9 7H5l3-7Z"/>
+  <path d="M14 15h19m-17 5h11" opacity=".55"/>
+  <path d="M12 44c0-13 24-6 18-16C26 21 44 16 37 5M19 31C7 30 15 13 4 6"/>
+  <path d="m14 37-6-2 5 6m10-7-4-5 1 6m10-3 6-5-6 1m4-9 7 1-5-4m2-5-6-5 6 2M12 23l-7 6 7-2m-2-14 4-7-1 8" fill="currentColor" stroke-width="1"/>`,
+ 'empty-parfait':`
+  <ellipse cx="24" cy="7" rx="17" ry="4"/>
+  <path d="M7 7c7 6 4 19 14 22h6c10-3 7-16 14-22M21 29q4 9-5 11c-12 5 28 5 16 0q-9-2-5-11M21 32h6"/>
+  <path d="M15 13q2 10 6 13m-1-12 3 11m9-11-4 11" stroke-width="1.3" opacity=".75"/>
+  <path d="M39 20v7m-3-3.5h6M9 27v4m-2-2h4" stroke-width="1.5"/>`
 };
 function monadIcon(id){
  return `<svg class="monad-icon" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${monadArt[id]||'<path d="M24 5Q24 24 43 24Q24 24 24 43Q24 24 5 24Q24 24 24 5Z"/>'}</svg>`;
