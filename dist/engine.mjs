@@ -16,7 +16,9 @@ export const THOUGHT_LIMIT_DEFAULT_MAX=600;
 export const MYSTIC_PROPOSAL_MAX_LENGTH=1000;
 export const MONAD_LIMIT=3;
 export const monadDefinitions=[
- {id:'futurist-nostalgia',name:'미래주의자의 향수',description:'뒤를 돌아보지 않는다던 자들은 모두 거짓말쟁이다. 모든 꿈은 향수이다.\n사용하면 가장 그리운 순간을 꿈으로 등장시키지만 약 7일동안 효과를 잃는다.'}
+ {id:'futurist-nostalgia',name:'미래주의자의 향수',description:'뒤를 돌아보지 않는다던 자들은 모두 거짓말쟁이다. 모든 꿈은 향수이다.\n사용하면 가장 그리운 순간을 꿈으로 등장시키지만 약 7일동안 효과를 잃는다.'},
+ {id:'unreceivable-offering',name:'받을 수 없는 공물',description:'공물은 바치는 이가 아닌 받는 이의 존재에 기반한다.\n상자를 열면 아르카디아에 존재했던 물건 중 이 상자에 담을 수 있는 물건을 획득할 수 있다.'},
+ {id:'indefinite-time',name:'기약없는 시간',description:'존재의 시간은 끝나지 않고 떠날 뿐이다.\n최대 5분까지 시간을 감을 수 있으나 당신과 관련된 일이 생긴다면 그 때까지만 감기고 사용 후 3일동안 힘을 잃는다.'}
 ];
 function knownMonads(ids){
  return Array.isArray(ids)?[...new Set(ids.filter(id=>monadDefinitions.some(m=>m.id===id)))]:[];

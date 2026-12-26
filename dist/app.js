@@ -1980,6 +1980,30 @@ function authorizationTierUI(tier){
 function authorizationEditorUI(){
  return `<div class="authorization-tiers">${authorizationTiers.map(authorizationTierUI).join('')}</div>`;
 }
+const monadArt={
+ 'futurist-nostalgia':`
+  <path d="M18 4h12l3 4-6 6h-6l-6-6zM16 8h16M21 14v4m6-4v4M18 18h12v3H18z"/>
+  <path d="M20 21C8 24 6 33 12 41l4 3h16l4-3c6-8 4-17-8-20Z"/>
+  <path fill="currentColor" opacity=".35" d="M13 32q5-3 11 0t11 0q0 6-5 9H18q-5-3-5-9Z"/>
+  <path d="M14 30q1-3 5-4m5 2q0 6 5 6-5 0-5 6 0-6-5-6 5 0 5-6Z" fill="currentColor"/>
+  <path d="M37 12v8m-4-4h8M7 21v4m-2-2h4"/>`,
+ 'unreceivable-offering':`
+  <path d="M4 14 24 5l20 9v21L24 45 4 35ZM4 14l20 10 20-10M24 24v21"/>
+  <path fill="currentColor" opacity=".2" d="M24 24v21l20-10V14Z"/>
+  <path d="M12 39l-2-22L31 8m-15 33-3-22 22-9M11 11l21 9 3 19M16 9l19 9-4 23M4 23l20 13 20-13M4 27l20 5 20-4M4 30l20 9 20-14" stroke-width="1.5"/>
+  <path d="M23 14C7 10 14-4 23 14c11-18 15-3 0 0l-7 2m7-2 7 1" fill="none"/>`,
+ 'indefinite-time':`
+  <g transform="rotate(-12 22 22)">
+   <path d="M8 4h28v3H8zM8 38h28v3H8zM11 7c0 12 9 11 9 15s-9 3-9 16m22-31c0 12-9 11-9 15 0 3 6 4 8 10l-4 1 5 3v2"/>
+   <path fill="currentColor" stroke="none" d="M14 12h16c-2 5-6 5-8 10-2-5-6-5-8-10Zm0 24 8-6 8 6Z"/>
+   <path d="M22 22v6" stroke-dasharray="1 3"/>
+  </g>
+  <path d="M34 31q6 2 6 10" stroke-dasharray="1 3"/>
+  <path d="m36 45 4-2 5 2Z" fill="currentColor"/>`
+};
+function monadIcon(id){
+ return `<svg class="monad-icon" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${monadArt[id]||'<path d="M24 5Q24 24 43 24Q24 24 24 43Q24 24 5 24Q24 24 24 5Z"/>'}</svg>`;
+}
 function monadEditorUI(){
  return `<section class="monad-editor" aria-labelledby="monad-title">
   <h3 id="monad-title" class="authorization-title">${titleEcho('Monad')}모나드</h3>
@@ -1991,13 +2015,11 @@ function monadEditorUI(){
   <div class="monad-list">${monadDefinitions.map(({id,name,description})=>`
    <div class="monad-card">
     <button type="button" class="monad-choice" data-action="toggle-monad" data-id="${id}" aria-describedby="monad-${id}">
+     ${monadIcon(id)}
      <span class="monad-name">${esc(name)}</span>
      <span class="monad-state"></span>
     </button>
-    <details ${monadDefinitions.length===1?'open':''}>
-     <summary aria-label="${esc(name)} 설명">설명</summary>
-     <div class="monad-description" id="monad-${id}">${esc(description)}</div>
-    </details>
+    <div class="monad-description" id="monad-${id}">${esc(description)}</div>
    </div>`).join('')}</div>
  </section>`;
 }
@@ -2009,7 +2031,7 @@ function syncMonads(changed){
  const focused=track.contains(document.activeElement);
  editor.querySelector('.monad-count').textContent=`선택한 모나드 · ${monads.length} / ${MONAD_LIMIT}`+(earnedMonads.length?` · 추가 습득 ${earnedMonads.length}`:'');
  const names=new Map(monadDefinitions.map(m=>[m.id,esc(m.name)]));
- const cardTitle=id=>`<strong>${names.get(id)}</strong>`;
+ const cardTitle=id=>`${monadIcon(id)}<strong>${names.get(id)}</strong>`;
  track.innerHTML=[
   ...monads.map(id=>`<button class="monad-pick" type="button" data-action="toggle-monad" data-id="${id}" aria-label="${names.get(id)} 선택 해제">${cardTitle(id)}<span aria-hidden="true">×</span></button>`),
   ...earnedMonads.map(id=>`<div class="monad-pick" data-id="${id}">${cardTitle(id)}<small>추가 습득</small></div>`)
