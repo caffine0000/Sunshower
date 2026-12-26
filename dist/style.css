@@ -3256,16 +3256,22 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 .monad-shelf{border-block:1px solid var(--line);padding:10px 0 7px;margin-bottom:14px;text-align:left}
 .monad-count{color:var(--ink);font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
 .monad-track{
- position:relative;display:flex;align-items:center;gap:8px;min-height:54px;padding:5px 0;
+ position:relative;display:flex;align-items:center;gap:10px;min-height:124px;padding:8px 0;overflow-y:hidden;
  overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--pick-edge) transparent;
 }
-.monad-track small{color:var(--muted);font-size:12px}
-.monad-track > :is(button,span){
- flex:none;display:flex;gap:14px;align-items:center;justify-content:space-between;max-width:90%;
- color:var(--pick-ink);background:var(--pick);border:1px solid var(--pick-edge);border-radius:20px;
- min-height:40px;padding:6px 14px;font-size:13px;overflow-wrap:anywhere
+.monad-track>small{color:var(--muted);font-size:12px}
+.monad-track .monad-pick{
+ --green:var(--pick-edge);--amber:var(--pick-edge);
+ position:relative;flex:0 0 124px;min-height:108px;display:grid;place-items:center;align-content:center;gap:8px;
+ padding:14px 7px 9px;color:var(--pick-ink);border:1px solid var(--pick-edge);border-radius:7px;
+ background:radial-gradient(ellipse at 50% 36%,color-mix(in srgb,var(--pick-edge) 24%,transparent),transparent 68%),var(--pick);
+ text-align:center;overflow-wrap:anywhere;word-break:keep-all
 }
-.monad-track button span{font:18px/1 sans-serif}
+.monad-pick::after{content:"";position:absolute;inset:4px;border:1px solid color-mix(in srgb,var(--pick-edge) 40%,transparent);border-radius:4px;pointer-events:none}
+.monad-pick::before{content:"✧";font:32px/1 serif;color:var(--pick-edge);filter:drop-shadow(0 0 6px currentColor)}
+.monad-pick strong{font:700 14px/1.35 'Gowun Batang',serif;color:inherit}
+.monad-pick span{position:absolute;top:7px;right:9px;font:16px/1 sans-serif}
+.monad-pick small{font-size:11px}
 .monad-list{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(50% - 5px),190px),1fr));align-items:start}
 .monad-card{
  min-width:0;border:1px solid var(--line);border-radius:8px;
@@ -3279,7 +3285,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 .monad-card summary::marker{color:var(--green)}
 .monad-card:has([aria-pressed=true]){border-color:var(--pick-edge);box-shadow:0 0 0 1px var(--pick-edge)}
 .monad-editor button:focus-visible,.monad-card summary:focus-visible{outline:2px solid var(--pick-edge);outline-offset:-3px}
-.monad-choice[data-id="futurist-nostalgia"]::before{
+:is(.monad-choice,.monad-pick)[data-id="futurist-nostalgia"]::before{
  content:"";width:62px;height:32px;
  background:radial-gradient(circle at 18% 28%,var(--green) 1px,transparent 2px),
  radial-gradient(circle at 84% 48%,var(--amber) 1px,transparent 2px),

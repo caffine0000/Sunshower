@@ -2009,14 +2009,20 @@ function syncMonads(changed){
  const focused=track.contains(document.activeElement);
  editor.querySelector('.monad-count').textContent=`선택한 모나드 · ${monads.length} / ${MONAD_LIMIT}`+(earnedMonads.length?` · 추가 습득 ${earnedMonads.length}`:'');
  const names=new Map(monadDefinitions.map(m=>[m.id,esc(m.name)]));
+ const cardTitle=id=>`<strong>${names.get(id)}</strong>`;
  track.innerHTML=[
-  ...monads.map(id=>`<button type="button" data-action="toggle-monad" data-id="${id}" aria-label="${names.get(id)} 선택 해제">${names.get(id)}<span aria-hidden="true">×</span></button>`),
-  ...earnedMonads.map(id=>`<span>${names.get(id)} · 추가 습득</span>`)
+  ...monads.map(id=>`<button class="monad-pick" type="button" data-action="toggle-monad" data-id="${id}" aria-label="${names.get(id)} 선택 해제">${cardTitle(id)}<span aria-hidden="true">×</span></button>`),
+  ...earnedMonads.map(id=>`<div class="monad-pick" data-id="${id}">${cardTitle(id)}<small>추가 습득</small></div>`)
  ].join('')||'<small>아래에서 모나드를 선택하세요.</small>';
  track.scrollLeft=previous;
  if(monads.includes(changed)){
-  const chip=track.children[monads.indexOf(changed)];
-  track.scrollLeft=chip.offsetLeft+chip.offsetWidth-track.clientWidth;
+  const card=track.children[monads.indexOf(changed)];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  track.scrollTo({left:card.offsetLeft+card.offsetWidth-track.clientWidth,behavior:reduce?'instant':'smooth'});
+  if(!reduce)card.animate([
+   {transform:'translateY(95%)',opacity:0},
+   {transform:'translateY(0)',opacity:1}
+  ],{duration:480,easing:'cubic-bezier(.2,.75,.25,1)'});
  }else if(focused){
   (track.querySelector('button')||editor.querySelector('.monad-choice')).focus({preventScroll:true});
  }
