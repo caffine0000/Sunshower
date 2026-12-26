@@ -16,9 +16,12 @@ export const THOUGHT_LIMIT_DEFAULT_MAX=600;
 export const MYSTIC_PROPOSAL_MAX_LENGTH=1000;
 export const MONAD_LIMIT=3;
 export const monadDefinitions=[
- {id:'futurist-nostalgia',name:'미래주의자의 향수',description:'뒤를 돌아보지 않는다던 자들은 모두 거짓말쟁이다. 모든 꿈은 향수이다.\n사용하면 가장 그리운 순간을 꿈으로 등장시키지만 약 7일동안 효과를 잃는다.'},
- {id:'unreceivable-offering',name:'받을 수 없는 공물',description:'공물은 바치는 이가 아닌 받는 이의 존재에 기반한다.\n상자를 열면 아르카디아에 존재했던 물건 중 이 상자에 담을 수 있는 물건을 획득할 수 있다.'},
- {id:'indefinite-time',name:'기약없는 시간',description:'존재의 시간은 끝나지 않고 떠날 뿐이다.\n최대 5분까지 시간을 감을 수 있으나 당신과 관련된 일이 생긴다면 그 때까지만 감기고 사용 후 3일동안 힘을 잃는다.'}
+ {id:'futurist-nostalgia',name:'미래주의자의 향수',lore:'뒤를 돌아보지 않는다던 자들은 모두 거짓말쟁이다. 모든 꿈은 향수이다.',effect:'사용하면 가장 그리운 순간을 꿈으로 등장시키지만 약 7일동안 효과를 잃는다.'},
+ {id:'unreceivable-offering',name:'받을 수 없는 공물',lore:'공물은 바치는 이가 아닌 받는 이의 존재에 기반한다.',effect:'상자를 열면 아르카디아에 존재했던 물건 중 이 상자에 담을 수 있는 물건을 획득할 수 있다.'},
+ {id:'indefinite-time',name:'기약없는 시간',lore:'존재의 시간은 끝나지 않고 떠날 뿐이다.',effect:'최대 5분까지 시간을 감을 수 있으나 당신과 관련된 일이 생긴다면 그 때까지만 감기고 사용 후 3일동안 힘을 잃는다.'},
+ {id:'unknown-prophecy',name:'출처불명의 예언',lore:'뜬소문과 예언의 차이는 결과와의 일치다.',effect:'개봉하면 모호하긴 하나 부합하고 필요한 진실 하나가 적힌 종이가 나온다.'},
+ {id:'passing-obituary',name:'지나친 이의 부고',lore:'어제 잠깐 본 이가 죽었다는 말로도 사람의 마음은 요동친다.',effect:'30일 이내에 마주쳤던 지인에게 좋지 못한 일이 생긴다면 그 사실을 알 수 있다.'},
+ {id:'spear-butterfly',name:'창살촉과 나비',lore:'세상 그 어떤 것에게도 그 자체를 사랑해줄 이는 존재한다.',effect:'동반자에게 사용할 수 있으며 사용한다면 그 동반자와 능력치를 일부 상호전승한다.'}
 ];
 function knownMonads(ids){
  return Array.isArray(ids)?[...new Set(ids.filter(id=>monadDefinitions.some(m=>m.id===id)))]:[];

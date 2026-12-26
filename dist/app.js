@@ -1999,7 +1999,25 @@ const monadArt={
    <path d="M22 22v6" stroke-dasharray="1 3"/>
   </g>
   <path d="M34 31q6 2 6 10" stroke-dasharray="1 3"/>
-  <path d="m36 45 4-2 5 2Z" fill="currentColor"/>`
+  <path d="m36 45 4-2 5 2Z" fill="currentColor"/>`,
+ 'unknown-prophecy':`
+  <rect x="4" y="10" width="40" height="28" rx="2"/>
+  <path d="M5 12 22 26Q24 28 26 26L43 12" fill="currentColor" fill-opacity=".15"/>
+  <path d="M5 37 19 24m10 0 14 13"/>`,
+ 'passing-obituary':`
+  <rect x="10" y="3" width="28" height="42" rx="1"/>
+  <path d="M11 5 24 15 37 5M11 43l9-7m8 0 9 7M10 21h28m-28 3h28"/>
+  <path d="M10 3h11L10 14Z" fill="currentColor"/>
+  <path d="M24 24C13 10 35 10 24 24L18 34l4-1 2 3 1-7 4 5 2-2-7-8Z" fill="currentColor" stroke-width="1.2"/>`,
+ 'spear-butterfly':`
+  <path d="M24 18 17 34l5 6h4l5-6Z M24 19v20M21 41h6m-5 1v4m4-4v4"/>
+  <path d="M24 21v18l-6-5Z" fill="currentColor" opacity=".45"/>
+  <path d="M24 10v8m0-8q0-5-4-7m4 7q0-5 4-7"/>
+  ${['','translate(48 0) scale(-1 1)'].map(transform=>`<g transform="${transform}" stroke-width="1.5">
+   <path d="M23 16C18 6 4 1 4 5Q5 16 12 17C5 20 11 29 16 25Q20 23 23 16Z" fill="currentColor" fill-opacity=".2"/>
+   <path d="M12 17 22 16 11 10M21 17l-6 4"/>
+   <circle cx="9" cy="9" r="1.4" fill="currentColor"/><circle cx="14" cy="22" r="1.6"/>
+  </g>`).join('')}`
 };
 function monadIcon(id){
  return `<svg class="monad-icon" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${monadArt[id]||'<path d="M24 5Q24 24 43 24Q24 24 24 43Q24 24 5 24Q24 24 24 5Z"/>'}</svg>`;
@@ -2012,12 +2030,12 @@ function monadEditorUI(){
    <div class="monad-count" role="status"></div>
    <div class="monad-track" role="group" aria-label="선택한 모나드"></div>
   </div>
-  <div class="monad-list">${monadDefinitions.map(({id,name,description})=>`
+  <div class="monad-list">${monadDefinitions.map(({id,name,lore,effect})=>`
    <button type="button" class="monad-card monad-choice" data-action="toggle-monad" data-id="${id}" aria-label="${esc(name)}" aria-describedby="monad-${id}">
     ${monadIcon(id)}
     <span class="monad-name">${esc(name)}</span>
     <span class="monad-state"></span>
-    <span class="monad-description" id="monad-${id}">${esc(description)}</span>
+    <span class="monad-description" id="monad-${id}"><span>${esc(lore)}</span> <span>${esc(effect)}</span></span>
    </button>`).join('')}</div>
  </section>`;
 }
