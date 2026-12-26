@@ -2013,14 +2013,12 @@ function monadEditorUI(){
    <div class="monad-track" role="group" aria-label="선택한 모나드"></div>
   </div>
   <div class="monad-list">${monadDefinitions.map(({id,name,description})=>`
-   <div class="monad-card">
-    <button type="button" class="monad-choice" data-action="toggle-monad" data-id="${id}" aria-describedby="monad-${id}">
-     ${monadIcon(id)}
-     <span class="monad-name">${esc(name)}</span>
-     <span class="monad-state"></span>
-    </button>
-    <div class="monad-description" id="monad-${id}">${esc(description)}</div>
-   </div>`).join('')}</div>
+   <button type="button" class="monad-card monad-choice" data-action="toggle-monad" data-id="${id}" aria-label="${esc(name)}" aria-describedby="monad-${id}">
+    ${monadIcon(id)}
+    <span class="monad-name">${esc(name)}</span>
+    <span class="monad-state"></span>
+    <span class="monad-description" id="monad-${id}">${esc(description)}</span>
+   </button>`).join('')}</div>
  </section>`;
 }
 function syncMonads(changed){
@@ -2052,7 +2050,7 @@ function syncMonads(changed){
   const id=button.dataset.id,earned=earnedMonads.includes(id),selected=monads.includes(id);
   button.disabled=earned||(!selected&&monads.length>=MONAD_LIMIT);
   button.setAttribute('aria-pressed',String(selected||earned));
-  button.querySelector('.monad-state').textContent=earned?'추가 습득':selected?'선택됨 ✓':button.disabled?'선택 한도 도달':'선택';
+  button.querySelector('.monad-state').textContent=earned?'추가 습득':selected?'✓':button.disabled?'선택 한도 도달':'';
  }
 }
 function monadSummary(){
