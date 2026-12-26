@@ -3401,3 +3401,28 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 [data-theme="birth-after-end"] :is(.player .transfer-section button,.player .profile-actions button,.drawer-nav>button.active){color:var(--green);border-color:var(--line);background:var(--mint)}
 [data-theme="birth-after-end"] .player :is(.data-code,.transfer-section .field input){background:var(--birthday-tile);color:var(--ink)}
 [data-theme="birth-after-end"] .settings-dialog :is(.credit-title,.credit-title small,.settings-heading .eyebrow,.settings-section>p){color:var(--ink)}
+
+/* Keep navigation legible on both birthday palettes, including locked tabs. */
+[data-theme="birth-after-end"] .navigation-dialog :is(.drawer-top .eyebrow,.nav-description,.cipher-note,.corrupted-word){color:var(--muted)}
+[data-theme="birth-after-end"] .drawer-nav>button:is(.active,:hover:not(:disabled),:focus-visible){
+ background:var(--mint);border-color:var(--green)
+}
+[data-theme="birth-after-end"] .drawer-nav>button:is(.active,:hover,:focus-visible) :is(.nav-title,.nav-arrow){color:var(--green)}
+[data-theme="birth-after-end"] .drawer-nav>button::before{background:var(--green);box-shadow:none}
+[data-theme="birth-after-end"] .drawer-nav>button.locked{
+ opacity:1;filter:none;background:var(--paper);border:1px dashed var(--line)
+}
+[data-theme="birth-after-end"] .drawer-nav>button.locked .nav-title{color:var(--muted)}
+[data-theme="birth-after-end"] .drawer-nav>button.locked .nav-icon-slot{opacity:.5}
+[data-theme="birth-after-end"] .section-location span{
+ color:white;background:#160d26de;padding:5px 12px;border-radius:4px
+}
+[data-theme="birth-after-end"] .player :is(.eyebrow,.playtools .score,.choice .arrow,.stat-tile span,.empty,.cover-label,.info-card small),
+[data-theme="birth-after-end"] .customization-dialog :is(.profile-photo-tools small,.profile-color-label output,.profile-fixed-field,.profile-fixed-field small,.profile-collection-reserved>span,.collection-choice small,.field small,.field output){
+ color:var(--muted)
+}
+[data-theme="birth-after-end"] .player :is(.choice .letter,.status-pill){color:var(--green);background:var(--mint);border-color:var(--line)}
+[data-theme="birth-after-end"] .player .cutscene-progress span{background:var(--green);box-shadow:none}
+[data-theme="birth-after-end"] .player .cutscene-buttons button:disabled{opacity:.65}
+[data-theme="birth-after-end"] #modal :is(.profile-fields .field,.settings-section p,.custom-popup-options p:not(:where(.investigator-card *)),#modalBody>p){color:var(--muted)}
+[data-theme="birth-after-end"] .race-choice.has-art>strong{color:#fff}
