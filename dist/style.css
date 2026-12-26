@@ -3252,29 +3252,47 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 /* Special · Monad */
 .monad-editor{text-align:center;color:var(--ink)}
 .monad-editor h3{margin:0;font:700 23px 'Gowun Batang',serif}
-.monad-count{margin:12px 0 6px;color:var(--green);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
-.monad-editor p{margin:0 0 22px;word-break:keep-all}
-.monad-list{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
-.monad-list .monad-choice{
- position:relative;isolation:isolate;overflow:hidden;display:grid;justify-items:center;align-content:start;gap:12px;
- padding:26px 18px 20px;border-radius:8px;border:1px solid var(--line);color:var(--ink);
- background:radial-gradient(ellipse at top,color-mix(in srgb,var(--amber) 15%,transparent),transparent 70%),color-mix(in srgb,var(--paper) 55%,transparent);
+.monad-editor p{margin:4px 0 12px;word-break:keep-all}
+.monad-shelf{border-block:1px solid var(--line);padding:10px 0 7px;margin-bottom:14px;text-align:left}
+.monad-count{color:var(--ink);font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.monad-track{
+ position:relative;display:flex;align-items:center;gap:8px;min-height:54px;padding:5px 0;
+ overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--pick-edge) transparent;
 }
+.monad-track small{color:var(--muted);font-size:12px}
+.monad-track > :is(button,span){
+ flex:none;display:flex;gap:14px;align-items:center;justify-content:space-between;max-width:90%;
+ color:var(--pick-ink);background:var(--pick);border:1px solid var(--pick-edge);border-radius:20px;
+ min-height:40px;padding:6px 14px;font-size:13px;overflow-wrap:anywhere
+}
+.monad-track button span{font:18px/1 sans-serif}
+.monad-list{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(50% - 5px),190px),1fr));align-items:start}
+.monad-card{
+ min-width:0;border:1px solid var(--line);border-radius:8px;
+ background:radial-gradient(ellipse at top,color-mix(in srgb,var(--amber) 12%,transparent),transparent 78%);
+}
+.monad-list .monad-choice{
+ width:100%;position:relative;display:grid;justify-items:center;align-content:center;gap:5px;
+ padding:9px 6px;min-height:94px;border-radius:7px 7px 0 0;border:0;color:var(--ink);background:transparent
+}
+.monad-card summary{padding:8px;cursor:pointer;font-size:12px;border-top:1px solid var(--line)}
+.monad-card summary::marker{color:var(--green)}
+.monad-card:has([aria-pressed=true]){border-color:var(--pick-edge);box-shadow:0 0 0 1px var(--pick-edge)}
+.monad-editor button:focus-visible,.monad-card summary:focus-visible{outline:2px solid var(--pick-edge);outline-offset:-3px}
 .monad-choice[data-id="futurist-nostalgia"]::before{
- content:"";width:94px;height:53px;
+ content:"";width:62px;height:32px;
  background:radial-gradient(circle at 18% 28%,var(--green) 1px,transparent 2px),
  radial-gradient(circle at 84% 48%,var(--amber) 1px,transparent 2px),
- radial-gradient(circle at 50% 80%,var(--amber) 0 16px,transparent 17px),
- radial-gradient(circle at 50% 80%,transparent 27px,var(--amber) 28px,transparent 29px),
+ radial-gradient(circle at 50% 80%,var(--amber) 0 9px,transparent 10px),
+ radial-gradient(circle at 50% 80%,transparent 16px,var(--amber) 17px,transparent 18px),
  linear-gradient(90deg,transparent,var(--green),transparent) center bottom/100% 1px no-repeat;
  clip-path:polygon(0 0,100% 0,100% 80%,0 80%,0 85%,100% 85%,100% 89%,0 89%,0 96%,100% 96%,100% 100%,0 100%);
 }
-.monad-name{font:700 21px 'Gowun Batang',serif}
-.monad-description{white-space:pre-line;max-width:36em;font:400 15px/1.85 'Gowun Batang',serif;word-break:keep-all}
-.monad-state{font-size:13px;color:var(--green);padding:6px 20px;border-block:1px solid var(--line)}
-.monad-choice[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 32px color-mix(in srgb,var(--green) 16%,transparent)}
-.monad-choice[aria-pressed=true] .monad-state{border-color:currentColor;font-weight:700}
-.monad-choice:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.monad-name{font:700 16px/1.4 'Gowun Batang',serif;word-break:keep-all;overflow-wrap:anywhere}
+.monad-description{padding:0 10px 13px;white-space:pre-line;font:400 14px/1.7 'Gowun Batang',serif;word-break:keep-all;overflow-wrap:anywhere}
+.monad-state{font-size:12px;color:var(--green)}
+.monad-choice[aria-pressed=true] .monad-state{color:inherit;font-weight:700}
+.monad-choice[aria-pressed=true]:disabled{opacity:1}
 
 /* Birth after end */
 :root{--birthday-art:url('assets/birth-after-end.webp')}
@@ -3427,3 +3445,32 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 [data-theme="birth-after-end"] .player .cutscene-buttons button:disabled{opacity:.65}
 [data-theme="birth-after-end"] #modal :is(.profile-fields .field,.settings-section p,.custom-popup-options p:not(:where(.investigator-card *)),#modalBody>p){color:var(--muted)}
 [data-theme="birth-after-end"] .race-choice.has-art>strong{color:#fff}
+
+/* Selection colors are separate from cost and trait polarity. */
+:root{--pick:#195044;--pick-edge:#87e6cd;--pick-ink:#f4fffa}
+:root[data-theme="acrylic-sky"]{--pick:#ffdfce;--pick-edge:#a83e42;--pick-ink:#63232b}
+:root[data-theme="life-continues"]{--pick:#084838;--pick-edge:#80ffd1;--pick-ink:#ecfff6}
+:root[data-theme="childhood-abyss"]{--pick:#44357a;--pick-edge:#acaaff;--pick-ink:#fffaff}
+:root[data-theme="last-radio"]{--pick:#5b401a;--pick-edge:#ffdc86;--pick-ink:#fffae8}
+:root[data-theme="velvet-train"]{--pick:#394529;--pick-edge:#d6fa94;--pick-ink:#faffeb}
+:root[data-theme="cafe-sterna"]{--pick:#653653;--pick-edge:#f5c6ff;--pick-ink:#fff3fc}
+:root[data-theme="birth-after-end"]{--pick:#e6d8ff;--pick-edge:#6537a0;--pick-ink:#33134f}
+:root[data-theme="birth-after-end"]:has(#app .birthday-scene [aria-pressed=false]){
+ --pick:#42245d;--pick-edge:#d9acff;--pick-ink:#fef6ff
+}
+:is(#app,#modal) :is(.monad-choice,.race-modifiers button,.race-division-options button,.collection-choice,.gender-choice,.narrative-choice)[aria-pressed=true]{
+ background:var(--pick);color:var(--pick-ink);border-color:var(--pick-edge);box-shadow:inset 0 0 0 1px var(--pick-edge);
+ --amber:var(--pick-edge);--green:var(--pick-edge)
+}
+:is(#app,#modal) :is(.race-modifiers button,.race-division-options button,.collection-choice,.gender-choice,.narrative-choice)[aria-pressed=true] :is(strong,small,.race-modifier-label,.arrow):not(.choice-thought-cost){
+ color:var(--pick-ink)
+}
+#modal :is(.race-choice,.card-theme-choice,.theme-namecard)[aria-pressed=true]{
+ border-color:var(--pick-edge);box-shadow:inset 0 0 0 2px var(--pick-edge),0 0 0 1px var(--pick-edge)
+}
+#modal .race-choice.selected .race-choice-status{
+ background:var(--pick);color:var(--pick-ink);border-color:var(--pick-edge);font-weight:700
+}
+#modal .race-choice.selected .race-choice-art{box-shadow:inset 0 0 0 3px var(--pick-edge)}
+#modal .race-choice.selected::after{box-shadow:inset 0 0 0 2px var(--pick-edge)}
+#modal .identity-trait-switch button[aria-pressed=true]{box-shadow:inset 0 -3px var(--trait-tone)}

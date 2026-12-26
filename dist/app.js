@@ -695,7 +695,7 @@ const actions={
   const next={...save,build:{...save.build,monads:[...selected]}};
   if(!put(playerSaveKey(),next))return magicNotice('모나드를 저장하지 못했습니다. 저장 공간을 확인해 주세요.');
   save=next;
-  syncMonads();
+  syncMonads(id);
  },
  'toggle-overlore'(){
   if(!editableCustomization('authorization')||!save.build.authorityAwakened)return;
@@ -1984,19 +1984,42 @@ function monadEditorUI(){
  return `<section class="monad-editor" aria-labelledby="monad-title">
   <h3 id="monad-title" class="authorization-title">${titleEcho('Monad')}모나드</h3>
   <p>이야기를 구성하는 최소 단위의 '흔적'들.<br>당신과 공명할 수 있는 듯 하다.</p>
-  <div class="monad-count" role="status"></div>
+  <div class="monad-shelf">
+   <div class="monad-count" role="status"></div>
+   <div class="monad-track" role="group" aria-label="선택한 모나드"></div>
+  </div>
   <div class="monad-list">${monadDefinitions.map(({id,name,description})=>`
-   <button type="button" class="monad-choice" data-action="toggle-monad" data-id="${id}">
-    <span class="monad-name">${esc(name)}</span>
-    <span class="monad-description">${esc(description)}</span>
-    <span class="monad-state"></span>
-   </button>`).join('')}</div>
+   <div class="monad-card">
+    <button type="button" class="monad-choice" data-action="toggle-monad" data-id="${id}" aria-describedby="monad-${id}">
+     <span class="monad-name">${esc(name)}</span>
+     <span class="monad-state"></span>
+    </button>
+    <details ${monadDefinitions.length===1?'open':''}>
+     <summary aria-label="${esc(name)} 설명">설명</summary>
+     <div class="monad-description" id="monad-${id}">${esc(description)}</div>
+    </details>
+   </div>`).join('')}</div>
  </section>`;
 }
-function syncMonads(){
+function syncMonads(changed){
  const {monads,earnedMonads}=save.build;
  const editor=$('.monad-editor');
- editor.querySelector('.monad-count').textContent=`기본 선택  ${monads.length} / ${MONAD_LIMIT}`;
+ const track=editor.querySelector('.monad-track');
+ const previous=track.scrollLeft;
+ const focused=track.contains(document.activeElement);
+ editor.querySelector('.monad-count').textContent=`선택한 모나드 · ${monads.length} / ${MONAD_LIMIT}`+(earnedMonads.length?` · 추가 습득 ${earnedMonads.length}`:'');
+ const names=new Map(monadDefinitions.map(m=>[m.id,esc(m.name)]));
+ track.innerHTML=[
+  ...monads.map(id=>`<button type="button" data-action="toggle-monad" data-id="${id}" aria-label="${names.get(id)} 선택 해제">${names.get(id)}<span aria-hidden="true">×</span></button>`),
+  ...earnedMonads.map(id=>`<span>${names.get(id)} · 추가 습득</span>`)
+ ].join('')||'<small>아래에서 모나드를 선택하세요.</small>';
+ track.scrollLeft=previous;
+ if(monads.includes(changed)){
+  const chip=track.children[monads.indexOf(changed)];
+  track.scrollLeft=chip.offsetLeft+chip.offsetWidth-track.clientWidth;
+ }else if(focused){
+  (track.querySelector('button')||editor.querySelector('.monad-choice')).focus({preventScroll:true});
+ }
  for(const button of editor.querySelectorAll('.monad-choice')){
   const id=button.dataset.id,earned=earnedMonads.includes(id),selected=monads.includes(id);
   button.disabled=earned||(!selected&&monads.length>=MONAD_LIMIT);
