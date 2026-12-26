@@ -27,7 +27,7 @@ function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catc
 function loadSave(){try{save=JSON.parse(localStorage.getItem(playerSaveKey()))||fresh();const r=replay(project,save);save={...normalizePlayer(save),history:r.history};if(r.warning)toast(r.warning)}catch{save=normalizePlayer()}}loadSave();save=normalizePlayer(save);
 const settingsKey=storagePrefix+'sunshower.preferences.v1';
 const perkCatalog=()=>[{code:'MagiAca3rd',id:'birth-after-end',name:'끝 이후의 탄생일'},...(project.perkCodes||[])];
-const birthdayTrack={title:'Magic is Real',src:'assets/magic-is-real.m4a',themeId:'birth-after-end',source:'슈테른블뤼헨'};
+const magicIsRealTrack={title:'Magic is Real',src:'assets/magic-is-real.m4a',source:'슈테른블뤼헨'};
 let candlesLit=true;
 const defaultBgm={
  title:'Sunshower',
@@ -91,13 +91,13 @@ const themeChoices=[{id:'rain',name:'수사관 사무실의 유리창',englishNa
  unlock:player=>player.events.includes('cafe-sterna-visit'),
  presentation:{
   symbolTone:'white',background:cafeSternaWeather,touch:cafeSternaTouchImpact,transition:prismTransition,
-  bgm:birthdayTrack
+  bgm:magicIsRealTrack
  }
 },{
  id:'birth-after-end',name:'끝 이후의 탄생일',englishName:'Birth after end',
  unlockLabel:'선택의 끝 이후의 12월 25일을 기념하며',note:'',preview:'birth-after-end',
  unlock:player=>player.perks.includes('birth-after-end'),
- presentation:{symbolTone:'white',background:birthdayWeather,touch:birthdayTouchImpact,transition:prismTransition,bgm:birthdayTrack}
+ presentation:{symbolTone:'white',background:birthdayWeather,touch:birthdayTouchImpact,transition:prismTransition,bgm:magicIsRealTrack}
 }];
 function characterBondComplete(player,work,id,name){
  const bonds=Array.isArray(work.bonds)?work.bonds:[];
@@ -208,7 +208,7 @@ function bgmSettingsUI(){
  const track=themeBgm(),duration=bgmDuration(),elapsed=Math.min(bgmAudio.currentTime,duration);
  const themeName=track.source??themeChoices.find(theme=>theme.id===track.themeId)?.name;
  return `<section class="settings-section bgm-section"><h3>배경음악</h3>
-  <div class="bgm-player" data-bgm-theme="${esc(track.themeId)}">
+  <div class="bgm-player" data-bgm-theme="${esc(track.themeId)}"${track.themeId==='cafe-sterna'?` data-period="${cafeSternaSessionPeriod}"`:''}>
    <div class="bgm-player-track">
     <div class="bgm-player-details">
      <strong>${esc(track.title)}</strong>
@@ -301,7 +301,7 @@ function birthdayWeather(){
 function birthdayTouchImpact(event){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const petals=Array.from({length:18},(_,i)=>{
-  const angle=(i+Math.random())*Math.PI/9,r=14+Math.random()*43;
+  const angle=(i+Math.random())*Math.PI/9,r=20+Math.random()*55;
   return `<i style="--x:${Math.cos(angle)*r}px;--y:${Math.sin(angle)*r}px;--turn:${Math.random()*480-240}deg;--delay:${Math.random()*110}ms"></i>`;
  }).join('');
  appendTouchImpact(...touchImpactOrigin(event),'birthday-touch',petals,1250);

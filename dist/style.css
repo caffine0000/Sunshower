@@ -988,8 +988,9 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  z-index:-1;
  background:linear-gradient(0deg,var(--bgm-surface),transparent 76%),var(--bgm-shade);
 }
-.bgm-player[data-bgm-theme="birth-after-end"]{
- --bgm-scene:var(--birthday-art);
+.bgm-player[data-bgm-theme="birth-after-end"]{--bgm-scene:var(--birthday-art)}
+.bgm-player[data-bgm-theme="cafe-sterna"]{--bgm-scene:var(--cafe-art)}
+.bgm-player:is([data-bgm-theme="birth-after-end"],[data-bgm-theme="cafe-sterna"]){
  --bgm-surface:#271735;
  --bgm-shade:linear-gradient(100deg,#211136eb,#49287070 75%,transparent);
  --bgm-secondary:#ecd8f5;
@@ -2491,9 +2492,9 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  --cafe-photo-shade:linear-gradient(90deg,#321c29e8,#43243283 40%,#43242a15 74%);
  background:#623f38;
 }
-.cafe-sterna-world[data-period="dawn"]{--cafe-art:url('assets/cafe-sterna-dawn.webp')}
-.cafe-sterna-world[data-period="morning"]{--cafe-art:url('assets/cafe-sterna-morning.webp')}
-.cafe-sterna-world[data-period="evening"]{--cafe-art:url('assets/cafe-sterna-evening.webp')}
+:is(.cafe-sterna-world,.bgm-player[data-bgm-theme="cafe-sterna"])[data-period="dawn"]{--cafe-art:url('assets/cafe-sterna-dawn.webp')}
+:is(.cafe-sterna-world,.bgm-player[data-bgm-theme="cafe-sterna"])[data-period="morning"]{--cafe-art:url('assets/cafe-sterna-morning.webp')}
+:is(.cafe-sterna-world,.bgm-player[data-bgm-theme="cafe-sterna"])[data-period="evening"]{--cafe-art:url('assets/cafe-sterna-evening.webp')}
 .cafe-sterna-world::before,.cafe-photo-focus{
  content:"";
  position:absolute;
@@ -3342,16 +3343,15 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  50%{transform:translate(var(--drift),52dvh) rotate(270deg) rotateY(420deg)}
  100%{transform:translate(-3vw,106dvh) rotate(520deg) rotateY(780deg);opacity:0}
 }
-.birthday-touch i{position:absolute;width:10px;height:16px;border-radius:85% 10% 85% 35%;
+.birthday-touch i{position:absolute;width:8px;height:13px;translate:-50% -50%;border-radius:85% 10% 85% 35%;
  background:#c584ff;box-shadow:0 0 5px #ce88ff,0 0 13px #b44affaa;
  animation:birthday-petal 1.08s var(--delay) ease-out both}
 .birthday-touch i:nth-child(3n){background:#fff9ff;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 60%,50% 100%,39% 60%,0 50%,39% 39%);animation-duration:.74s}
 @keyframes birthday-petal{
  0%{opacity:0;transform:scale(.3)}
  15%{opacity:1}
- 45%,100%{transform:translate(var(--x),var(--y)) rotate(var(--turn))}
- 45%{opacity:.95}
- 100%{opacity:0}
+ 36%{opacity:.95}
+ 100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--turn))}
 }
 [data-theme="birth-after-end"] .start-screen{pointer-events:none}
 [data-theme="birth-after-end"] .start-screen button{pointer-events:auto}
@@ -3367,7 +3367,8 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  background:var(--birthday-stars),var(--birthday-tile);border-color:var(--line);color:var(--ink)}
 [data-theme="birth-after-end"] .game-footer{margin-top:48dvh;pointer-events:none;color:#f4e7ff}
 .theme-namecard[data-preview="birth-after-end"]{color:#fffaff;border-color:#dcbfff99}
-.theme-namecard[data-preview="birth-after-end"] .theme-card-city{
+.theme-namecard[data-preview="birth-after-end"]:disabled .theme-card-city{background:#241434 var(--birthday-stars)}
+.theme-namecard[data-preview="birth-after-end"]:enabled .theme-card-city{
  opacity:1;background:linear-gradient(90deg,#241434fa,#3b1d57cc 46%,#43275017),var(--birthday-art) center 43%/cover}
 .theme-namecard[data-preview="birth-after-end"] :is(.theme-card-glass,.theme-card-frame,.theme-card-note){display:none}
 .theme-namecard[data-preview="birth-after-end"] :is(.theme-card-condition,.theme-card-kicker){color:#f4dbff}
