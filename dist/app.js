@@ -102,7 +102,8 @@ const themeChoices=[{id:'rain',name:'수사관 사무실의 유리창',englishNa
  id:'chronia',name:'시간을 달리는 소녀들',englishName:'Girls running through time',
  unlockLabel:'Chronia의 프로듀서 되기',note:'저무는 해, 오늘의 구름, 그리고 내일의 달.',preview:'chronia',
  hidden:!testThemesEnabled(),unlock:()=>false,
- presentation:{symbolTone:'white',background:chroniaWeather,touch:chroniaTouchImpact,transition:prismTransition}
+ presentation:{symbolTone:'white',background:chroniaWeather,touch:chroniaTouchImpact,transition:prismTransition,
+  bgm:{title:'Moirai',src:'assets/chronia/moirai.m4a'}}
 }];
 function characterBondComplete(player,work,id,name){
  const bonds=Array.isArray(work.bonds)?work.bonds:[];

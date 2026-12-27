@@ -3500,6 +3500,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  --chronia-glass:linear-gradient(123deg,#271242ec,#190d2aea 55%,#460e2be8);
  --chronia-size:min(44vw,40dvh,360px);
  --chronia-trim:linear-gradient(95deg,#8c4fff,#f6cdff 48%,#fc2749);
+ --chronia-mobile:url('assets/chronia/mobile.svg');
  --chronia-face:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20180%20124%22%20fill%3D%22none%22%20stroke%3D%22%23f8d2ff%22%20opacity%3D%22.21%22%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2261%22%20r%3D%2254%22/%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2261%22%20r%3D%2249%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%221%204.13%22/%3E%3Cpath%20d%3D%22M94%2045L120%2061%20149%2032%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2261%22%20r%3D%223%22%20fill%3D%22%23fff%22/%3E%3Cg%20transform%3D%22translate%2862%2082%29%22%3E%3Ccircle%20r%3D%2232%22%20stroke-width%3D%228%22%20stroke-dasharray%3D%226%206.57%22/%3E%3Ccircle%20r%3D%2227%22%20stroke-width%3D%224%22/%3E%3Ccircle%20r%3D%226%22/%3E%3Cpath%20d%3D%22M0%206v20M0-6v-20M6%200h20M-6%200h-20%22%20stroke-width%3D%224%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2249%22%20r%3D%2215%22%20stroke-dasharray%3D%225%204.42%22%20stroke-width%3D%226%22/%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2249%22%20r%3D%2212%22/%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2249%22%20r%3D%224%22/%3E%3C/svg%3E");
 }
 [data-theme="chronia"] #app{isolation:isolate}
@@ -3561,7 +3562,17 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 [data-theme="chronia"] :is(.cutscene-speaker,.cutscene-top,.eyebrow,.player .hint,.settings-section p,.wordmark small){color:var(--muted)}
 [data-theme="chronia"] :is(.custom-popup-heading,.game-header,.player-panel){background:radial-gradient(circle at 100% 0,#ff3d7e29,transparent 40%),var(--chronia-glass)}
 [data-theme="chronia"] :is(.section-location span,.settings-heading h2,.custom-popup-heading h2,.tab-heading h1)::after{content:"  ✦  ☾";font-size:.78em;color:white;text-shadow:0 0 7px #fff}
-[data-theme="chronia"] :is(.game-header,.custom-popup-heading,.drawer-nav,.player .story,.transfer-section){background:var(--chronia-face) right 20% top 50%/160px auto no-repeat,var(--chronia-glass)}
+[data-theme="chronia"] :is(.game-header,.customization-dialog .custom-popup-heading,.drawer-nav,.player .story,.transfer-section){
+ background:var(--chronia-mobile) 61% top/min(27%,135px) auto no-repeat,
+  var(--chronia-face) right 7% top 50%/160px auto no-repeat,var(--chronia-glass)
+}
+[data-theme="chronia"] #modal:is(.settings-dialog,.navigation-dialog){
+ background:var(--chronia-mobile) 68% top/min(31%,145px) auto no-repeat,var(--chronia-glass)
+}
+[data-theme="chronia"] .player .player-panel{
+ background:var(--chronia-mobile) right 5% top/min(24%,150px) auto no-repeat,
+  radial-gradient(circle at 100% 0,#ff3d7e29,transparent 40%),var(--chronia-glass)
+}
 .theme-namecard[data-preview="chronia"] .theme-card-city,.bgm-player[data-bgm-theme="chronia"]{--bgm-scene:url('assets/chronia/title.webp')}
 .theme-namecard[data-preview="chronia"] .theme-card-note{color:#fff1ff;text-shadow:0 1px 4px #18072d}
 .theme-namecard[data-preview="chronia"] .theme-card-city{background:linear-gradient(90deg,#1b072dd9,#43134188 60%,transparent),var(--bgm-scene) center/cover}
