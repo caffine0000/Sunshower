@@ -101,7 +101,7 @@ const themeChoices=[{id:'rain',name:'수사관 사무실의 유리창',englishNa
 },{
  id:'chronia',name:'시간을 달리는 소녀들',englishName:'Girls running through time',
  unlockLabel:'Chronia의 프로듀서 되기',note:'',preview:'chronia',
- hidden:true,unlock:()=>false,
+ hidden:!testThemesEnabled(),unlock:()=>false,
  presentation:{symbolTone:'white',background:chroniaWeather,touch:chroniaTouchImpact,transition:prismTransition}
 }];
 function characterBondComplete(player,work,id,name){
