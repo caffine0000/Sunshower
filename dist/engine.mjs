@@ -14,7 +14,7 @@ export function normalizeProfile(raw={}){if(!raw||typeof raw!=='object'||Array.i
 
 export const THOUGHT_LIMIT_DEFAULT_MAX=600;
 export const MYSTIC_PROPOSAL_MAX_LENGTH=1000;
-export const MONAD_LIMIT=3;
+export const MONAD_COST=50;
 export const monadDefinitions=[
  {id:'futurist-nostalgia',name:'미래주의자의 향수',lore:'뒤를 돌아보지 않는다던 자들은 모두 거짓말쟁이다. 모든 꿈은 향수이다.',effect:'사용하면 가장 그리운 순간을 꿈으로 등장시키지만 약 7일동안 효과를 잃는다.'},
  {id:'unreceivable-offering',name:'받을 수 없는 공물',lore:'공물은 바치는 이가 아닌 받는 이의 존재에 기반한다.',effect:'상자를 열면 아르카디아에 존재했던 물건 중 이 상자에 담을 수 있는 물건을 획득할 수 있다.'},
@@ -28,7 +28,9 @@ export const monadDefinitions=[
  {id:'empty-parfait',name:'비어버린 파르페 글라스',lore:'당신의 과거에게만 그 화려하고 달콤한 그 모습이 남아있다.',effect:'활성화하면 배고픔으로 쉽게 힘을 잃지 않는다.'},
  {id:'frozen-notebooks',name:'얽혀 얼어붙은 수첩묶음',lore:'서로 다른 과거와 현재가 접붙여졌지만 되려 완성되어갔다.',effect:"잠시동안 신비술/마법이 강화되고, 당신이 '해결'한 타인의 과거의 총량에 따라 이 효과가 강화된다."},
  {id:'salty-record',name:'소금기가 감도는 레코드',lore:'소통하기 위한 최소한의 약속조차도 없지만 누군가에게 무언가를 호소할 수 있었다.',effect:'일정 기간 내의 사람의 발화를 제외한 모든 소리를 기록하고 재생할 수 있다.'},
- {id:'possible-paradise',name:'낙원일지도 모르는 것',lore:'지나친 것은 자연스레 눈 앞의 있는 것보다 나아져만 간다.',effect:'필름을 펼치면 관찰한 화자에 따라 특정한 기억의 풍경을 연결된 장면으로 보여준다.'}
+ {id:'possible-paradise',name:'낙원일지도 모르는 것',lore:'지나친 것은 자연스레 눈 앞의 있는 것보다 나아져만 간다.',effect:'필름을 펼치면 관찰한 화자에 따라 특정한 기억의 풍경을 연결된 장면으로 보여준다.'},
+ {id:'stopped-doomsday-clock',name:'멈춘 종말시계',lore:'언제 멸망하느냐가 아닌, 멸망할 수 있느냐가 더 중요한 것이다.',effect:'거대한 위험을 감지하면 시끄러운 태엽 소리를 내며 시침이 전진한다.'},
+ {id:'banishment-broom',name:'축객의 빗자루',lore:'누가 손님이고, 누가 집주인인가?',effect:'아르카디아의 존재가 아닌 이들에게 대항하는 힘이 강해진다.'}
 ];
 function knownMonads(ids){
  return Array.isArray(ids)?[...new Set(ids.filter(id=>monadDefinitions.some(m=>m.id===id)))]:[];
@@ -528,7 +530,7 @@ export function normalizePlayer(raw={}) {
  const collectibles=list('collectibles'),profile=normalizeProfile(b.profile??{portrait:b.appearance?.portrait??'',height:b.appearance?.height??170});if(profile.collectible&&!collectibles.includes(profile.collectible))profile.collectible='';
  const race=normalizeRace(b.race??{primary:raceTypes.find(r=>r.name===profile.race)?.id||''});
  const earnedMonads=knownMonads(b.earnedMonads);
- const monads=knownMonads(b.monads).filter(id=>!earnedMonads.includes(id)).slice(0,MONAD_LIMIT);
+ const monads=knownMonads(b.monads).filter(id=>!earnedMonads.includes(id));
  const traitChoices=normalizeIdentityTraits(b.traitChoices);
  const traitCost=identityTraits.reduce((total,{id,levels})=>total+levels[traitChoices[id]??'neutral'].cost,0);
  const identityStats=normalizeIdentityStats(b.identityStats);
@@ -552,14 +554,15 @@ export function normalizePlayer(raw={}) {
   }
  }
  overlore.defined=b.overlore?.defined===true&&!!overlore.title.trim()&&!!overlore.effect.trim();
- const customizationCost=traitCost+statCost+mysticCost+magicCost;
+ const monadCost=monads.length*MONAD_COST;
+ const customizationCost=traitCost+statCost+mysticCost+magicCost+monadCost;
  const storedThought=b.thoughtLimit??0,thoughtLimitBase=b.thoughtLimitBase??storedThought;
  const raceCost=raceThoughtCost(race);
  // Allow cached totals from saves written before the sample costs were updated.
  const legacyTraitCost=b.traitChoices?.example==='positive'?20:0;
  const legacyMysticCost=hasMysticProposal?LEGACY_MYSTIC_TRIGGER_COSTS[mysticSamples.trigger-1]:0;
  const legacySynthesisExtra=activeMagicNodes.includes('synthesis')?30:0;
- const maxStoredThought=1000000+Math.max(LEGACY_IMMORTAL_THOUGHT_COST,raceCost)+Math.max(0,traitCost+statCost+Math.max(mysticCost,legacyMysticCost)+magicCost+legacyTraitCost+legacySynthesisExtra);
+ const maxStoredThought=1000000+Math.max(LEGACY_IMMORTAL_THOUGHT_COST,raceCost)+Math.max(0,traitCost+statCost+Math.max(mysticCost,legacyMysticCost)+magicCost+monadCost+legacyTraitCost+legacySynthesisExtra);
  if(!Number.isInteger(storedThought)||storedThought<0||storedThought>maxStoredThought||!Number.isInteger(thoughtLimitBase)||thoughtLimitBase<0||thoughtLimitBase>1000000)throw Error('사고 한계 수치를 확인해 주세요.');
  const thoughtGiftReceived=b.thoughtGiftReceived??false;
  if(typeof thoughtGiftReceived!=='boolean')throw Error('사고 한계 확장 기록을 확인해 주세요.');

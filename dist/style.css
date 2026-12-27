@@ -3283,6 +3283,8 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 .monad-name,.monad-pick strong{text-wrap:balance}
 .monad-name{padding:0 6px;font:700 16px/1.4 'Gowun Batang',serif;word-break:keep-all;overflow-wrap:anywhere}
 .monad-description{display:grid;gap:1.6em;width:100%;box-sizing:border-box;border-top:1px solid var(--line);padding:9px 8px 11px;font:400 12px/1.6 'Gowun Batang',serif;word-break:keep-all;overflow-wrap:anywhere}
+.monad-price{font-size:12px;color:var(--muted);margin-top:3px}
+.monad-description .monad-effect{font-size:13px;font-weight:700}
 .monad-state{font-size:12px;color:var(--green)}
 .monad-state:empty{display:none}
 .monad-choice[aria-pressed=true]:enabled .monad-state{position:absolute;top:8px;right:10px;font-size:16px}

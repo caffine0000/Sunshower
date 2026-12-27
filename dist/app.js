@@ -1,4 +1,4 @@
-import {fresh,validate,replay,encode,decode,normalizePlayer,encodePlayer,decodePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,chooseBuildingGender,formatPlayerText,chooseBuildingBranch,normalizeProfile,raceTypes,raceDivisionDetails,allowsMultipleRaceDivisions,selectedRaceDivisionIds,raceDisplay,selectRace,thoughtLimitMaximum,THOUGHT_LIMIT_GIFT_BONUS,grantThoughtGift,identityTraits,identityTraitLevels,raceModifierThoughtCost,raceDivisionThoughtCost,identityStatDefinitions,IDENTITY_STAT_MIN,IDENTITY_STAT_MAX,IDENTITY_STAT_STEP_COST,MYSTIC_PROPOSAL_MAX_LENGTH,mysticSampleDefinitions,mysticThoughtCost,magicNodes,canUseMagic,canAwakenAuthority,overloreLimits,monadDefinitions,MONAD_LIMIT} from './engine.mjs';
+import {fresh,validate,replay,encode,decode,normalizePlayer,encodePlayer,decodePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,chooseBuildingGender,formatPlayerText,chooseBuildingBranch,normalizeProfile,raceTypes,raceDivisionDetails,allowsMultipleRaceDivisions,selectedRaceDivisionIds,raceDisplay,selectRace,thoughtLimitMaximum,THOUGHT_LIMIT_GIFT_BONUS,grantThoughtGift,identityTraits,identityTraitLevels,raceModifierThoughtCost,raceDivisionThoughtCost,identityStatDefinitions,IDENTITY_STAT_MIN,IDENTITY_STAT_MAX,IDENTITY_STAT_STEP_COST,MYSTIC_PROPOSAL_MAX_LENGTH,mysticSampleDefinitions,mysticThoughtCost,magicNodes,canUseMagic,canAwakenAuthority,overloreLimits,monadDefinitions,MONAD_COST} from './engine.mjs';
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>crypto.randomUUID(),clone=x=>JSON.parse(JSON.stringify(x));
 const displayText=value=>esc(formatPlayerText(value,save?.build));
 const APP_VERSION='0.1.0';
@@ -688,14 +688,12 @@ const actions={
   const {monads,earnedMonads}=save.build;
   if(earnedMonads.includes(id))return;
   const selected=new Set(monads);
-  if(!selected.delete(id)){
-   if(selected.size>=MONAD_LIMIT)return;
-   selected.add(id);
-  }
-  const next={...save,build:{...save.build,monads:[...selected]}};
+  if(!selected.delete(id))selected.add(id);
+  const next=normalizePlayer({...save,build:{...save.build,monads:[...selected],thoughtLimit:undefined}});
   if(!put(playerSaveKey(),next))return magicNotice('모나드를 저장하지 못했습니다. 저장 공간을 확인해 주세요.');
   save=next;
   syncMonads(id);
+  refreshBuildingPoints();
  },
  'toggle-overlore'(){
   if(!editableCustomization('authorization')||!save.build.authorityAwakened)return;
@@ -2062,7 +2060,19 @@ const monadArt={
   <ellipse cx="17" cy="10" rx="6" ry="2.5"/>
   <path d="M4 10v24c0 8 19 8 26 8q10 0 14-4V14c-8 5-16 2-27 2M30 10v6"/>
   <path d="M5 15q3 5 17 5t21-1M5 31q3 6 17 6t21-3" stroke-dasharray="2 3" stroke-width="2.3"/>
-  <path d="M7 21q3 3 10 3v9q-7 0-10-3Zm14 3h10v9H21Zm14 0 6-1v8l-6 2Z" fill="currentColor" fill-opacity=".18" stroke-width="1.3"/>`
+  <path d="M7 21q3 3 10 3v9q-7 0-10-3Zm14 3h10v9H21Zm14 0 6-1v8l-6 2Z" fill="currentColor" fill-opacity=".18" stroke-width="1.3"/>`,
+ 'stopped-doomsday-clock':`
+  <path d="M7 38V22a17 17 0 0 1 34 0v16M4 38h40v5H4z" fill="currentColor" fill-opacity=".1"/>
+  <circle cx="24" cy="22" r="13"/>
+  <path d="M24 10v2m12 10h-2m-10 12v-2m-12-10h2M24 14v8l-4-5"/>
+  <circle cx="24" cy="22" r="1.4" fill="currentColor"/>
+  <path d="M7 34h4m26 0h4M19 5V3h10v2"/>`,
+ 'banishment-broom':`
+  <path d="M23 21 39 3q3-2 4 2L26 24M21 19l8 7-3 3-8-7Z"/>
+  <path d="M19 23C12 22 10 32 3 33Q8 42 21 44C20 38 30 34 25 28Z" fill="currentColor" fill-opacity=".18"/>
+  <path d="M8 38q6-2 8-7m-3 10q5-4 7-9"/>
+  <path d="M36 28q0 7 7 7-7 0-7 8 0-8-7-8 7 0 7-7ZM12 6q0 6 5 6-5 0-5 6 0-6-5-6 5 0 5-6Z" fill="currentColor" stroke-width="1"/>
+  <path d="M43 22v5m-2.5-2.5h5"/>`
 };
 function monadIcon(id){
  return `<svg class="monad-icon" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${monadArt[id]||'<path d="M24 5Q24 24 43 24Q24 24 24 43Q24 24 5 24Q24 24 24 5Z"/>'}</svg>`;
@@ -2073,6 +2083,7 @@ function monadEditorUI(){
   <p>이야기를 구성하는 최소 단위의 '흔적'들.<br>당신과 공명할 수 있는 듯 하다.</p>
   <div class="monad-shelf">
    <div class="monad-count" role="status"></div>
+   <div class="monad-price">모나드 하나당 사고 할당량 ${MONAD_COST}</div>
    <div class="monad-track" role="group" aria-label="선택한 모나드"></div>
   </div>
   <div class="monad-list">${monadDefinitions.map(({id,name,lore,effect})=>`
@@ -2080,7 +2091,7 @@ function monadEditorUI(){
     ${monadIcon(id)}
     <span class="monad-name">${esc(name)}</span>
     <span class="monad-state"></span>
-    <span class="monad-description" id="monad-${id}"><span>${esc(lore)}</span> <span>${esc(effect)}</span></span>
+    <span class="monad-description" id="monad-${id}"><span>${esc(lore)}</span> <span class="monad-effect">${esc(effect)}</span></span>
    </button>`).join('')}</div>
  </section>`;
 }
@@ -2090,7 +2101,7 @@ function syncMonads(changed){
  const track=editor.querySelector('.monad-track');
  const previous=track.scrollLeft;
  const focused=track.contains(document.activeElement);
- editor.querySelector('.monad-count').textContent=`선택한 모나드 · ${monads.length} / ${MONAD_LIMIT}`+(earnedMonads.length?` · 추가 습득 ${earnedMonads.length}`:'');
+ editor.querySelector('.monad-count').textContent=`선택한 모나드 ${monads.length}개 · 사고 할당량 ${monads.length*MONAD_COST}`+(earnedMonads.length?` · 추가 습득 ${earnedMonads.length}`:'');
  const names=new Map(monadDefinitions.map(m=>[m.id,esc(m.name)]));
  const cardTitle=id=>`${monadIcon(id)}<strong>${names.get(id)}</strong>`;
  track.innerHTML=[
@@ -2111,9 +2122,9 @@ function syncMonads(changed){
  }
  for(const button of editor.querySelectorAll('.monad-choice')){
   const id=button.dataset.id,earned=earnedMonads.includes(id),selected=monads.includes(id);
-  button.disabled=earned||(!selected&&monads.length>=MONAD_LIMIT);
+  button.disabled=earned;
   button.setAttribute('aria-pressed',String(selected||earned));
-  button.querySelector('.monad-state').textContent=earned?'추가 습득':selected?'✓':button.disabled?'선택 한도 도달':'';
+  button.querySelector('.monad-state').textContent=earned?'추가 습득':selected?'✓':'';
  }
 }
 function monadSummary(){
