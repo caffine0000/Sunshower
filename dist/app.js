@@ -103,7 +103,7 @@ const themeChoices=[{id:'rain',name:'수사관 사무실의 유리창',englishNa
  unlockLabel:'Chronia의 프로듀서 되기',note:'저무는 해, 오늘의 구름, 그리고 내일의 달.',preview:'chronia',
  hidden:!testThemesEnabled(),unlock:()=>false,
  presentation:{symbolTone:'white',background:chroniaWeather,touch:chroniaTouchImpact,transition:prismTransition,
-  bgm:{title:'Moirai',src:'assets/chronia/moirai.m4a'}}
+  bgm:{title:'Moirai',source:'Chronia',src:'assets/chronia/moirai.m4a'}}
 }];
 function characterBondComplete(player,work,id,name){
  const bonds=Array.isArray(work.bonds)?work.bonds:[];
