@@ -860,10 +860,60 @@ document.addEventListener('click',e=>{
 $('#modal').addEventListener('close',()=>{cancelMysticProposalHold();syncThoughtHelperLayer()});
 $('#modal').addEventListener('cancel',e=>{if($('#modal').classList.contains('navigation-dialog')||$('#modal').classList.contains('customization-dialog')){e.preventDefault();close()}});
 $('#modal').addEventListener('click',e=>{const dialog=$('#modal');if(e.target!==dialog||(!dialog.classList.contains('navigation-dialog')&&!dialog.classList.contains('customization-dialog')))return;const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)close()});
-document.addEventListener('input',e=>{if(handleProfileInput(e)||handleIdentityStatInput(e.target))return;if(e.target.id==='bgmSeek'){seekBgm(e.target.value);return}if(e.target.id==='bgmVolume'){setBgmVolume(e.target.value);return}if(e.target.id==='buildName'){if(save.build.completed)return;save.build.name=e.target.value.slice(0,100);persist();return}if(e.target.dataset.stat){if(save.build.completed)return;const d=(project.stats||[]).find(d=>d.id===e.target.dataset.stat),n=Number(e.target.value);if(d&&Number.isFinite(n)&&n>=d.min&&n<=d.max){save.build.stats[d.id]=n;persist()}return}if(e.target.id==='loreSearch'){loreQuery=e.target.value;renderLoreResults();return}const k=e.target.dataset.field;if(!k)return;const s=sget(),c=s.choices.find(c=>c.id===selectedChoice);let v=e.target.value;if(['delta','min'].includes(k)){v=Number(v);if(!Number.isFinite(v))return;v=Math.max(k==='min'?0:-9999,Math.min(9999,v));}if(k==='projectTitle')project.title=v;else(c||s)[k]=v;persist();$('#storyMount').innerHTML=story(s);if(k==='title')document.querySelectorAll('.scenebtn').forEach(b=>{if(b.dataset.id===s.id)b.querySelector('strong').textContent=s.title});});
-function submitBuildName(){if(nameCompositionActive||busy||save.build.completed||screen!=='game'||playerTab!=='building'||buildingPosition(project,save.build).stage.type!=='identity')return;const input=$('#buildName'),value=input.value.slice(0,100);if(!value.trim()){toast('떠오르는 이름을 적어 주세요.');input.focus();return}save.build.name=value;actions['build-next']()}
+document.addEventListener('input',e=>{if(handleProfileInput(e)||handleIdentityStatInput(e.target))return;if(e.target.id==='bgmSeek'){seekBgm(e.target.value);return}if(e.target.id==='bgmVolume'){setBgmVolume(e.target.value);return}if(e.target.id==='buildName'){if(!e.isComposing&&!nameCompositionActive)updateBuildName(e.target);return}if(e.target.dataset.stat){if(save.build.completed)return;const d=(project.stats||[]).find(d=>d.id===e.target.dataset.stat),n=Number(e.target.value);if(d&&Number.isFinite(n)&&n>=d.min&&n<=d.max){save.build.stats[d.id]=n;persist()}return}if(e.target.id==='loreSearch'){loreQuery=e.target.value;renderLoreResults();return}const k=e.target.dataset.field;if(!k)return;const s=sget(),c=s.choices.find(c=>c.id===selectedChoice);let v=e.target.value;if(['delta','min'].includes(k)){v=Number(v);if(!Number.isFinite(v))return;v=Math.max(k==='min'?0:-9999,Math.min(9999,v));}if(k==='projectTitle')project.title=v;else(c||s)[k]=v;persist();$('#storyMount').innerHTML=story(s);if(k==='title')document.querySelectorAll('.scenebtn').forEach(b=>{if(b.dataset.id===s.id)b.querySelector('strong').textContent=s.title});});
+function cleanBuildName(text){
+ return text.normalize('NFC').replace(/[^가-힣ㄱ-ㅎㅏ-ㅣᄀ-하-ᅵᆨ-ᇂA-Za-z0-9]/g,'').normalize('NFC').slice(0,100);
+}
+function rejectBuildName(input){
+ input.dataset.rejected='true';
+ input.value='';
+ save.build.name='';
+ persist();
+ input.focus({preventScroll:true});
+ document.querySelector('.name-rejection')?.remove();
+ const noise=document.createElement('div');
+ noise.className='name-rejection';
+ noise.setAttribute('aria-hidden','true');
+ document.body.append(noise);
+ noise.addEventListener('animationend',()=>noise.remove(),{once:true});
+ setTimeout(()=>noise.remove(),700);
+}
+function updateBuildName(input){
+ if(save.build.completed)return false;
+ const value=cleanBuildName(input.value);
+ if(/아르카디아|arcadia/i.test(value)){
+  rejectBuildName(input);
+  return false;
+ }
+ if(value)delete input.dataset.rejected;
+ if(input.value!==value){
+  const caret=cleanBuildName(input.value.slice(0,input.selectionStart)).length;
+  input.value=value;
+  input.setSelectionRange(caret,caret);
+ }
+ if(save.build.name!==value){
+  save.build.name=value;
+  persist();
+ }
+ return true;
+}
+function submitBuildName(){
+ if(nameCompositionActive||busy||save.build.completed||screen!=='game'||playerTab!=='building'||buildingPosition(project,save.build).stage.type!=='identity')return;
+ const input=$('#buildName');
+ if(!updateBuildName(input))return;
+ if(!input.value){
+  if(!input.dataset.rejected)toast('떠오르는 이름을 적어 주세요.');
+  input.focus();
+  return;
+ }
+ actions['build-next']();
+}
 document.addEventListener('compositionstart',e=>{if(e.target.id==='buildName')nameCompositionActive=true});
-document.addEventListener('compositionend',e=>{if(e.target.id==='buildName')nameCompositionActive=false});
+document.addEventListener('compositionend',e=>{
+ if(e.target.id!=='buildName')return;
+ nameCompositionActive=false;
+ updateBuildName(e.target);
+});
 document.addEventListener('submit',e=>{
  if(e.target.id==='buildNameForm'||e.target.id==='mysticProposalForm')e.preventDefault();
 });
@@ -2083,7 +2133,7 @@ function monadEditorUI(){
   <p>이야기를 구성하는 최소 단위의 '흔적'들.<br>당신과 공명할 수 있는 듯 하다.</p>
   <div class="monad-shelf">
    <div class="monad-count" role="status"></div>
-   <div class="monad-price">모나드 1개당 사고 할당량 ${MONAD_COST} 소모</div>
+   <div class="monad-price">모나드 1개당 사고 소모량 ${MONAD_COST}</div>
    <div class="monad-track" role="group" aria-label="선택한 모나드"></div>
   </div>
   <div class="monad-list">${monadDefinitions.map(({id,name,lore,effect})=>`
