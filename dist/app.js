@@ -2083,7 +2083,7 @@ function monadEditorUI(){
   <p>이야기를 구성하는 최소 단위의 '흔적'들.<br>당신과 공명할 수 있는 듯 하다.</p>
   <div class="monad-shelf">
    <div class="monad-count" role="status"></div>
-   <div class="monad-price">모나드 하나당 사고 할당량 ${MONAD_COST}</div>
+   <div class="monad-price">모나드 1개당 사고 할당량 ${MONAD_COST} 소모</div>
    <div class="monad-track" role="group" aria-label="선택한 모나드"></div>
   </div>
   <div class="monad-list">${monadDefinitions.map(({id,name,lore,effect})=>`
@@ -2101,7 +2101,7 @@ function syncMonads(changed){
  const track=editor.querySelector('.monad-track');
  const previous=track.scrollLeft;
  const focused=track.contains(document.activeElement);
- editor.querySelector('.monad-count').textContent=`선택한 모나드 ${monads.length}개 · 사고 할당량 ${monads.length*MONAD_COST}`+(earnedMonads.length?` · 추가 습득 ${earnedMonads.length}`:'');
+ editor.querySelector('.monad-count').textContent=`선택한 모나드 ${monads.length}개`+(earnedMonads.length?` · 추가 습득 ${earnedMonads.length}`:'');
  const names=new Map(monadDefinitions.map(m=>[m.id,esc(m.name)]));
  const cardTitle=id=>`${monadIcon(id)}<strong>${names.get(id)}</strong>`;
  track.innerHTML=[

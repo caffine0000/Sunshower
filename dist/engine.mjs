@@ -14,7 +14,7 @@ export function normalizeProfile(raw={}){if(!raw||typeof raw!=='object'||Array.i
 
 export const THOUGHT_LIMIT_DEFAULT_MAX=600;
 export const MYSTIC_PROPOSAL_MAX_LENGTH=1000;
-export const MONAD_COST=50;
+export const MONAD_COST=40;
 export const monadDefinitions=[
  {id:'futurist-nostalgia',name:'미래주의자의 향수',lore:'뒤를 돌아보지 않는다던 자들은 모두 거짓말쟁이다. 모든 꿈은 향수이다.',effect:'사용하면 가장 그리운 순간을 꿈으로 등장시키지만 약 7일동안 효과를 잃는다.'},
  {id:'unreceivable-offering',name:'받을 수 없는 공물',lore:'공물은 바치는 이가 아닌 받는 이의 존재에 기반한다.',effect:'상자를 열면 아르카디아에 존재했던 물건 중 이 상자에 담을 수 있는 물건을 획득할 수 있다.'},
@@ -562,7 +562,8 @@ export function normalizePlayer(raw={}) {
  const legacyTraitCost=b.traitChoices?.example==='positive'?20:0;
  const legacyMysticCost=hasMysticProposal?LEGACY_MYSTIC_TRIGGER_COSTS[mysticSamples.trigger-1]:0;
  const legacySynthesisExtra=activeMagicNodes.includes('synthesis')?30:0;
- const maxStoredThought=1000000+Math.max(LEGACY_IMMORTAL_THOUGHT_COST,raceCost)+Math.max(0,traitCost+statCost+Math.max(mysticCost,legacyMysticCost)+magicCost+monadCost+legacyTraitCost+legacySynthesisExtra);
+ const cachedMonadCeiling=monads.length*Math.max(50,MONAD_COST); // Older saves charged 50 per pick.
+ const maxStoredThought=1000000+Math.max(LEGACY_IMMORTAL_THOUGHT_COST,raceCost)+Math.max(0,traitCost+statCost+Math.max(mysticCost,legacyMysticCost)+magicCost+cachedMonadCeiling+legacyTraitCost+legacySynthesisExtra);
  if(!Number.isInteger(storedThought)||storedThought<0||storedThought>maxStoredThought||!Number.isInteger(thoughtLimitBase)||thoughtLimitBase<0||thoughtLimitBase>1000000)throw Error('사고 한계 수치를 확인해 주세요.');
  const thoughtGiftReceived=b.thoughtGiftReceived??false;
  if(typeof thoughtGiftReceived!=='boolean')throw Error('사고 한계 확장 기록을 확인해 주세요.');
