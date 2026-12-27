@@ -98,6 +98,11 @@ const themeChoices=[{id:'rain',name:'수사관 사무실의 유리창',englishNa
  unlockLabel:'선택의 끝 이후의 12월 25일을 기념하며',note:'',preview:'birth-after-end',
  unlock:player=>player.perks.includes('birth-after-end'),
  presentation:{symbolTone:'white',background:birthdayWeather,touch:birthdayTouchImpact,transition:prismTransition,bgm:magicIsRealTrack}
+},{
+ id:'chronia',name:'시간을 달리는 소녀들',englishName:'Girls running through time',
+ unlockLabel:'Chronia의 프로듀서 되기',note:'',preview:'chronia',
+ hidden:true,unlock:()=>false,
+ presentation:{symbolTone:'white',background:chroniaWeather,touch:chroniaTouchImpact,transition:prismTransition}
 }];
 function characterBondComplete(player,work,id,name){
  const bonds=Array.isArray(work.bonds)?work.bonds:[];
@@ -106,7 +111,7 @@ function characterBondComplete(player,work,id,name){
   bond.events.every(event=>typeof event?.id==='string'&&player.events.includes(event.id)));
 }
 function themeUnlocked(theme){
- return !!theme&&(testThemesEnabled()||!theme.unlock||theme.unlock(save,project)===true);
+ return !!theme&&!theme.hidden&&(testThemesEnabled()||!theme.unlock||theme.unlock(save,project)===true);
 }
 const cardThemes=[
  {id:'glass',name:'유리 명함'},
@@ -226,7 +231,7 @@ function bgmSettingsUI(){
   </div>
  </section>`;
 }
-function settingsUI(){modal(`<div class="settings-heading"><div><span class="eyebrow">PREFERENCES</span><h2>설정</h2></div><button class="quiet" data-action="close" aria-label="설정 닫기">✕</button></div><section class="settings-section"><h3>테마</h3><div class="theme-options" role="group" aria-label="화면 테마">${themeChoices.map(themeNamecard).join('')}</div></section>${bgmSettingsUI()}<section class="settings-section credits-section"><h3>크레딧</h3><p class="credit-title">여우비와 커튼월<small>Sunshower & Curtain Wall</small></p><dl><div><dt>기획 · 이야기 · 이미지 제공</dt><dd>아크릴새우(AcrylicShrimp)</dd></div><div><dt>개발 지원</dt><dd>OpenAI Codex</dd></div></dl><details><summary>사용 서체</summary><p>Cormorant Garamond · Gowun Batang · Hahmlet · Noto Sans KR · Song Myung<br>Google Fonts · SIL Open Font License</p></details></section><section class="settings-section settings-reset-section"><h3>사이트 데이터</h3><p>현재 작품의 프로필·사진·플레이 기록·수집품·특전·설정과 쿠키를 삭제합니다. 필요한 기록은 먼저 세이브 코드로 보관해 주세요.</p><button type="button" class="settings-reset-button" data-action="reset-site-data">쿠키 및 플레이 데이터 삭제</button></section>`);$('#modal').classList.add('settings-dialog')}
+function settingsUI(){modal(`<div class="settings-heading"><div><span class="eyebrow">PREFERENCES</span><h2>설정</h2></div><button class="quiet" data-action="close" aria-label="설정 닫기">✕</button></div><section class="settings-section"><h3>테마</h3><div class="theme-options" role="group" aria-label="화면 테마">${themeChoices.filter(theme=>!theme.hidden).map(themeNamecard).join('')}</div></section>${bgmSettingsUI()}<section class="settings-section credits-section"><h3>크레딧</h3><p class="credit-title">여우비와 커튼월<small>Sunshower & Curtain Wall</small></p><dl><div><dt>기획 · 이야기 · 이미지 제공</dt><dd>아크릴새우(AcrylicShrimp)</dd></div><div><dt>개발 지원</dt><dd>OpenAI Codex</dd></div></dl><details><summary>사용 서체</summary><p>Cormorant Garamond · Gowun Batang · Hahmlet · Noto Sans KR · Song Myung<br>Google Fonts · SIL Open Font License</p></details></section><section class="settings-section settings-reset-section"><h3>사이트 데이터</h3><p>현재 작품의 프로필·사진·플레이 기록·수집품·특전·설정과 쿠키를 삭제합니다. 필요한 기록은 먼저 세이브 코드로 보관해 주세요.</p><button type="button" class="settings-reset-button" data-action="reset-site-data">쿠키 및 플레이 데이터 삭제</button></section>`);$('#modal').classList.add('settings-dialog')}
 function clearVisibleSiteCookies(){const names=(document.cookie||'').split(';').map(cookie=>cookie.split('=')[0].trim()).filter(Boolean),location=window.location,paths=new Set(['/']),parts=(location?.pathname||'/').split('/').filter(Boolean);let path='';for(const part of parts){path+='/'+part;paths.add(path);paths.add(path+'/')}const host=location?.hostname,domains=host?['',host,'.'+host]:[''];for(const name of names)for(const cookiePath of paths)for(const domain of domains){document.cookie=name+'=; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; path='+cookiePath+(domain?'; domain='+domain:'')+(location?.protocol==='https:'?'; Secure':'')}}
 function resetCurrentSiteData(){if(busy)return;if(!confirm('현재 작품의 프로필, 사진, 플레이 기록, 수집품, 특전, 설정과 쿠키를 삭제할까요? 저장한 세이브 코드가 없으면 복구할 수 없습니다.'))return;const keys=[playerSaveKey(),settingsKey];let failed=false;for(const key of keys){try{localStorage.removeItem(key)}catch{failed=true}try{window.sessionStorage?.removeItem(key)}catch{failed=true}}try{if(!testThemesEnabled())clearVisibleSiteCookies()}catch{failed=true}portraitUploadToken++;portraitProcessing=false;if(thoughtGiftPresentation)finishThoughtGiftPresentation(thoughtGiftPresentation);clearTimeout(thoughtGiftTimer);thoughtGiftTimer=null;endAllRippleHolds();clearTimeout(drawerCloseTimer);drawerCloseTimer=null;$('#modal').close();$('#modal').classList.remove('navigation-dialog','drawer-closing','settings-dialog','customization-dialog');save=normalizePlayer();preferences=normalizePreferences();screen='start';playerTab='building';customSection=null;cardThemePickerOpen=false;loreQuery='';anim='';nameCompositionActive=false;storageOK=!failed;render();syncBgmPlayback();toast(failed?'일부 데이터를 삭제하지 못했어요. 브라우저의 사이트 데이터 설정을 확인해 주세요.':'쿠키와 플레이 데이터를 삭제했어요.')}
 function restoreUI(){modal('<h2>저장한 데이터 불러오기</h2><p>프로필과 진행 기록을 복원합니다.</p><textarea id="playerInput" class="data-code" aria-label="불러올 플레이 데이터" placeholder="저장한 플레이 코드를 붙여 넣으세요"></textarea><div class="actions"><button data-action="close">닫기</button><button class="primary" data-action="player-restore">불러오기</button></div>')}
@@ -285,6 +290,46 @@ const cafeStaffArtwork=Array.from({length:56},(_,index)=>
 );
 const cafeStaffSeen=new Set();
 let cafeStaffOrder;
+function chroniaDial(){
+ const teeth=Array.from({length:24},(_,i)=>`<path transform="rotate(${i*15} 60 60)" d="M60 5v${i%2?6:11}"/>`).join('');
+ return `<svg class="chronia-dial" aria-hidden="true" viewBox="0 0 120 120" fill="none" stroke="currentColor">
+  <circle cx="60" cy="60" r="57"/><circle cx="60" cy="60" r="42"/><circle cx="60" cy="60" r="40"/>
+  <g stroke-width="1.6">${teeth}</g>
+  <g class="chronia-gear" stroke-width="5"><circle cx="45" cy="75" r="14" stroke-dasharray="4 4"/><circle cx="45" cy="75" r="9"/><circle cx="45" cy="75" r="3"/></g>
+  <path stroke-width="2" d="M60 60 34 44"/><path class="chronia-hand" d="M60 69V19l-2 8h4l-2-8"/>
+  <circle cx="60" cy="60" r="3" fill="currentColor"/></svg>`;
+}
+function chroniaWeather(){
+ const sky=`<div class="weather-world chronia-world ${screen==='start'?'chronia-title':''}" aria-hidden="true">
+  ${chroniaDial()}<i></i><i></i><i></i>
+  <div class="chronia-charms">${['✦','☾','✧','✦','☽','✧'].map((symbol,i)=>`<span style="--drop:${[9,16,6,12,8,17][i]}vh">${symbol}</span>`).join('')}</div>
+ </div>`;
+ if(screen==='start')return sky;
+ const cast=['bonnet','crown','ribbon'].map((id,i)=>`
+  <button type="button" class="chronia-idol" aria-label="Chronia ${['왼쪽','가운데','오른쪽'][i]} 멤버 응원하기" style="--beat:${[.84,.76,.89][i]}s;--phase:-${i*1.45}s">
+   <span><i><img src="assets/chronia/${id}.webp" alt="" draggable="false"><img src="assets/chronia/${id}-smile.webp" alt="" draggable="false"></i></span>
+  </button>`).join('');
+ return sky+`<div class="chronia-stage">${cast}</div>`;
+}
+function chroniaTouchImpact(event){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const stars=Array.from({length:16},(_,i)=>{
+  const angle=(i+Math.random()*.6)*Math.PI/8,r=26+Math.random()*65;
+  return `<i style="--x:${Math.cos(angle)*r}px;--y:${Math.sin(angle)*r}px;--size:${9+Math.random()*14}px">${i%3?'✦':'★'}</i>`;
+ }).join('');
+ appendTouchImpact(...touchImpactOrigin(event),'chronia-sparks',stars,850);
+}
+document.addEventListener('click',event=>{
+ const idol=event.target.closest?.('.chronia-idol');
+ if(!idol)return;
+ clearTimeout(idol.smileTimer);
+ idol.classList.add('smiling');
+ idol.smileTimer=setTimeout(()=>idol.classList.remove('smiling'),2200);
+ const {left,top,width,height}=idol.getBoundingClientRect();
+ const hearts=Array.from({length:7},(_,i)=>`<i style="--x:${(i-3)*17}px;--y:-${38+Math.random()*64}px;--size:${14+Math.random()*12}px">♥</i>`).join('');
+ appendTouchImpact(document.body,left+width/2,top+height*.3,'chronia-hearts',hearts,970);
+});
+
 function birthdayWeather(){
  const confetti=Array.from({length:44},(_,i)=>
   `<i style="left:${Math.random()*100}%;--fall:${8+Math.random()*10}s;--delay:-${Math.random()*18}s;--drift:${Math.random()*22-11}vw;--size:${4+i%6}px"></i>`
