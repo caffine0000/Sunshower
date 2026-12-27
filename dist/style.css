@@ -3498,7 +3498,7 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
  --identity-stat-rank:#ffe4f6;--race-trait-surface:#271239;--race-trait-caption:#dfbcf9;--race-trait-edge:#db95fc66;
  --race-trait-special-surface:#47152f;--race-trait-special-edge:#ff799f;--race-trait-special-label:#ffb8c5;
  --chronia-glass:linear-gradient(123deg,#271242ec,#190d2aea 55%,#460e2be8);
- --chronia-size:min(31vw,30dvh,270px);
+ --chronia-size:min(44vw,40dvh,360px);
  --chronia-trim:linear-gradient(95deg,#8c4fff,#f6cdff 48%,#fc2749);
  --chronia-face:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20180%20124%22%20fill%3D%22none%22%20stroke%3D%22%23f8d2ff%22%20opacity%3D%22.21%22%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2261%22%20r%3D%2254%22/%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2261%22%20r%3D%2249%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%221%204.13%22/%3E%3Cpath%20d%3D%22M94%2045L120%2061%20149%2032%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2261%22%20r%3D%223%22%20fill%3D%22%23fff%22/%3E%3Cg%20transform%3D%22translate%2862%2082%29%22%3E%3Ccircle%20r%3D%2232%22%20stroke-width%3D%228%22%20stroke-dasharray%3D%226%206.57%22/%3E%3Ccircle%20r%3D%2227%22%20stroke-width%3D%224%22/%3E%3Ccircle%20r%3D%226%22/%3E%3Cpath%20d%3D%22M0%206v20M0-6v-20M6%200h20M-6%200h-20%22%20stroke-width%3D%224%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2249%22%20r%3D%2215%22%20stroke-dasharray%3D%225%204.42%22%20stroke-width%3D%226%22/%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2249%22%20r%3D%2212%22/%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2249%22%20r%3D%224%22/%3E%3C/svg%3E");
 }
@@ -3525,20 +3525,20 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 .chronia-idol::before{content:"";position:absolute;inset:86% -12% -6%;background:radial-gradient(ellipse,#fff9,#ffe1ff66 35%,transparent 70%);border-radius:50%}
 .chronia-idol:nth-child(2){margin-bottom:2dvh}
 .chronia-idol :is(span,i,img){position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.chronia-idol span{animation:chronia-hop var(--beat) var(--phase) infinite}
-.chronia-idol i{animation:chronia-flip 6s var(--phase) infinite;filter:drop-shadow(0 5px 6px #4a126967)}
+.chronia-idol i{animation:chronia-turn 10s var(--phase) linear infinite;filter:drop-shadow(0 5px 6px #4a126967)}
 .chronia-idol img{transition:opacity .14s}
 .chronia-idol img+img,.chronia-idol.smiling img:first-child{opacity:0}
 .chronia-idol.smiling img+img{opacity:1}
-.chronia-idol.smiling span{animation-duration:.47s}
-@keyframes chronia-hop{
- 0%,100%{transform:translateY(1%) rotate(-4deg) scale(1.03,.97)}
- 46%{transform:translateY(-9%) rotate(5deg) scale(.98,1.02)}
-}
-@keyframes chronia-flip{
- 0%,30%{transform:translateX(-6%) rotateY(0)}
- 40%,78%{transform:translateX(6%) rotateY(180deg)}
- 89%,100%{transform:translateX(-6%) rotateY(360deg)}
+@keyframes chronia-turn{
+ 0%,46%{transform:translateY(0) rotateY(0)}
+ 47%{transform:translateY(-3%) rotateY(24deg)}
+ 48%{transform:translateY(-4%) rotateY(90deg)}
+ 49%{transform:translateY(-3%) rotateY(156deg)}
+ 50%,96%{transform:translateY(0) rotateY(180deg)}
+ 97%{transform:translateY(-3%) rotateY(204deg)}
+ 98%{transform:translateY(-4%) rotateY(270deg)}
+ 99%{transform:translateY(-3%) rotateY(336deg)}
+ 100%{transform:translateY(0) rotateY(360deg)}
 }
 .chronia-sparks i,.chronia-hearts i{position:absolute;translate:-50% -50%;font:var(--size)/1 serif;color:#ffe6ff;text-shadow:0 0 4px #fbecff,0 0 8px #a200ff,0 0 14px #7800ff;animation:chronia-burst .76s cubic-bezier(.19,.72,.26,1) both}
 .chronia-sparks i:nth-child(even),.chronia-hearts i{color:#ffacc4;text-shadow:0 0 3px #fff,0 0 7px #ff143d,0 0 12px #ff0037}

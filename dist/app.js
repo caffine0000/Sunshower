@@ -306,7 +306,7 @@ function chroniaWeather(){
  </div>`;
  if(screen==='start')return sky;
  const cast=['bonnet','crown','ribbon'].map((id,i)=>`
-  <button type="button" class="chronia-idol" aria-label="Chronia ${['왼쪽','가운데','오른쪽'][i]} 멤버 응원하기" style="--beat:${[.84,.76,.89][i]}s;--phase:-${i*1.45}s">
+  <button type="button" class="chronia-idol" aria-label="Chronia ${['왼쪽','가운데','오른쪽'][i]} 멤버 응원하기" style="--phase:-${i*1.6}s">
    <span><i><img src="assets/chronia/${id}.webp" alt="" draggable="false"><img src="assets/chronia/${id}-smile.webp" alt="" draggable="false"></i></span>
   </button>`).join('');
  return sky+`<div class="chronia-stage">${cast}</div>`;
