@@ -95,12 +95,12 @@ const themeChoices=[{id:'rain',name:'수사관 사무실의 유리창',englishNa
  }
 },{
  id:'birth-after-end',name:'끝 이후의 탄생일',englishName:'Birth after end',
- unlockLabel:'선택의 끝 이후의 12월 25일을 기념하며',note:'',preview:'birth-after-end',
+ unlockLabel:'선택의 끝 이후의 12월 25일을 기념하며',note:'행복한 축복절 되길.',preview:'birth-after-end',
  unlock:player=>player.perks.includes('birth-after-end'),
  presentation:{symbolTone:'white',background:birthdayWeather,touch:birthdayTouchImpact,transition:prismTransition,bgm:magicIsRealTrack}
 },{
  id:'chronia',name:'시간을 달리는 소녀들',englishName:'Girls running through time',
- unlockLabel:'Chronia의 프로듀서 되기',note:'',preview:'chronia',
+ unlockLabel:'Chronia의 프로듀서 되기',note:'저무는 해, 오늘의 구름, 그리고 내일의 달.',preview:'chronia',
  hidden:!testThemesEnabled(),unlock:()=>false,
  presentation:{symbolTone:'white',background:chroniaWeather,touch:chroniaTouchImpact,transition:prismTransition}
 }];

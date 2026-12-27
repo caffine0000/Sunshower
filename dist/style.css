@@ -3385,8 +3385,8 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 .theme-namecard[data-preview="birth-after-end"]:disabled .theme-card-city{background:#241434 var(--birthday-stars)}
 .theme-namecard[data-preview="birth-after-end"]:enabled .theme-card-city{
  opacity:1;background:linear-gradient(90deg,#241434fa,#3b1d57cc 46%,#43275017),var(--birthday-art) center 43%/cover}
-.theme-namecard[data-preview="birth-after-end"] :is(.theme-card-glass,.theme-card-frame,.theme-card-note){display:none}
-.theme-namecard[data-preview="birth-after-end"] :is(.theme-card-condition,.theme-card-kicker){color:#f4dbff}
+.theme-namecard[data-preview="birth-after-end"] :is(.theme-card-glass,.theme-card-frame){display:none}
+.theme-namecard[data-preview="birth-after-end"] :is(.theme-card-condition,.theme-card-kicker,.theme-card-note){color:#f4dbff}
 .theme-namecard[data-preview="birth-after-end"] .theme-card-status{color:#fff;background:#34204cef;border-color:#f1d4ff99}
 @media(max-aspect-ratio:11/10),(max-width:650px) and (orientation:portrait){
  .birthday-scene{width:118dvh;top:auto;bottom:-4dvh;translate:-50% 0}
@@ -3563,7 +3563,8 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 [data-theme="chronia"] :is(.section-location span,.settings-heading h2,.custom-popup-heading h2,.tab-heading h1)::after{content:"  ✦  ☾";font-size:.78em;color:white;text-shadow:0 0 7px #fff}
 [data-theme="chronia"] :is(.game-header,.custom-popup-heading,.drawer-nav,.player .story,.transfer-section){background:var(--chronia-face) right 20% top 50%/160px auto no-repeat,var(--chronia-glass)}
 .theme-namecard[data-preview="chronia"] .theme-card-city,.bgm-player[data-bgm-theme="chronia"]{--bgm-scene:url('assets/chronia/title.webp')}
-.theme-namecard[data-preview="chronia"] .theme-card-city{background:var(--bgm-scene) center/cover}
+.theme-namecard[data-preview="chronia"] .theme-card-note{color:#fff1ff;text-shadow:0 1px 4px #18072d}
+.theme-namecard[data-preview="chronia"] .theme-card-city{background:linear-gradient(90deg,#1b072dd9,#43134188 60%,transparent),var(--bgm-scene) center/cover}
 @media(prefers-reduced-motion:reduce){
  .chronia-world *,.chronia-idol :is(span,i,img){animation:none;transition:none}
 }
