@@ -992,12 +992,18 @@ function playStartUI(){
  const local=date.toLocaleString('ko-KR',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
  return `<p class="play-start">플레이 시작 · <time datetime="${date.toISOString()}">${local}</time> · v${esc(startVersion)}</p>`;
 }
+function formationBar(name,level,max,rank,label){
+ const outlier=level===6?' identity-stat-rank-outlier':'';
+ return `<div class="identity-stat"><b>${esc(name)}</b>
+  <span class="identity-stat-bar" aria-hidden="true" style="--identity-stat-level:${level};--identity-stat-steps:${max}">
+   <span class="identity-stat-segments">${statBarSegments(1,max)}</span>
+  </span>
+  <span class="formation-grade"><b class="identity-stat-rank${outlier}">${rank}</b> ${esc(label)}</span></div>`;
+}
 function formationStats(){
- const segments=statBarSegments(IDENTITY_STAT_MIN,IDENTITY_STAT_MAX);
  const bars=identityStatDefinitions.map(({id,name})=>{
   const level=save.build.identityStats[id],{rank,label}=identityStatGrade(level);
-  return `<div class="identity-stat"><b>${name}</b><span class="identity-stat-bar" aria-hidden="true" style="--identity-stat-level:${level}"><span class="identity-stat-segments">${segments}</span></span>
-   <span class="formation-grade"><b class="identity-stat-rank${level===IDENTITY_STAT_MAX?' identity-stat-rank-outlier':''}">${rank}</b> ${label}</span></div>`;
+  return formationBar(name,level,IDENTITY_STAT_MAX,rank,label);
  }).join('');
  return `<section><h2>스테이터스</h2><div class="identity-stat-grid">${bars}</div>${(project.stats||[]).map(stat=>`<p>${displayText(stat.name)} · ${save.build.stats[stat.id]??stat.initial}</p>`).join('')}</section>`;
 }
@@ -1010,27 +1016,27 @@ function formationTraits(){
   const variants=divisions.filter(d=>selected.includes(d.id));
   const overrides=Object.assign({},...variants.map(d=>d.traitOverrides));
   const names=traits.slice(0,defaultRaceDetails[id]?.traitCount??3).map((trait,i)=>({...trait,...overrides[i]}))
-   .concat(variants.flatMap(d=>d.extraTraits||[])).map(t=>`<span class="${t.tone==='faded'?'formation-faded':''}">${esc(t.name)}</span>`);
-  if(replica)names.push('레플리카');
-  return `<p><b>${esc(raceTypes.find(r=>r.id===id).name)}</b> · ${names.join(' · ')}</p>`;
+   .concat(variants.flatMap(d=>(d.extraTraits||[]).map(t=>({...t,tone:'altered'}))));
+  if(replica)names.push({name:'레플리카',tone:'altered'});
+  return `<p class="formation-race"><b>${esc(raceTypes.find(r=>r.id===id).name)}</b> · ${names.map(t=>`<span data-tone="${esc(t.tone||'native')}">${esc(t.name)}</span>`).join(' · ')}</p>`;
  }).join('');
  const traits=identityTraits.map(({id,levels})=>{
   const level=traitChoices[id]||'neutral';
   return level==='neutral'?'':`<span data-tone="${level}">${identityLevelSymbols[level]} ${esc(levels[level].name)}</span>`;
  }).join('');
- return `<section><h2>특징</h2>${race.immortal?'<p>영생종</p>':''}${inherited}<div class="formation-tags">${traits||'선택한 추가 특성이 없습니다.'}</div></section>`;
+ return `<section><h2>특징</h2>${inherited}<div class="formation-tags">${traits||'선택한 추가 특성이 없습니다.'}</div></section>`;
 }
 function formationMagic(){
  const b=save.build,icons=magicNodeIcons();
  const nodes=magicNodes.filter(node=>b.activeMagicNodes.includes(node.id));
  const samples=b.mysticProposal.trim()?mysticSampleDefinitions.map(({id,name,levels})=>{
   const level=b.mysticSamples[id];
-  return `<span>${name} ${mysticSampleRanks[level-1]} · ${esc(levels[level-1].name)}</span>`;
+  return formationBar(name,level,levels.length,mysticSampleRanks[level-1],levels[level-1].name);
  }).join(''):'';
  return `<section><h2>마법</h2>
-  ${samples?`<p class="formation-proposal">${esc(b.mysticProposal)}</p><div class="formation-tags">${samples}</div>`:''}
+  ${samples?`<p class="formation-proposal">${esc(b.mysticProposal)}</p><div class="identity-stat-grid formation-magic-bars">${samples}</div>`:''}
   ${nodes.length?`<h3>활성화한 노드 · ${nodes.length}</h3><div class="formation-tags">${nodes.map(({id,name})=>`<span>${icons[id]?`<img src="${icons[id]}" alt="">`:''}${esc(name)}</span>`).join('')}</div>`:'<p>활성화한 마법이 없습니다.</p>'}
-  ${b.authorityAwakened?`<h3>권능 · 오버로어</h3><p>${b.overlore.defined?`<strong>${esc(b.overlore.title)}</strong><br>${esc(b.overlore.effect)}`:'미정의'}</p>`:''}
+  ${b.authorityAwakened?`<h3 class="formation-overlore"><img src="assets/overlore.webp" alt="" width="40" height="40">권능 · 오버로어</h3><p>${b.overlore.defined?`<strong>${esc(b.overlore.title)}</strong><br>${esc(b.overlore.effect)}`:'미정의'}</p>`:''}
  </section>`;
 }
 function formationSummary(){
