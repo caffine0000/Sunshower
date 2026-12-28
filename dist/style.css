@@ -3579,3 +3579,29 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 @media(prefers-reduced-motion:reduce){
  .chronia-world *,.chronia-idol :is(span,i,img){animation:none;transition:none}
 }
+
+/* Investigator formation */
+.formation-review{padding:clamp(16px,4vw,38px);color:var(--ink)}
+.formation-review .cutscene-top{position:static;padding:0;margin-bottom:12px}
+.formation-review h1{font:700 clamp(21px,4vw,29px)/1.4 'Gowun Batang',serif;text-align:center;margin:8px auto 22px}
+.formation-summary{max-width:660px;margin:0 auto 24px;overflow-wrap:anywhere;color:var(--ink)}
+.formation-summary .profile-summary{margin:0 auto 24px}
+.formation-summary>section:not(.profile-summary){border-top:1px solid var(--line);padding:20px 0}
+.formation-summary h2{display:flex;align-items:center;gap:9px;color:var(--ink);font:700 18px/1.5 'Gowun Batang',serif;margin:0 0 12px}
+.formation-summary h2:before{content:"";width:6px;height:6px;transform:rotate(45deg);border:1px solid var(--green)}
+.formation-summary h3{font-size:13px;margin:16px 0 8px;color:var(--green)}
+.formation-summary p:not(.idcard-name,.idcard-intro){margin:6px 0 10px;color:var(--ink);line-height:1.7;white-space:pre-line}
+.formation-summary .identity-stat-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+.formation-grade{text-align:right;white-space:nowrap}
+.formation-grade b{margin-right:5px}
+.formation-tags,.formation-monads{display:flex;flex-wrap:wrap;gap:7px;font-size:12px;color:var(--muted)}
+.formation-tags>span,.formation-monads>span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:5px;padding:6px 9px;color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.formation-tags [data-tone=positive]{border-left:3px solid var(--choice-positive)}
+.formation-tags [data-tone=negative]{border-left:3px solid var(--choice-negative)}
+.formation-tags img{width:21px;height:21px;object-fit:contain;background:#33244c;padding:2px;border-radius:4px}
+.formation-faded{opacity:.65;text-decoration:line-through}
+.formation-monads .monad-icon{width:30px;height:30px;flex:none}
+.formation-monads>span{font:700 14px 'Gowun Batang',serif}
+.formation-proposal{font:700 17px 'Gowun Batang',serif}
+.play-start{font-size:12px;color:var(--muted);line-height:1.8;word-break:keep-all}
+.formation-review .cutscene-buttons{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;max-width:660px;margin:auto}

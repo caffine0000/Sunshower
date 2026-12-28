@@ -1,7 +1,6 @@
-import {fresh,validate,replay,encode,decode,normalizePlayer,encodePlayer,decodePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,chooseBuildingGender,formatPlayerText,chooseBuildingBranch,normalizeProfile,raceTypes,raceDivisionDetails,allowsMultipleRaceDivisions,selectedRaceDivisionIds,raceDisplay,selectRace,thoughtLimitMaximum,THOUGHT_LIMIT_GIFT_BONUS,grantThoughtGift,identityTraits,identityTraitLevels,raceModifierThoughtCost,raceDivisionThoughtCost,identityStatDefinitions,IDENTITY_STAT_MIN,IDENTITY_STAT_MAX,IDENTITY_STAT_STEP_COST,MYSTIC_PROPOSAL_MAX_LENGTH,mysticSampleDefinitions,mysticThoughtCost,magicNodes,canUseMagic,canAwakenAuthority,overloreLimits,monadDefinitions,MONAD_COST} from './engine.mjs';
+import {APP_VERSION,fresh,validate,replay,encode,decode,normalizePlayer,encodePlayer,decodePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,chooseBuildingGender,formatPlayerText,chooseBuildingBranch,normalizeProfile,raceTypes,raceDivisionDetails,allowsMultipleRaceDivisions,selectedRaceDivisionIds,raceDisplay,selectRace,thoughtLimitMaximum,THOUGHT_LIMIT_GIFT_BONUS,grantThoughtGift,identityTraits,identityTraitLevels,raceModifierThoughtCost,raceDivisionThoughtCost,identityStatDefinitions,IDENTITY_STAT_MIN,IDENTITY_STAT_MAX,IDENTITY_STAT_STEP_COST,MYSTIC_PROPOSAL_MAX_LENGTH,mysticSampleDefinitions,mysticThoughtCost,magicNodes,canUseMagic,canAwakenAuthority,overloreLimits,monadDefinitions,MONAD_COST} from './engine.mjs';
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>crypto.randomUUID(),clone=x=>JSON.parse(JSON.stringify(x));
 const displayText=value=>esc(formatPlayerText(value,save?.build));
-const APP_VERSION='0.1.0';
 const forest='https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1400&q=85';
 const sample={schema:1,id:'gallim-forest-v1',title:'여우비와 커튼월',description:'잊혀진 숲에서 시작되는, 오직 당신만의 이야기.',start:'arrival',scenes:[{id:'arrival',title:'낯선 숲의 입구',body:'눈을 뜨자, 이름 모를 숲이 당신을 감싸고 있습니다.\n젖은 흙의 향기와 멀리서 들려오는 작은 종소리.\n\n발치에는 두 갈래 길이 놓여 있습니다.\n한쪽은 희미한 빛이, 다른 쪽은 깊은 안개가 이끕니다.\n\n당신은 어디로 향하겠습니까?',image:forest,choices:[{id:'follow-light',label:'희미한 빛을 따라간다',description:'나뭇잎 사이로 따스한 빛이 스며듭니다.',target:'clearing',effect:'glow',delta:1,min:0},{id:'enter-mist',label:'안개 속으로 걸어간다',description:'알 수 없는 속삭임이 당신을 부릅니다.',target:'mist',effect:'fade',delta:2,min:0}]},{id:'clearing',title:'빛이 머무는 자리',body:'숲이 열리고, 작은 공터가 나타납니다.\n오래된 우물 위에 은빛 열쇠가 놓여 있습니다.\n\n열쇠를 쥐자 마음속에 잊고 있던 용기가 차오릅니다.',image:forest,choices:[{id:'take-key',label:'열쇠를 들고 문을 찾는다',description:'당신의 다음 이야기가 기다립니다.',target:'ending',effect:'glow',delta:2,min:0}]},{id:'mist',title:'안개 너머의 목소리',body:'안개 속에서 작은 그림자가 다가옵니다.\n“길을 잃었니? 아니면, 길을 찾으러 왔니?”\n\n그 목소리를 따라 한 걸음 더 내딛습니다.',image:forest,choices:[{id:'trust-voice',label:'목소리를 믿고 따라간다',description:'두려움 너머로 한 걸음.',target:'ending',effect:'shake',delta:1,min:0}]},{id:'ending',title:'새로운 시작',body:'마침내 숲의 끝에 도착했습니다.\n뒤돌아보니 당신이 걸어온 길에 작은 꽃들이 피어 있습니다.\n\n어떤 선택도 헛되지 않았습니다.\n이제, 당신만의 이야기를 써 내려갈 차례입니다.',image:forest,choices:[]}]};
 function testThemesEnabled(){
@@ -799,12 +798,12 @@ const actions={
  },
  'player-tab'(id){if(busy||!investigatorTabs.some(tab=>tab.id===id))return;if(!canOpenPlayerTab(id))return toast('프로필을 먼저 완성해 주세요.');playerTab=id;close();render();$('.menu-toggle')?.focus()},
  menu(){if(!busy)menuUI()},enter(){screen='game';playerTab=save.build.completed?'story':'building';render()},'open-transfer'(){if(busy)return;restoreUI()},'title-screen'(){if(busy)return;screen='start';render()},
- 'choose-building-scene'(id){if(busy||save.build.completed||buildingPosition(project,save.build).stage.type!=='branch')return;try{save.build=chooseBuildingBranch(project,save.build,id);persist();render()}catch(e){toast(e.message)}},
- 'choose-gender'(value){if(busy||save.build.completed||buildingPosition(project,save.build).stage.type!=='gender')return;try{save.build=chooseBuildingGender(project,save.build,value);persist();render()}catch(e){toast(e.message)}},
+ 'choose-building-scene'(id){if(busy||save.build.completed||buildingPosition(project,save.build).stage.type!=='branch')return;try{save.build=chooseBuildingBranch(project,save.build,id,save.perks);persist();render()}catch(e){toast(e.message)}},
+ 'choose-gender'(value){if(busy||save.build.completed||buildingPosition(project,save.build).stage.type!=='gender')return;try{save.build=chooseBuildingGender(project,save.build,value,save.perks);persist();render()}catch(e){toast(e.message)}},
  'speak-name'(){submitBuildName()},
- 'build-next'(){if(busy)return;try{const position=buildingPosition(project,save.build),draft={...save.build,stats:{...save.build.stats}};if(position.stage.type==='stat'){const input=$('#cutsceneStat'),value=Number(input.value);if(input.value.trim()===''||!Number.isFinite(value))return toast('스탯 값을 입력해 주세요.');draft.stats[position.stage.stat.id]=value}const next=moveBuilding(project,draft,1),commit=()=>{save.build=next;persist();render()};if(position.stage.type==='opening')return themeTransition(commit).catch(e=>toast(e.message));commit()}catch(e){toast(e.message)}},
- 'build-back'(){if(busy)return;try{save.build=moveBuilding(project,save.build,-1);persist();render()}catch(e){toast(e.message)}},
- 'build-complete'(){if(busy)return;try{save.build=completeBuilding(project,save.build);persist();render();toast('인적 정보를 확정했어요.')}catch(e){toast(e.message)}},
+ 'build-next'(){if(busy)return;try{const position=buildingPosition(project,save.build),draft={...save.build,stats:{...save.build.stats}};if(position.stage.type==='stat'){const input=$('#cutsceneStat'),value=Number(input.value);if(input.value.trim()===''||!Number.isFinite(value))return toast('스탯 값을 입력해 주세요.');draft.stats[position.stage.stat.id]=value}const next=moveBuilding(project,draft,1,save.perks),commit=()=>{save.build=next;persist();render()};if(position.stage.type==='opening')return themeTransition(commit).catch(e=>toast(e.message));commit()}catch(e){toast(e.message)}},
+ 'build-back'(){if(busy)return;try{save.build=moveBuilding(project,save.build,-1,save.perks);persist();render()}catch(e){toast(e.message)}},
+ 'build-complete'(){if(busy)return;try{const next={...save,build:completeBuilding(project,save.build,save.perks)};if(!put(playerSaveKey(),next))return;save=next;render();window.scrollTo(0,0);toast('인적 정보를 확정했어요.')}catch(e){toast(e.message)}},
  'build-reopen'(){if(busy||!confirm('인적 정보를 다시 작성할까요? 기존 이름과 스탯을 가져오며, 사건 진행 기록은 유지됩니다.'))return;save.build={...save.build,completed:false,cutscene:{scene:'opening'}};persist();render()},
 
  'add-stat'(){modal('<h2>빌딩 스탯 추가</h2><p>게임 규칙에 맞게 항목과 범위를 직접 설정하세요.</p><label class="field">이름<input id="statName" maxlength="40" value=""></label><label class="field">최솟값<input id="statMin" type="number" value="0"></label><label class="field">최댓값<input id="statMax" type="number" value="10"></label><div class="actions"><button data-action="close">취소</button><button class="primary" data-action="confirm-stat">추가</button></div>')},
@@ -986,7 +985,63 @@ document.addEventListener('click',syncBgmPlayback,{capture:true,once:true});
 render();
 syncBgmPlayback();
 
-function buildSummary(){return `<div class="player-summary"><strong>${esc(save.build.name||'이름 미설정')}</strong><span class="status-pill">${save.build.completed?'빌딩 완료':'빌딩 진행 중'}</span>${save.build.gender?`<span class="profile-gender">${save.build.gender==='male'?'남성':'여성'}</span>`:''}</div><div class="stat-grid">${identityStatDefinitions.map(({id,name})=>{
+function playStartUI(){
+ const {startedAt,startVersion,completed}=save.build;
+ if(!startedAt)return completed?'<p class="play-start">플레이 시작 · 기록 없음</p>':'';
+ const date=new Date(startedAt);
+ const local=date.toLocaleString('ko-KR',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ return `<p class="play-start">플레이 시작 · <time datetime="${date.toISOString()}">${local}</time> · v${esc(startVersion)}</p>`;
+}
+function formationStats(){
+ const segments=statBarSegments(IDENTITY_STAT_MIN,IDENTITY_STAT_MAX);
+ const bars=identityStatDefinitions.map(({id,name})=>{
+  const level=save.build.identityStats[id],{rank,label}=identityStatGrade(level);
+  return `<div class="identity-stat"><b>${name}</b><span class="identity-stat-bar" aria-hidden="true" style="--identity-stat-level:${level}"><span class="identity-stat-segments">${segments}</span></span>
+   <span class="formation-grade"><b class="identity-stat-rank${level===IDENTITY_STAT_MAX?' identity-stat-rank-outlier':''}">${rank}</b> ${label}</span></div>`;
+ }).join('');
+ return `<section><h2>스테이터스</h2><div class="identity-stat-grid">${bars}</div>${(project.stats||[]).map(stat=>`<p>${displayText(stat.name)} · ${save.build.stats[stat.id]??stat.initial}</p>`).join('')}</section>`;
+}
+function formationTraits(){
+ const {race,traitChoices}=save.build;
+ const replica=race.primary==='automaton'&&race.mixed&&race.secondary;
+ const inherited=[race.primary,!replica&&race.secondary].filter(Boolean).map(id=>{
+  const {traits,divisions}=raceDefinition(id);
+  const selected=selectedRaceDivisionIds(race,id);
+  const variants=divisions.filter(d=>selected.includes(d.id));
+  const overrides=Object.assign({},...variants.map(d=>d.traitOverrides));
+  const names=traits.slice(0,defaultRaceDetails[id]?.traitCount??3).map((trait,i)=>({...trait,...overrides[i]}))
+   .concat(variants.flatMap(d=>d.extraTraits||[])).map(t=>`<span class="${t.tone==='faded'?'formation-faded':''}">${esc(t.name)}</span>`);
+  if(replica)names.push('레플리카');
+  return `<p><b>${esc(raceTypes.find(r=>r.id===id).name)}</b> · ${names.join(' · ')}</p>`;
+ }).join('');
+ const traits=identityTraits.map(({id,levels})=>{
+  const level=traitChoices[id]||'neutral';
+  return level==='neutral'?'':`<span data-tone="${level}">${identityLevelSymbols[level]} ${esc(levels[level].name)}</span>`;
+ }).join('');
+ return `<section><h2>특징</h2>${race.immortal?'<p>영생종</p>':''}${inherited}<div class="formation-tags">${traits||'선택한 추가 특성이 없습니다.'}</div></section>`;
+}
+function formationMagic(){
+ const b=save.build,icons=magicNodeIcons();
+ const nodes=magicNodes.filter(node=>b.activeMagicNodes.includes(node.id));
+ const samples=b.mysticProposal.trim()?mysticSampleDefinitions.map(({id,name,levels})=>{
+  const level=b.mysticSamples[id];
+  return `<span>${name} ${mysticSampleRanks[level-1]} · ${esc(levels[level-1].name)}</span>`;
+ }).join(''):'';
+ return `<section><h2>마법</h2>
+  ${samples?`<p class="formation-proposal">${esc(b.mysticProposal)}</p><div class="formation-tags">${samples}</div>`:''}
+  ${nodes.length?`<h3>활성화한 노드 · ${nodes.length}</h3><div class="formation-tags">${nodes.map(({id,name})=>`<span>${icons[id]?`<img src="${icons[id]}" alt="">`:''}${esc(name)}</span>`).join('')}</div>`:'<p>활성화한 마법이 없습니다.</p>'}
+  ${b.authorityAwakened?`<h3>권능 · 오버로어</h3><p>${b.overlore.defined?`<strong>${esc(b.overlore.title)}</strong><br>${esc(b.overlore.effect)}`:'미정의'}</p>`:''}
+ </section>`;
+}
+function formationSummary(){
+ const b=save.build;
+ const monads=[...b.monads,...b.earnedMonads].map(id=>monadDefinitions.find(m=>m.id===id));
+ return `<div class="formation-summary">
+  ${profileSummary()}${formationStats()}${formationTraits()}${formationMagic()}
+  <section><h2>선택한 모나드</h2>${monads.length?`<div class="formation-monads">${monads.map(({name,id})=>`<span>${monadIcon(id)}${esc(name)}</span>`).join('')}</div>`:'<p>선택한 모나드가 없습니다.</p>'}</section>
+ </div>`;
+}
+function buildSummary(){return `${playStartUI()}<div class="player-summary"><strong>${esc(save.build.name||'이름 미설정')}</strong><span class="status-pill">${save.build.completed?'빌딩 완료':'빌딩 진행 중'}</span>${save.build.gender?`<span class="profile-gender">${save.build.gender==='male'?'남성':'여성'}</span>`:''}</div><div class="stat-grid">${identityStatDefinitions.map(({id,name})=>{
  const {rank,label}=identityStatGrade(save.build.identityStats[id]);
  return `<div class="stat-tile"><span>${name}</span><b>${rank} · ${label}</b></div>`;
  }).join('')}${(project.stats||[]).map(d=>`<div class="stat-tile"><span>${displayText(d.name)}</span><b>${esc(save.build.stats[d.id]??d.initial)}</b></div>`).join('')||'<p class="hint">아직 설정된 스탯 항목이 없어요.</p>'}</div>${monadSummary()}${profileSummary()}`}
@@ -1653,17 +1708,9 @@ async function revealMagic(button,tier){
   veil.remove();
  }
 }
-async function openMagicTree(){
- const tier=authorizationTiers.find(item=>item.id==='magic');
- if(!editableCustomization('authorization')||authorizationLocked(tier)||$('#magicTree')||$('#magicReveal'))return;
- const button=$('.magic-entry');
- const firstVisit=!save.build.magicRevealed;
- if(firstVisit&&!await revealMagic(button,tier))return;
- let selectedNode=null;
- const branches=magicNodes.filter(node=>node.requires.length);
- const authority=authorizationTiers.find(item=>item.id==='authority');
- const nodeIcons={
-  magic:save.build.authorityAwakened?authority.image:tier.image,
+function magicNodeIcons(){
+ return {
+  magic:authorizationTiers.find(t=>t.id===(save.build.authorityAwakened?'authority':'magic')).image,
   emission:'assets/magic-emission.webp',
   absorption:'assets/magic-absorption.webp',
   manipulation:'assets/magic-manipulation.webp',
@@ -1690,6 +1737,17 @@ async function openMagicTree(){
   cancellation:'assets/magic-cancellation.webp',
   derivation:'assets/magic-derivation.webp'
  };
+}
+async function openMagicTree(){
+ const tier=authorizationTiers.find(item=>item.id==='magic');
+ if(!editableCustomization('authorization')||authorizationLocked(tier)||$('#magicTree')||$('#magicReveal'))return;
+ const button=$('.magic-entry');
+ const firstVisit=!save.build.magicRevealed;
+ if(firstVisit&&!await revealMagic(button,tier))return;
+ let selectedNode=null;
+ const branches=magicNodes.filter(node=>node.requires.length);
+ const authority=authorizationTiers.find(item=>item.id==='authority');
+ const nodeIcons=magicNodeIcons();
  const mainBranches=branches.filter(node=>node.requires.includes('magic'));
  const sky=document.createElement('dialog');
  sky.id='magicTree';
@@ -2228,8 +2286,8 @@ function monadSummary(){
  return ids.length?`<p class="monad-summary">모나드 · ${monadDefinitions.filter(m=>ids.includes(m.id)).map(m=>esc(m.name)).join(' · ')}</p>`:'';
 }
 function customizationPopup(id,revealImmortal=false){const category=customCategories.find(item=>item.id===id);if(!category)return;const content={profile:profileEditorUI,race:()=>raceEditorUI(revealImmortal),identity:identityEditorUI,authorization:authorizationEditorUI,privilege:monadEditorUI};modal(`<div class="custom-popup-heading"><div><span class="custom-popup-english" role="img" aria-label="${category.english}">${geometricGlyphs(category.english).replace('<svg ','<svg preserveAspectRatio="xMinYMid" ')}</span><h2>${category.name}</h2></div><button type="button" class="quiet" data-action="close" aria-label="${category.name} 선택 창 닫기">✕</button></div><div class="custom-popup-options">${content[id]?.()??'<p>세부 항목은 아직 준비되지 않았습니다.</p>'}</div>${buildingPointsUI('popup')}`);if(id==='privilege')syncMonads();$('#modal').classList.add('customization-dialog');$('#modal').setAttribute('aria-label',category.name+' 선택')}
-function customizationUI(){return `<article class="customization-hub"><div class="cutscene-top"><span>SHAPE / SOLIPISIS</span></div><div class="customization-heading"><p class="cutscene-speaker">${displayText(save.build.name)}</p><h1>커스터마이징</h1></div><div class="custom-category-grid" role="group" aria-label="커스터마이징 종류">${customCategories.map(item=>`<button type="button" class="custom-category ${item.id==='profile'?'custom-profile-wide':''}" data-action="custom-section" data-id="${item.id}" aria-haspopup="dialog" aria-controls="modal"><span class="custom-category-mark" aria-hidden="true">◇</span><strong>${item.name}</strong><span class="custom-category-english" role="img" aria-label="${item.english}">${geometricGlyphs(item.english)}</span></button>`).join('')}</div><div class="customization-footer"><button class="quiet" data-action="build-back">← 이전 장면</button><button class="primary" data-action="build-next">프로필 작성 계속 <span aria-hidden="true">→</span></button></div></article>`}
-function buildingUI(){if(save.build.completed)return `<div class="tab-heading"><span class="eyebrow">PERSONNEL FILE</span><h1>수사관의 인적 정보</h1><p>확정한 프로필을 살펴봅니다.</p></div>${buildSummary()}<p class="thought-limit-archived">${thoughtUsageLabel}: ${save.build.thoughtLimit}/${thoughtMaximumUI()}</p><div class="profile-actions"><button data-action="build-reopen">인적 정보 다시 작성</button><button class="primary" data-action="player-tab" data-id="story">진술 내용으로 →</button></div>`;
+function customizationUI(){return `<article class="customization-hub"><div class="cutscene-top"><span>SHAPE / SOLIPISIS</span></div><div class="customization-heading"><p class="cutscene-speaker">${displayText(save.build.name)}</p><h1>커스터마이징</h1></div><div class="custom-category-grid" role="group" aria-label="커스터마이징 종류">${customCategories.map(item=>`<button type="button" class="custom-category ${item.id==='profile'?'custom-profile-wide':''}" data-action="custom-section" data-id="${item.id}" aria-haspopup="dialog" aria-controls="modal"><span class="custom-category-mark" aria-hidden="true">◇</span><strong>${item.name}</strong><span class="custom-category-english" role="img" aria-label="${item.english}">${geometricGlyphs(item.english)}</span></button>`).join('')}</div><div class="customization-footer"><button class="quiet" data-action="build-back">← 이전 장면</button><button class="primary" data-action="build-next">형성 개시 <span aria-hidden="true">→</span></button></div></article>`}
+function buildingUI(){if(save.build.completed)return `<div class="tab-heading"><span class="eyebrow">PERSONNEL FILE</span><h1>수사관의 인적 정보</h1>${playStartUI()}</div>${formationSummary()}<p class="thought-limit-archived">${thoughtUsageLabel}: ${save.build.thoughtLimit}/${thoughtMaximumUI()}</p><div class="profile-actions"><button data-action="build-reopen">인적 정보 다시 작성</button><button class="primary" data-action="player-tab" data-id="story">진술 내용으로 →</button></div>`;
  const {stages,index,stage}=buildingPosition(project,save.build),icon=investigatorTabs.find(tab=>tab.id==='building').icon;
  if(stage.type==='customization')return customizationUI();
  let controls='';
@@ -2237,7 +2295,12 @@ function buildingUI(){if(save.build.completed)return `<div class="tab-heading"><
  if(stage.type==='gender')controls=`<div class="gender-options" role="group" aria-label="성별 선택">${stage.choices.map(choice=>`<button type="button" class="choice gender-choice ${choice.image?'has-image':''} ${save.build.gender===choice.value?'selected':''}" data-action="choose-gender" data-id="${esc(choice.value)}" aria-pressed="${save.build.gender===choice.value?'true':'false'}">${choice.image?`<span class="gender-choice-art" aria-hidden="true"><img src="${esc(choice.image)}" alt="" width="832" height="832" decoding="async" draggable="false"></span>`:''}<span class="gender-choice-copy"><span class="gender-choice-heading"><strong>${displayText(choice.label)}</strong><span class="arrow" aria-hidden="true">↗</span></span>${choice.description?`<small class="gender-choice-description">${displayText(choice.description)}</small>`:''}</span></button>`).join('')}</div>`;
  if(stage.type==='branch')controls=`<div class="narrative-options" role="group" aria-label="반응 선택">${stage.choices.map(choice=>`<button type="button" class="choice narrative-choice ${save.build.cutscene.choices?.[stage.id]===choice.id?'selected':''}" data-action="choose-building-scene" data-id="${esc(choice.id)}" aria-pressed="${save.build.cutscene.choices?.[stage.id]===choice.id?'true':'false'}"><strong>${displayText(choice.label)}</strong><span class="arrow" aria-hidden="true">↗</span></button>`).join('')}</div>`;
  if(stage.type==='stat'){const stat=stage.stat,value=save.build.stats[stat.id]??stat.initial;controls=`<label class="field cutscene-field">${displayText(stat.name)}<input id="cutsceneStat" type="number" step="any" data-stat="${esc(stat.id)}" min="${stat.min}" max="${stat.max}" value="${esc(value)}"></label><p class="hint">설정 범위 ${stat.min} ~ ${stat.max}</p>`}
- if(stage.type==='review')controls=`<div class="cutscene-review">${buildSummary()}</div>`;
- const advanceButton=['identity','gender','branch'].includes(stage.type)?'':`<button class="primary" data-action="${stage.type==='review'?'build-complete':'build-next'}">${displayText(stage.nextLabel||(stage.type==='review'?'이 기록으로 확정한다':stage.type==='opening'?'비와 함께 사라진다':stage.type==='identity'?'이 이름으로 기록한다':'다음 장면'))} <span aria-hidden="true">→</span></button>`;
- return `<article class="build-cutscene ${stage.image?'has-art':''}" aria-label="인적 정보 컷씬"><div class="cutscene-top"><span>SHAPE / ${stage.type==='review'?'REVIEW':'SOLIPISIS'}</span></div>${stage.image?`<figure class="cutscene-art"><img src="${esc(stage.image)}" alt="${displayText(stage.imageAlt||stage.title)}" width="1280" height="720" decoding="async" fetchpriority="high"></figure>`:`<div class="cutscene-visual" aria-hidden="true"><img src="${icon}" alt=""><span class="cutscene-vertical">THE INVESTIGATOR</span></div>`}<div class="cutscene-body"><p class="cutscene-speaker">인적 정보 기록</p><h1 tabindex="-1">${displayText(stage.title)}</h1><p class="cutscene-prose">${cutsceneProse(stage)}</p>${controls}</div><div class="cutscene-bottom"><div class="cutscene-progress" role="progressbar" aria-label="프로필 작성 진행" aria-valuemin="0" aria-valuemax="${stages.length-1}" aria-valuenow="${index}"><span style="width:${100*index/(stages.length-1)}%"></span></div><div class="cutscene-buttons"><button class="quiet" data-action="build-back" ${index===0?'disabled':''}>← 이전 장면</button>${advanceButton}</div></div></article>`}
+ if(stage.type==='review')return `<article class="formation-review">
+  <div class="cutscene-top"><span>SHAPE / REVIEW</span></div>
+  <h1 tabindex="-1">${displayText(stage.title)}</h1>
+  ${formationSummary()}
+  <div class="cutscene-buttons"><button class="quiet" data-action="build-back">← 이전 장면</button><button class="primary" data-action="build-complete">이 기록으로 확정한다 <span aria-hidden="true">→</span></button></div>
+ </article>`;
+ const advanceButton=['identity','gender','branch'].includes(stage.type)?'':`<button class="primary" data-action="build-next">${displayText(stage.nextLabel||(stage.type==='opening'?'비와 함께 사라진다':stage.type==='identity'?'이 이름으로 기록한다':'다음 장면'))} <span aria-hidden="true">→</span></button>`;
+ return `<article class="build-cutscene ${stage.image?'has-art':''}" aria-label="인적 정보 컷씬"><div class="cutscene-top"><span>SHAPE / SOLIPISIS</span></div>${stage.image?`<figure class="cutscene-art"><img src="${esc(stage.image)}" alt="${displayText(stage.imageAlt||stage.title)}" width="1280" height="720" decoding="async" fetchpriority="high"></figure>`:`<div class="cutscene-visual" aria-hidden="true"><img src="${icon}" alt=""><span class="cutscene-vertical">THE INVESTIGATOR</span></div>`}<div class="cutscene-body"><p class="cutscene-speaker">인적 정보 기록</p><h1 tabindex="-1">${displayText(stage.title)}</h1><p class="cutscene-prose">${cutsceneProse(stage)}</p>${controls}</div><div class="cutscene-bottom"><div class="cutscene-progress" role="progressbar" aria-label="프로필 작성 진행" aria-valuemin="0" aria-valuemax="${stages.length-1}" aria-valuenow="${index}"><span style="width:${100*index/(stages.length-1)}%"></span></div><div class="cutscene-buttons"><button class="quiet" data-action="build-back" ${index===0?'disabled':''}>← 이전 장면</button>${advanceButton}</div></div></article>`}
 

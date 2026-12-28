@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {normalizePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,encodePlayer,decodePlayer,chooseBuildingGender,chooseBuildingBranch,formatPlayerText} from './dist/engine.mjs';
+import {APP_VERSION,normalizePlayer,buildingStages,buildingPosition,moveBuilding,completeBuilding,encodePlayer,decodePlayer,chooseBuildingGender,chooseBuildingBranch,formatPlayerText} from './dist/engine.mjs';
 const project={id:'cutscene-test',start:'story-start',scenes:[{id:'story-start',title:'사건',choices:[]}],stats:[{id:'resolve',name:'의지',min:1,max:10,initial:3}]};
 let build=normalizePlayer().build;
 assert.equal(buildingPosition(project,build).stage.id,'opening');assert.throws(()=>completeBuilding(project,build));
@@ -18,10 +18,21 @@ const secondRoute=decodePlayer(project,encodePlayer(project,normalizePlayer({bui
 build=moveBuilding(project,build,1);assert.equal(build.cutscene.scene,'customization');assert.equal(buildingPosition(project,decodePlayer(project,encodePlayer(project,normalizePlayer({build}))).build).stage.id,'customization');build=moveBuilding(project,build,1);assert.equal(build.cutscene.scene,'stat:resolve');build.stats.resolve=11;assert.throws(()=>moveBuilding(project,build,1));build.stats.resolve=7;build=moveBuilding(project,build,1);assert.equal(build.cutscene.scene,'review');build=moveBuilding(project,build,-1);assert.equal(build.stats.resolve,7);build.stats.resolve=4;build=moveBuilding(project,build,1);
 const partial=normalizePlayer({build,history:[],bonds:['friend'],lore:['note'],events:['event'],perks:['perk']}),restored=decodePlayer(project,encodePlayer(project,partial));assert.equal(restored.build.cutscene.scene,'review');assert.equal(restored.build.completed,false);assert.deepEqual(restored.bonds,['friend']);assert.equal(restored.build.stats.resolve,4);assert.equal(restored.build.gender,'female');assert.equal(restored.build.cutscene.choices['existence-reclaim'],'question-name');
 assert.throws(()=>completeBuilding(project,restored.build),/종족/);restored.build.race={primary:'human'};build=completeBuilding(project,restored.build);assert.equal(build.completed,true);assert.throws(()=>moveBuilding(project,build,-1));
+assert.equal(build.startVersion,APP_VERSION);
+assert.ok(Number.isSafeInteger(build.startedAt)&&build.startedAt>0);
+const originalStart=build.startedAt;
+const renewed=completeBuilding(project,{...build,completed:false,startVersion:'0.0.9'});
+const resumed=decodePlayer(project,encodePlayer(project,{build:renewed})).build;
+assert.equal(resumed.startVersion,'0.0.9');
+assert.equal(resumed.startedAt,originalStart);
+const granted=completeBuilding(project,{...restored.build,activeMagicNodes:['magic','emission']},['authorization-magic']);
+assert.deepEqual(granted.activeMagicNodes,['magic','emission']);
 const legacy=normalizePlayer({build:{name:'기존 수사관',stats:{resolve:5},completed:true}});assert.equal(legacy.build.completed,true);assert.equal(legacy.build.gender,'');assert.deepEqual(legacy.build.cutscene.choices,{});
+assert.equal(legacy.build.startedAt,null);
 const unfinished={...legacy.build,completed:false,cutscene:{scene:'review'}};assert.equal(buildingPosition(project,unfinished).stage.id,'profile-gender');let migrated=chooseBuildingGender(project,unfinished,'male');assert.equal(migrated.cutscene.scene,'existence-reclaim');assert.equal(migrated.stats.resolve,5);migrated=chooseBuildingBranch(project,migrated,'ordinary');assert.equal(migrated.cutscene.scene,'scene-6-1');
 assert.equal(buildingPosition(project,{...unfinished,gender:'female'}).stage.id,'existence-reclaim');assert.equal(buildingPosition(project,{...unfinished,gender:'female',cutscene:{scene:'scene-6-2',choices:{'existence-reclaim':'deleted'}}}).stage.id,'existence-reclaim');
 assert.throws(()=>normalizePlayer({build:{name:'x',stats:{},completed:false,gender:'bad'}}));assert.throws(()=>normalizePlayer({build:{name:'x',stats:{},completed:false,cutscene:{scene:'opening',choices:[]}}}));assert.throws(()=>normalizePlayer({build:{name:'x',stats:{},completed:false,cutscene:{scene:'opening',choices:{x:3}}}}));
 assert.equal(formatPlayerText('[플레이어 이름] / [플레이어 이름]',{name:'<b>$&</b>'}),'<b>$&</b> / <b>$&</b>');assert.equal(formatPlayerText('[플레이어 이름] [오빠/언니]',{name:'[오빠/언니]',gender:'male'}),'[오빠/언니] 오빠');assert.equal(formatPlayerText('[오빠/언니]',{gender:'female'}),'언니');
 const updated={...project,stats:[]};assert.equal(buildingPosition(updated,{...build,completed:false,cutscene:{scene:'stat:resolve'}}).stage.id,'opening');assert.deepEqual(buildingStages(updated).map(s=>s.id),['opening','identity','profile-name','profile-gender','existence-reclaim','scene-6-1','scene-6-2','customization','review']);
 console.log('PASS: two sixth-scene routes, route backtracking/save restoration, gender address interpolation, emphasis range and legacy migration');
+
