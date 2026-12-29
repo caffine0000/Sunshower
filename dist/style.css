@@ -3604,12 +3604,9 @@ dialog::backdrop{background:#020e1a70;backdrop-filter:blur(3px);-webkit-backdrop
 .formation-tags [data-tone]{border-left:3px solid currentColor;font-weight:700}
 .formation-tags [data-tone=positive]{color:var(--positive-text)}
 .formation-tags [data-tone=negative]{color:var(--negative-text)}
-.formation-race [data-tone=native]{color:var(--green)}
-.formation-race [data-tone=altered]{color:var(--race-trait-special-label,var(--amber));font-weight:700}
 .formation-overlore{display:flex;align-items:center;gap:9px}
 .formation-overlore img{object-fit:contain;background:radial-gradient(ellipse,#512967,#211330);padding:4px;border-radius:50%;box-shadow:-2px 0 9px #f7c55273,2px 0 9px #995eff8c}
 .formation-tags img{width:21px;height:21px;object-fit:contain;background:#33244c;padding:2px;border-radius:4px}
-.formation-race [data-tone=faded]{color:var(--muted);text-decoration:line-through}
 .formation-monads .monad-icon{width:30px;height:30px;flex:none}
 .formation-monads>span{font:700 14px 'Gowun Batang',serif}
 .formation-proposal{font:700 17px 'Gowun Batang',serif}

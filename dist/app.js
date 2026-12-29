@@ -1008,23 +1008,12 @@ function formationStats(){
  return `<section><h2>스테이터스</h2><div class="identity-stat-grid">${bars}</div>${(project.stats||[]).map(stat=>`<p>${displayText(stat.name)} · ${save.build.stats[stat.id]??stat.initial}</p>`).join('')}</section>`;
 }
 function formationTraits(){
- const {race,traitChoices}=save.build;
- const replica=race.primary==='automaton'&&race.mixed&&race.secondary;
- const inherited=[race.primary,!replica&&race.secondary].filter(Boolean).map(id=>{
-  const {traits,divisions}=raceDefinition(id);
-  const selected=selectedRaceDivisionIds(race,id);
-  const variants=divisions.filter(d=>selected.includes(d.id));
-  const overrides=Object.assign({},...variants.map(d=>d.traitOverrides));
-  const names=traits.slice(0,defaultRaceDetails[id]?.traitCount??3).map((trait,i)=>({...trait,...overrides[i]}))
-   .concat(variants.flatMap(d=>(d.extraTraits||[]).map(t=>({...t,tone:'altered'}))));
-  if(replica)names.push({name:'레플리카',tone:'altered'});
-  return `<p class="formation-race"><b>${esc(raceTypes.find(r=>r.id===id).name)}</b> · ${names.map(t=>`<span data-tone="${esc(t.tone||'native')}">${esc(t.name)}</span>`).join(' · ')}</p>`;
- }).join('');
+ const {traitChoices}=save.build;
  const traits=identityTraits.map(({id,levels})=>{
   const level=traitChoices[id]||'neutral';
   return level==='neutral'?'':`<span data-tone="${level}">${identityLevelSymbols[level]} ${esc(levels[level].name)}</span>`;
  }).join('');
- return `<section><h2>특징</h2>${inherited}<div class="formation-tags">${traits||'선택한 추가 특성이 없습니다.'}</div></section>`;
+ return `<section><h2>특징</h2><div class="formation-tags">${traits||'선택한 특성이 없습니다.'}</div></section>`;
 }
 function formationMagic(){
  const b=save.build,icons=magicNodeIcons();
