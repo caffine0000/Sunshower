@@ -797,20 +797,39 @@ const actions={
   }
  },
  'player-tab'(id){if(busy||!investigatorTabs.some(tab=>tab.id===id))return;if(!canOpenPlayerTab(id))return toast('프로필을 먼저 완성해 주세요.');playerTab=id;close();render();$('.menu-toggle')?.focus()},
- menu(){if(!busy)menuUI()},enter(){screen='game';playerTab=save.build.completed?'story':'building';render()},'open-transfer'(){if(busy)return;restoreUI()},'title-screen'(){if(busy)return;screen='start';render()},
+ menu(){if(!busy)menuUI()},enter(){screen='game';playerTab='building';render()},'open-transfer'(){if(busy)return;restoreUI()},'title-screen'(){if(busy)return;screen='start';render()},
  'choose-building-scene'(id){if(busy||save.build.completed||buildingPosition(project,save.build).stage.type!=='branch')return;try{save.build=chooseBuildingBranch(project,save.build,id,save.perks);persist();render()}catch(e){toast(e.message)}},
  'choose-gender'(value){if(busy||save.build.completed||buildingPosition(project,save.build).stage.type!=='gender')return;try{save.build=chooseBuildingGender(project,save.build,value,save.perks);persist();render()}catch(e){toast(e.message)}},
  'speak-name'(){submitBuildName()},
  'build-next'(){if(busy)return;try{const position=buildingPosition(project,save.build),draft={...save.build,stats:{...save.build.stats}};if(position.stage.type==='stat'){const input=$('#cutsceneStat'),value=Number(input.value);if(input.value.trim()===''||!Number.isFinite(value))return toast('스탯 값을 입력해 주세요.');draft.stats[position.stage.stat.id]=value}const next=moveBuilding(project,draft,1,save.perks),commit=()=>{save.build=next;persist();render()};if(position.stage.type==='opening')return themeTransition(commit).catch(e=>toast(e.message));commit()}catch(e){toast(e.message)}},
  'build-back'(){if(busy)return;try{save.build=moveBuilding(project,save.build,-1,save.perks);persist();render()}catch(e){toast(e.message)}},
  'build-complete'(){if(busy)return;try{const next={...save,build:completeBuilding(project,save.build,save.perks)};if(!put(playerSaveKey(),next))return;save=next;render();window.scrollTo(0,0);toast('인적 정보를 확정했어요.')}catch(e){toast(e.message)}},
- 'build-reopen'(){if(busy||!confirm('인적 정보를 다시 작성할까요? 기존 이름과 스탯을 가져오며, 사건 진행 기록은 유지됩니다.'))return;save.build={...save.build,completed:false,cutscene:{scene:'opening'}};persist();render()},
+ 'build-reopen'(){
+  if(busy||!save.build.completed)return;
+  modal(`<section class="rewrite-prompt">
+   <span class="eyebrow">PERSONNEL FILE</span><h2>인적 정보를 다시 작성할까요?</h2>
+   <p>첫 장면부터 다시 시작해요. 기존 이름과 스탯, 사건 진행 기록은 유지됩니다.</p>
+   <div class="actions"><button autofocus data-action="cancel-reopen">취소</button><button class="primary" data-action="confirm-reopen">다시 작성</button></div>
+  </section>`);
+  $('#modal').setAttribute('aria-label','인적 정보 재작성 확인');
+ },
+ 'cancel-reopen'(){close();$('[data-action="build-reopen"]')?.focus()},
+ 'confirm-reopen'(){
+  if(busy||!save.build.completed||!$('#modal').open)return;
+  const next={...save,build:{...save.build,completed:false,cutscene:{scene:'opening',choices:{}}}};
+  if(!put(playerSaveKey(),next))return;
+  save=next;close();render();window.scrollTo(0,0);
+ },
+ 'continue-dialogue'(){showPostFormation(true)},
+ 'formation-nod'(){if(inPostFormation())showPostFormation(true,true)},
+ 'view-profile'(){showPostFormation(false)},
+ 'build-image'(){exportBuildImage()},
 
  'add-stat'(){modal('<h2>빌딩 스탯 추가</h2><p>게임 규칙에 맞게 항목과 범위를 직접 설정하세요.</p><label class="field">이름<input id="statName" maxlength="40" value=""></label><label class="field">최솟값<input id="statMin" type="number" value="0"></label><label class="field">최댓값<input id="statMax" type="number" value="10"></label><div class="actions"><button data-action="close">취소</button><button class="primary" data-action="confirm-stat">추가</button></div>')},
  'confirm-stat'(){const name=$('#statName').value.trim(),min=Number($('#statMin').value),max=Number($('#statMax').value);if(!name||!Number.isFinite(min)||!Number.isFinite(max)||min>max||Math.abs(min)>1000000||Math.abs(max)>1000000)return toast('스탯 이름과 범위를 확인해 주세요.');(project.stats??=[]).push({id:uid(),name,min,max,initial:min});close();afterEdit()},
  'player-copy'(){actions.copydata()},async copydata(){try{await navigator.clipboard.writeText(encodePlayer(project,save));toast('플레이 데이터를 복사했어요.')}catch{const t=$('#playerCode');if(t)t.select();toast('선택한 코드를 직접 복사해 주세요.')}},
  'player-download'(){download(encodePlayer(project,save),project.title+'-플레이.txt','text/plain')},
- 'player-restore'(){try{const candidate=decodePlayer(project,$('#playerInput').value.trim()),r=replay(project,candidate);save={...candidate,history:r.history};screen='game';playerTab=save.build.completed?'story':'building';persist();close();render();toast(r.warning||'빌딩과 진행 데이터를 불러왔어요.')}catch(e){toast(e.message)}},
+ 'player-restore'(){try{const candidate=decodePlayer(project,$('#playerInput').value.trim()),r=replay(project,candidate);save={...candidate,history:r.history};screen='game';playerTab='building';persist();close();render();toast(r.warning||'빌딩과 진행 데이터를 불러왔어요.')}catch(e){toast(e.message)}},
  'apply-perk'(){const code=$('#perkInput').value.trim(),perk=perkCatalog().find(p=>p.code===code);if(!perk)return toast('등록되지 않은 특전 코드예요.');if(save.perks.includes(perk.id))return toast('이미 적용한 특전이에요.');save.perks.push(perk.id);persist();render();toast('특전을 적용했어요.')},
  'event'(id){const event=(project.bonds||[]).filter(b=>save.bonds.includes(b.id)).flatMap(b=>b.events||[]).find(e=>e.id===id);if(!event)return;modal('<h2>'+displayText(event.title)+'</h2><div class="prose">'+displayText(event.body||'')+'</div><div class="actions"><button data-action="close">닫기</button><button class="primary" data-action="event-complete" data-id="'+esc(id)+'">이벤트 완료</button></div>')},
  'event-complete'(id){const event=(project.bonds||[]).filter(b=>save.bonds.includes(b.id)).flatMap(b=>b.events||[]).find(e=>e.id===id);if(!event)return;if(!save.events.includes(id))save.events.push(id);persist();close();render();toast('이벤트 완료를 기록했어요.')},
@@ -977,6 +996,172 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id
 document.addEventListener('change',e=>{if(e.target.id==='characterPortraitFile'){const file=e.target.files?.[0];e.target.value='';if(file)uploadCharacterPortrait(file);return}if(e.target.dataset?.profileField){handleProfileInput(e);return}if(e.target.id==='bgmVolume'){setBgmVolume(e.target.value);return}if(!e.target.dataset.field)return;const r=replay(project,save);save={...normalizePlayer(save),history:r.history};persist();if(r.warning)toast(r.warning)});
 $('#projectFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>12000000)throw Error('작품 파일은 12MB 이하로 불러와 주세요.');const p=validate(JSON.parse(await f.text()));if(!confirm('현재 편집 내용을 불러온 작품으로 바꿀까요? 필요한 경우 먼저 내보내기로 보관하세요.'))return;project=p;selected=p.start;selectedChoice=null;loadSave();persist();render();toast('작품을 불러왔어요.')}catch(err){toast(err.message)}e.target.value=''});
 $('#imageFile').addEventListener('change',async e=>{const f=e.target.files[0],scene=sget();e.target.value='';if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>5000000)return toast('5MB 이하의 PNG, JPG, WebP 이미지를 선택해 주세요.');try{const bitmap=await createImageBitmap(f),ratio=Math.min(1,1400/bitmap.width),canvas=document.createElement('canvas');canvas.width=bitmap.width*ratio;canvas.height=bitmap.height*ratio;canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);scene.image=canvas.toDataURL('image/webp',.8);bitmap.close();afterEdit();toast('이미지를 추가했어요.')}catch{toast('이미지를 읽을 수 없어요.')}});
+// Build images contain only the investigator sheet, never the transfer code.
+function buildBackdrop(id){
+ if(id==='rain')return 'assets/curtain-city.svg';
+ if(id==='chronia')return 'assets/chronia/stage.webp';
+ if(id==='cafe-sterna'&&cafeSternaSessionPeriod!=='lunch')return `assets/cafe-sterna-${cafeSternaSessionPeriod}.webp`;
+ return `assets/${id}.webp`;
+}
+async function buildArtwork(src){
+ const image=new Image();
+ image.crossOrigin='anonymous';
+ image.src=src;
+ await image.decode();
+ return image;
+}
+async function exportBuildImage(){
+ const button=$('[data-action="build-image"]');
+ if(!button||button.disabled)return;
+ const label=button.textContent;
+ button.disabled=true;
+ button.textContent='이미지 제작 중…';
+ try{
+  const sheet=$('.extraction-sheet'),theme=activeTheme(),b=save.build;
+  const symbols=[...sheet.querySelectorAll('.formation-summary img,.formation-monads svg')];
+  const images=new Map();
+  const art=buildArtwork(buildBackdrop(theme.id));
+  const loadSymbols=symbols.map(async el=>{
+   let src=el.getAttribute('src');
+   if(!src){
+    const svg=el.cloneNode(true);
+    svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+    svg.setAttribute('color','#fff');
+    svg.setAttribute('width','96');svg.setAttribute('height','96');
+    src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.outerHTML);
+   }
+   try{images.set(el,await buildArtwork(src))}catch(error){
+    if(el.closest('.idcard-photo'))throw error;
+   }
+  });
+  const [background]=await Promise.all([art,document.fonts.ready,...loadSymbols]);
+  const canvas=drawBuildSheet(sheet,theme,b,background,images);
+  const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!png)throw Error('PNG');
+  download(png,`여우비와 커튼월-${b.name||'수사관'}-빌드.png`,'image/png');
+ }catch(error){
+  console.error('Build image export failed',error);
+  toast('빌드 이미지를 만들지 못했어요. 배경과 사진을 불러온 뒤 다시 시도해 주세요.');
+ }finally{button.disabled=false;button.textContent=label}
+}
+function drawBuildSheet(sheet,theme,b,art,images){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ const ink='#fafbff',muted='#c6ccdb',edge='#ffffff35';
+ const accent=({'rain':'#a3eadf','acrylic-sky':'#ffc8ad','life-continues':'#80efbd','childhood-abyss':'#c1bcff','last-radio':'#ffdb82','velvet-train':'#dbefa3','cafe-sterna':'#f7c7fa','birth-after-end':'#e3c0ff','chronia':'#ffb4dc'})[theme.id]||ink;
+ const width=1080,left=78,right=width-left,inner=right-left;
+ const font=(size,bold=false)=>ctx.font=`${bold?700:400} ${size}px "Noto Sans KR",sans-serif`;
+ function text(value,x,y,size,color=ink,bold=false,align='left',limit=inner){
+  font(size,bold);ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(value,x,y,limit);
+ }
+ function box(x,y,w,h,r,fill,stroke){
+  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();
+  if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}
+ }
+ function cover(img,x,y,w,h){
+  const ratio=Math.max(w/img.naturalWidth,h/img.naturalHeight);
+  const sw=w/ratio,sh=h/ratio;
+  ctx.drawImage(img,(img.naturalWidth-sw)/2,(img.naturalHeight-sh)/2,sw,sh,x,y,w,h);
+ }
+ // Measure and draw from the same layout so extra nodes and long descriptions extend the sheet.
+ let y;
+ function paragraph(value,size=25,color=ink,bold=false,x=left,max=inner){
+  font(size,bold);
+  for(const part of value.trim().replace(/\n{3,}/g,'\n\n').split('\n')){
+   let line='';
+   for(const char of part){
+    if(ctx.measureText(line+char).width>max){text(line,x,y,size,color,bold);line='';y+=size*1.48}
+    line+=char;
+   }
+   text(line,x,y,size,color,bold);y+=size*1.48;
+  }
+ }
+ function bars(grid){
+  const entries=[...grid.children];
+  entries.forEach((row,i)=>{
+   const x=left+(i%2)*478,top=y+Math.floor(i/2)*69;
+   const bar=row.querySelector('.identity-stat-bar'),steps=bar.firstElementChild.children.length;
+   const level=Number(bar.style.getPropertyValue('--identity-stat-level'));
+   text(row.firstElementChild.textContent,x,top,25,ink,true);
+   text(row.lastElementChild.textContent.trim(),x+444,top,23,accent,true,'right',210);
+   for(let n=0;n<steps;n++)box(x+n*450/steps,top+13,450/steps-6,8,4,n<level?accent:'#ffffff28');
+  });
+  y+=Math.ceil(entries.length/2)*69;
+ }
+ function badges(group){
+  if(!group.children.length){paragraph(group.textContent,24,muted);return}
+  let x=left;
+  for(const node of group.children){
+   const icon=images.get(node.querySelector('img,svg')),label=node.textContent.trim();
+   font(24,true);
+   const w=Math.min(inner,Math.ceil(ctx.measureText(label).width)+(icon?83:38));
+   if(x+w>right){x=left;y+=66}
+   const tone={positive:'#87ead9',negative:'#ffabb9'}[node.dataset.tone]||ink;
+   box(x,y-34,w,54,12,'#ffffff0e',edge);
+   if(icon)ctx.drawImage(icon,x+14,y-26,38,38);
+   text(label,x+(icon?63:19),y+2,24,tone,true);
+   x+=w+12;
+  }
+  y+=64;
+ }
+ function layout(){
+  const p=b.profile,portrait=images.get(sheet.querySelector('.idcard-photo img'));
+  const start=sheet.querySelector('.play-start')?.textContent;
+  text('ARCADIA    /    INVESTIGATOR',left,81,24,ink,true);
+  text(theme.name,right,81,23,ink,false,'right');
+  text('여우비와 커튼월',left,352,30,ink,true);
+  text(b.completed?'인적 정보':'빌딩 진행 중',right,352,24,ink,false,'right');
+  box(left,416,142,174,14,'#ffffff0e',p.themeColor);
+  if(portrait){
+   ctx.save();ctx.beginPath();ctx.roundRect(left+3,419,136,168,12);ctx.clip();cover(portrait,left+3,419,136,168);ctx.restore();
+  }else text('◇',left+71,523,60,p.themeColor,false,'center');
+  y=465;
+  paragraph(b.name||'이름 미설정',44,ink,true,254,735);
+  paragraph([p.race||'종족 미설정',b.gender==='female'?'여성':b.gender==='male'?'남성':'',p.height+' cm',p.weight+' kg'].filter(Boolean).join('   ·   '),25,muted,false,254,735);
+  text(sheet.querySelector('.extraction-cost').textContent,254,y+4,24,accent,true);
+  y=Math.max(y+60,645);
+  if(p.intro)paragraph(p.intro);
+  const item=sheet.querySelector('.idcard-exhibit').textContent;
+  if(item!=='◇')paragraph(item,23,accent);
+  if(start)paragraph(start,22,muted);
+  let index=0;
+  for(const section of sheet.querySelectorAll('.formation-summary>section:not(.profile-summary)')){
+   y+=8;box(left,y,inner,1,0,edge);y+=52;
+   text(String(++index).padStart(2,'0'),left,y,22,accent,true);
+   text(section.querySelector('h2').textContent,left+52,y,31,ink,true);
+   y+=56;
+   for(const el of section.children){
+    if(el.matches('.identity-stat-grid'))bars(el);
+    else if(el.matches('.formation-tags,.formation-monads'))badges(el);
+    else if(el.matches('h3')){
+     const icon=images.get(el.querySelector('img'));
+     if(icon)ctx.drawImage(icon,left,y-35,46,46);
+     text(el.textContent,left+(icon?58:0),y,25,accent,true);y+=52;
+    }else if(el.matches('p')){
+     const copy=el.cloneNode(true);
+     copy.querySelectorAll('br').forEach(br=>br.replaceWith('\n'));
+     paragraph(copy.textContent,26,ink,el.matches('.formation-proposal'));y+=14;
+    }
+   }
+  }
+  box(left,y+2,inner,1,0,edge);
+  text('SUNSHOWER    /    CURTAIN WALL',left,y+48,20,muted,true);
+  text('BUILD   ◆   '+(b.startVersion?'v'+b.startVersion:'—'),right,y+48,20,accent,true,'right');
+  return Math.ceil(y+108);
+ }
+ const height=layout(),scale=Math.min(1,12000/height);
+ canvas.width=Math.ceil(width*scale);canvas.height=Math.ceil(height*scale);ctx.scale(scale,scale);
+ cover(art,0,0,width,height);ctx.fillStyle='#090e1bba';ctx.fillRect(0,0,width,height);
+ const fade=ctx.createLinearGradient(0,550,0,930);fade.addColorStop(0,'#080d1a');fade.addColorStop(1,'#080d1a00');ctx.fillStyle=fade;ctx.fillRect(0,550,width,height-550);
+ cover(art,0,0,width,550);
+ const shade=ctx.createLinearGradient(0,0,0,550);
+ for(const [at,color] of [[0,'#080d1abc'],[.32,'#080d1a05'],[.72,'#080d1adb'],[1,'#080d1a']])shade.addColorStop(at,color);
+ ctx.fillStyle=shade;ctx.fillRect(0,0,width,550);
+ box(38,382,width-76,height-420,24,'#0b1220ce',edge);
+ box(left,382,94,4,2,accent);
+ layout();
+ return canvas;
+}
+
 async function exportPNG(){try{await document.fonts.ready;const r=replay(project,save),pages=Math.max(1,Math.ceil(r.history.length/24));for(let page=0;page<pages;page++){const rows=r.history.slice(page*24,(page+1)*24),canvas=document.createElement('canvas');canvas.width=1200;canvas.height=490+rows.length*140;const ctx=canvas.getContext('2d');ctx.fillStyle='#e2e9e5';ctx.fillRect(0,0,1200,canvas.height);ctx.fillStyle='#304f5a';ctx.fillRect(65,65,55,55);ctx.fillStyle='white';ctx.font='35px sans-serif';ctx.fillText('⑂',75,105);ctx.fillStyle='#74836b';ctx.font='20px sans-serif';ctx.fillText('SUNSHOWER / MY JOURNEY',145,103);ctx.fillStyle='#243e49';ctx.font='bold 46px "Hahmlet",serif';wrap(ctx,formatPlayerText(project.title,save.build),70,195,1050,58,2);ctx.font='22px "Gowun Batang",serif';ctx.fillStyle='#7b896e';ctx.fillText(`${save.build.name||'이름 미설정'} · ${save.build.completed?'빌딩 완료':'빌딩 중'} · 선택 ${r.history.length} · ${page+1}/${pages}`,70,295);ctx.font='18px sans-serif';wrap(ctx,[...(save.build.gender?['성별 '+(save.build.gender==='male'?'남성':'여성')]:[]),...(project.stats||[]).map(d=>formatPlayerText(d.name,save.build)+' '+(save.build.stats[d.id]??d.initial))].join(' / ')+` · 인연 ${save.bonds.length} · 정보 ${save.lore.length} · 특전 ${save.perks.length}`,70,335,1050,24,1);rows.forEach((h,i)=>{const y=390+i*140;ctx.strokeStyle='#d9e0ce';ctx.beginPath();ctx.moveTo(70,y-22);ctx.lineTo(1130,y-22);ctx.stroke();ctx.fillStyle='#899779';ctx.font='19px "Gowun Batang",serif';wrap(ctx,`${page*24+i+1}. ${formatPlayerText(h.title,save.build)}`,70,y+10,1040,26,1);ctx.fillStyle='#345363';ctx.font='26px "Gowun Batang",serif';wrap(ctx,formatPlayerText(h.label,save.build),70,y+58,1040,34,2)});ctx.fillStyle='#9aa58e';ctx.font='17px sans-serif';ctx.fillText('모든 선택에는 이야기가 있어요.  ·  '+new Date().toLocaleDateString('ko-KR'),70,canvas.height-48);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error();download(blob,`${project.title}-여정-${page+1}.png`,'image/png')}toast(pages>1?`${pages}장의 이미지를 저장했어요. 브라우저에서 여러 파일 다운로드를 허용해 주세요.`:'여정 이미지를 저장했어요.')}catch{toast('이미지 생성에 실패했어요. 다시 시도해 주세요.')}}
 function wrap(ctx,text,x,y,width,lineHeight,maxLines){let line='',lines=[];for(const char of text){if(ctx.measureText(line+char).width>width&&line){lines.push(line);line=char}else line+=char}if(line)lines.push(line);lines.slice(0,maxLines).forEach((l,i)=>ctx.fillText(l+(i===maxLines-1&&lines.length>maxLines?'…':''),x,y+i*lineHeight))}
 for(const event of ['play','pause','error'])bgmAudio?.addEventListener(event,updateBgmPlaybackButton);
@@ -1028,18 +1213,24 @@ function formationMagic(){
   ${b.authorityAwakened?`<h3 class="formation-overlore"><img src="assets/overlore.webp" alt="" width="40" height="40">권능 · 오버로어</h3><p>${b.overlore.defined?`<strong>${esc(b.overlore.title)}</strong><br>${esc(b.overlore.effect)}`:'미정의'}</p>`:''}
  </section>`;
 }
-function formationSummary(){
+function formationSummary(editable=true){
  const b=save.build;
  const monads=[...b.monads,...b.earnedMonads].map(id=>monadDefinitions.find(m=>m.id===id));
  return `<div class="formation-summary">
-  ${profileSummary()}${formationStats()}${formationTraits()}${formationMagic()}
+  ${profileSummary(editable)}${formationStats()}${formationTraits()}${formationMagic()}
   <section><h2>선택한 모나드</h2>${monads.length?`<div class="formation-monads">${monads.map(({name,id})=>`<span>${monadIcon(id)}${esc(name)}</span>`).join('')}</div>`:'<p>선택한 모나드가 없습니다.</p>'}</section>
  </div>`;
 }
-function buildSummary(){return `${playStartUI()}<div class="player-summary"><strong>${esc(save.build.name||'이름 미설정')}</strong><span class="status-pill">${save.build.completed?'빌딩 완료':'빌딩 진행 중'}</span>${save.build.gender?`<span class="profile-gender">${save.build.gender==='male'?'남성':'여성'}</span>`:''}</div><div class="stat-grid">${identityStatDefinitions.map(({id,name})=>{
- const {rank,label}=identityStatGrade(save.build.identityStats[id]);
- return `<div class="stat-tile"><span>${name}</span><b>${rank} · ${label}</b></div>`;
- }).join('')}${(project.stats||[]).map(d=>`<div class="stat-tile"><span>${displayText(d.name)}</span><b>${esc(save.build.stats[d.id]??d.initial)}</b></div>`).join('')||'<p class="hint">아직 설정된 스탯 항목이 없어요.</p>'}</div>${monadSummary()}${profileSummary()}`}
+function buildSummary(){
+ const b=save.build;
+ return `<section class="extraction-sheet">
+  <div class="extraction-heading"><h2>빌드 개관</h2><span class="status-pill">${b.completed?'빌딩 완료':'빌딩 진행 중'}</span></div>
+  ${playStartUI()}
+  <div class="extraction-tools"><span>${esc(activeTheme().name)} · PNG</span><button class="primary" data-action="build-image">빌드 이미지 저장 ↓</button></div>
+  ${formationSummary(false)}
+  <p class="extraction-cost">${thoughtUsageLabel} · ${b.thoughtLimit} / ${thoughtLimitMaximum(b)}</p>
+ </section>`;
+}
 function loreResults(){const items=(project.lore||[]).filter(i=>save.lore.includes(i.id)&&(!loreQuery||formatPlayerText(i.title+' '+i.body+' '+(i.category||''),save.build).toLowerCase().includes(loreQuery.toLowerCase())));return items.length?items.map(i=>`<article class="info-card"><small>${displayText(i.category||'설정')}</small><h3>${displayText(i.title)}</h3><p class="prose">${displayText(i.body||'')}</p></article>`).join(''):'<div class="empty">'+(loreQuery?'검색 결과가 없어요.':'해금한 정보가 아직 없어요. 스토리에서 발견한 설정이 여기에 모여요.')+'</div>'}
 function renderLoreResults(){const el=$('#loreResults');if(el)el.innerHTML=loreResults()}
 function playerUI(state){const tabs=investigatorTabs.map(tab=>[tab.id,tab.label]);let content='';
@@ -1047,8 +1238,8 @@ function playerUI(state){const tabs=investigatorTabs.map(tab=>[tab.id,tab.label]
  if(playerTab==='story'){content=`<div class="tab-heading"><span class="eyebrow">YOUR STORY</span><h1>진술 내용</h1><p>아직 본편이 열리지 않았습니다. 지금은 선택과 기록을 확인할 수 있는 임시 이야기입니다.</p></div><div class="playtools"><span class="score">${state.history.length}번의 선택</span><button data-action="undo" ${!state.history.length||busy?'disabled':''}>↶ 한 단계 전</button><button data-action="records">여정 기록</button></div>${story(state.scene,true)}`}
  if(playerTab==='bonds'){const bonds=(project.bonds||[]).filter(b=>save.bonds.includes(b.id));content=`<div class="tab-heading"><span class="eyebrow">CONNECTIONS</span><h1>연락처</h1><p>만난 인연의 정보를 살펴보고 개인 이벤트를 진행합니다.</p></div>${bonds.length?bonds.map(b=>`<article class="info-card"><small>${displayText(b.subtitle||'인연')}</small><h3>${displayText(b.name)}</h3><p class="prose">${displayText(b.body||'')}</p><div class="event-list">${(b.events||[]).map(e=>`<button data-action="event" data-id="${esc(e.id)}" ${save.events.includes(e.id)?'disabled':''}>${save.events.includes(e.id)?'✓ 완료':'▷ 이벤트'} · ${displayText(e.title)}</button>`).join('')}</div></article>`).join(''):'<div class="empty">아직 만난 인연이 없어요.<p class="hint">스토리를 통해 인연이 해금되면 정보와 개인 이벤트가 표시됩니다.</p></div>'}`}
  if(playerTab==='info'){content=`<div class="tab-heading"><span class="eyebrow">DISCOVERED KNOWLEDGE</span><h1>데이터베이스</h1><p>해금한 세계관과 설정을 찾아보세요.</p></div><label class="field">해금한 정보 검색<input id="loreSearch" type="search" value="${esc(loreQuery)}" placeholder="제목, 내용, 분류로 검색"></label><div id="loreResults">${loreResults()}</div>`}
- if(playerTab==='transfer'){content=`<div class="tab-heading"><span class="eyebrow">YOUR JOURNEY, PRESERVED</span><h1>익스트렉션/인스크립트</h1><p>빌드와 진행 상황을 요약하고, 보관하거나 다시 불러옵니다.</p></div>${buildSummary()}<div class="progress-grid"><div><b>${state.history.length}</b><span>스토리 선택</span></div><div><b>${save.bonds.length}</b><span>인연</span></div><div><b>${save.lore.length}</b><span>해금 정보</span></div><div><b>${save.events.length}</b><span>완료 이벤트</span></div></div><p class="hint">현재 장면 · ${displayText(state.scene.title)}</p><button data-action="records">진행 기록 보기 / 이미지 저장</button><section class="transfer-section"><h3>플레이 데이터 추출</h3><p class="hint">빌딩 · 스토리 선택 · 인연 · 정보 · 개인 이벤트 · 특전 적용 내역을 함께 저장해요.</p><textarea id="playerCode" class="data-code" readonly aria-label="내 플레이 데이터">${esc(encodePlayer(project,save))}</textarea><div class="row"><button data-action="player-copy">코드 복사</button><button data-action="player-download">데이터 파일 저장 ↓</button></div></section><section class="transfer-section"><h3>플레이 데이터 입력</h3><p class="hint">동일한 작품의 코드를 입력하세요. 불러오면 현재 빌드와 진행 데이터가 교체됩니다.</p><textarea id="playerInput" class="data-code" placeholder="GAL2. 또는 이전 GAL1. 코드를 붙여 넣으세요" aria-label="불러올 플레이 데이터"></textarea><button class="primary" data-action="player-restore">빌드와 진행 데이터 불러오기</button></section><section class="transfer-section"><h3>특전 코드 입력</h3><label class="field">특전 코드<input id="perkInput" autocomplete="off" placeholder="특전 코드를 입력하세요"></label><button data-action="apply-perk">특전 적용</button><div class="hint">${save.perks.length?'적용한 특전: '+save.perks.map(id=>esc(perkCatalog().find(p=>p.id===id)?.name||id)).join(', '):'현재 적용한 특전이 없어요.'}</div></section>`}
- return `<main class="player player-five"><div class="section-location"><span>${tabs.find(t=>t[0]===playerTab)?.[1]}</span></div><section class="player-panel ${playerTab==='building'&&!save.build.completed?'cutscene-panel':''}" aria-label="${tabs.find(t=>t[0]===playerTab)?.[1]}">${content}</section></main>${!save.build.completed?buildingPointsUI():''}`}
+ if(playerTab==='transfer'){content=`<div class="tab-heading"><span class="eyebrow">YOUR JOURNEY, PRESERVED</span><h1>익스트렉션/인스크립트</h1><p>빌드와 진행 상황을 요약하고, 보관하거나 다시 불러옵니다.</p></div>${buildSummary()}<div class="progress-grid"><div><b>${state.history.length}</b><span>스토리 선택</span></div><div><b>${save.bonds.length}</b><span>인연</span></div><div><b>${save.lore.length}</b><span>해금 정보</span></div><div><b>${save.events.length}</b><span>완료 이벤트</span></div></div><p class="hint">현재 장면 · ${inPostFormation()?'미래와의 대화':save.build.completed?'인적 정보':displayText(buildingPosition(project,save.build).stage.title)}</p><button data-action="records">여정 기록 보기 / 이미지 저장</button><section class="transfer-section"><h3>플레이 데이터 추출</h3><p class="hint">빌딩 · 스토리 선택 · 인연 · 정보 · 개인 이벤트 · 특전 적용 내역을 함께 저장해요.</p><textarea id="playerCode" class="data-code" readonly aria-label="내 플레이 데이터">${esc(encodePlayer(project,save))}</textarea><div class="row"><button data-action="player-copy">코드 복사</button><button data-action="player-download">데이터 파일 저장 ↓</button></div></section><section class="transfer-section"><h3>플레이 데이터 입력</h3><p class="hint">동일한 작품의 코드를 입력하세요. 불러오면 현재 빌드와 진행 데이터가 교체됩니다.</p><textarea id="playerInput" class="data-code" placeholder="GAL2. 또는 이전 GAL1. 코드를 붙여 넣으세요" aria-label="불러올 플레이 데이터"></textarea><button class="primary" data-action="player-restore">빌드와 진행 데이터 불러오기</button></section><section class="transfer-section"><h3>특전 코드 입력</h3><label class="field">특전 코드<input id="perkInput" autocomplete="off" placeholder="특전 코드를 입력하세요"></label><button data-action="apply-perk">특전 적용</button><div class="hint">${save.perks.length?'적용한 특전: '+save.perks.map(id=>esc(perkCatalog().find(p=>p.id===id)?.name||id)).join(', '):'현재 적용한 특전이 없어요.'}</div></section>`}
+ return `<main class="player player-five"><div class="section-location"><span>${tabs.find(t=>t[0]===playerTab)?.[1]}</span></div><section class="player-panel ${playerTab==='building'&&(!save.build.completed||inPostFormation())?'cutscene-panel':''}" aria-label="${tabs.find(t=>t[0]===playerTab)?.[1]}">${content}</section></main>${!save.build.completed?buildingPointsUI():''}`}
 
 function cutsceneProse(stage){const raw=String(stage.body??''),mark=stage.emphasis;if(!mark||!Number.isInteger(mark.start)||!Number.isInteger(mark.length)||mark.start<0||mark.length<1||mark.start+mark.length>raw.length)return displayText(raw);return displayText(raw.slice(0,mark.start))+'<strong class="narrative-emphasis">'+displayText(raw.slice(mark.start,mark.start+mark.length))+'</strong>'+displayText(raw.slice(mark.start+mark.length))}
 const customCategories=[{id:'profile',name:'프로필',english:'Profile'},{id:'race',name:'종족',english:'Race'},{id:'identity',name:'특성',english:'Identity'},{id:'authorization',name:'권한',english:'Authorization'},{id:'privilege',name:'특수',english:'Privilege'}];
@@ -1217,7 +1408,7 @@ function raceChoice(race){const r=save.build.race,order=r.primary===race.id?1:r.
 // Built-in lore remains available to players with previously saved projects.
 const defaultRaceDetails={
   "human": {
-    "description": "이 연약한 종족은 어찌하여 주축이 되었는가는 수많은 학자들의 수수께끼였고, 현대의 후배들은 선배들에게 떨린 목소리로 말했다.\n'이어지길 원하면서도, 뛰어나길 바란다.'",
+    "description": "이 연약한 종족은 어찌하여 주축이 되었는가는 수많은 학자들의 수수께끼였고, 현대의 후배들은 선배들에게 떨린 목소리로 말했다.\n\n'이어지길 원하면서도, 뛰어나길 바란다.'",
     "traits": [
       {
         "name": "무형질",
@@ -1232,12 +1423,12 @@ const defaultRaceDetails={
         "description": "그 어떤 종족과도 공통점이 없는 것이 아닌 차별점이 없는 것이기에, 휴먼은 언제나 모든 종족의 가교였다.\n다른 것들과 이어지길 바라는 것이 휴먼의 형질이다."
       }
     ],
-    "emphasisLine": 1,
+    "emphasisLine": 2,
     "divisionNote": "휴먼에게는 아종이 없다. 아종이 없기에 휴먼인 것일까."
   },
   "elf": {
-    "description": "아르카디아의 몸에 연결된 이 종족은 자신들이 선택받았다 믿고, 한때 다른 종족들을 배척했으나 아르카디아는 말했다.\n'모든 것이 아르카디아다.'",
-    "emphasisLine": 1,
+    "description": "아르카디아의 몸에 연결된 이 종족은 자신들이 선택받았다 믿고, 한때 다른 종족들을 배척했으나 아르카디아는 말했다.\n\n'모든 것이 아르카디아다.'",
+    "emphasisLine": 2,
     "traits": [
       {
         "name": "뾰족한 귀",
@@ -1424,7 +1615,7 @@ function investigatorCard(){const p=save.build.profile,item=save.build.completed
 function profileEditorUI(){const p=save.build.profile;return `<div class="profile-designer"><div id="profileCardPreview">${investigatorCard()}</div>${portraitUI()}<div class="profile-design-tools"><label class="profile-color-label">테마 컬러<input type="color" id="profileColorPicker" value="${p.themeColor}" data-profile-field="themeColor" aria-label="명함 테마 컬러"><output id="profileColorHex">${p.themeColor.toUpperCase()}</output></label><button type="button" data-action="card-themes" aria-expanded="${cardThemePickerOpen}" aria-controls="cardThemeOptions">명함 테마 고르기</button></div><div id="cardThemeOptions" class="card-theme-options" ${cardThemePickerOpen?'':'hidden'} role="group" aria-label="명함 테마">${cardThemes.map(theme=>`<button type="button" data-action="card-theme" data-id="${theme.id}" class="card-theme-choice card-${theme.id}" aria-pressed="${p.cardTheme===theme.id}" ${themeUnlocked(theme)?'':'disabled aria-disabled="true"'} style="--card-accent:${p.themeColor}"><span aria-hidden="true">◇</span><strong>${theme.name}</strong></button>`).join('')}</div><div class="profile-fields"><div class="profile-fixed-field"><span>종족</span><strong>${esc(p.race||'미선택')}</strong></div><div class="profile-fixed-field"><span>성별</span><strong>${save.build.gender==='male'?'남성':'여성'}</strong></div><label class="field profile-intro-field">자기소개<textarea data-profile-field="intro" maxlength="400" rows="3" placeholder="당신을 소개하는 문장을 적어 주세요">${esc(p.intro)}</textarea></label><label class="field">키 <span><output id="profileHeightValue">${p.height} cm</output></span><input type="range" min="120" max="220" step="1" value="${p.height}" data-profile-field="height" aria-label="키"></label><label class="field">몸무게 (kg)<input type="number" min="20" max="250" step="0.1" inputmode="decimal" value="${p.weight}" data-profile-field="weight"></label></div><div class="profile-collection-reserved"><span aria-hidden="true">◇</span><div><strong>수집품 전시</strong><p>프로필 확정 후, 획득한 수집품을 명함에 전시할 수 있습니다.</p></div></div></div>`}
 function editableProfile(){return !busy&&!save.build.completed&&screen==='game'&&playerTab==='building'&&customSection==='profile'&&$('#modal').open&&buildingPosition(project,save.build).stage.type==='customization'}
 function handleProfileInput(event){const input=event.target,key=input.dataset?.profileField;if(!key)return false;if(!editableProfile()||!['intro','height','weight','themeColor'].includes(key))return true;let value=input.value;if(key==='height'||key==='weight'){if(value.trim()===''||!Number.isFinite(Number(value)))return true;value=Number(value)}try{const candidate=normalizeProfile({...save.build.profile,[key]:value});save.build.profile=candidate;persist();$('#profileCardPreview').innerHTML=investigatorCard();$('#profileHeightValue').textContent=candidate.height+' cm';$('#profileColorHex').textContent=candidate.themeColor.toUpperCase()}catch(e){if(event.type==='change')toast(e.message)}return true}
-function profileSummary(){return `<section class="profile-summary">${investigatorCard()}${save.build.completed?'<button type="button" class="profile-exhibit-button" data-action="profile-collection">전시할 수집품 고르기</button>':''}</section>`}
+function profileSummary(editable=true){return `<section class="profile-summary">${investigatorCard()}${editable&&save.build.completed?'<button type="button" class="profile-exhibit-button" data-action="profile-collection">전시할 수집품 고르기</button>':''}</section>`}
 function collectionUI(){const owned=ownedCollectibles();modal(`<div class="custom-popup-heading"><div><h2>수집품 전시</h2></div><button type="button" class="quiet" data-action="close" aria-label="수집품 전시 닫기">✕</button></div><div class="collection-options">${owned.length?owned.map(item=>`<button type="button" class="collection-choice" data-action="display-collectible" data-id="${esc(item.id)}" aria-pressed="${save.build.profile.collectible===item.id}"><span aria-hidden="true">◇</span><strong>${esc(item.name)}</strong><small>${esc(item.description||'')}</small></button>`).join(''):'<p>아직 획득한 수집품이 없습니다.</p>'}<button type="button" class="quiet" data-action="display-collectible" data-id="">전시하지 않음</button></div>`);$('#modal').setAttribute('aria-label','수집품 전시')}
 const identityLevelNames={negative:'네거티브',neutral:'뉴트럴',positive:'포지티브'};
 const identityLevelSymbols={negative:'-',neutral:'○',positive:'+'};
@@ -2276,13 +2467,38 @@ function syncMonads(changed){
   button.querySelector('.monad-state').textContent=earned?'추가 습득':selected?'✓':'';
  }
 }
-function monadSummary(){
- const ids=[...save.build.monads,...save.build.earnedMonads];
- return ids.length?`<p class="monad-summary">모나드 · ${monadDefinitions.filter(m=>ids.includes(m.id)).map(m=>esc(m.name)).join(' · ')}</p>`:'';
-}
 function customizationPopup(id,revealImmortal=false){const category=customCategories.find(item=>item.id===id);if(!category)return;const content={profile:profileEditorUI,race:()=>raceEditorUI(revealImmortal),identity:identityEditorUI,authorization:authorizationEditorUI,privilege:monadEditorUI};modal(`<div class="custom-popup-heading"><div><span class="custom-popup-english" role="img" aria-label="${category.english}">${geometricGlyphs(category.english).replace('<svg ','<svg preserveAspectRatio="xMinYMid" ')}</span><h2>${category.name}</h2></div><button type="button" class="quiet" data-action="close" aria-label="${category.name} 선택 창 닫기">✕</button></div><div class="custom-popup-options">${content[id]?.()??'<p>세부 항목은 아직 준비되지 않았습니다.</p>'}</div>${buildingPointsUI('popup')}`);if(id==='privilege')syncMonads();$('#modal').classList.add('customization-dialog');$('#modal').setAttribute('aria-label',category.name+' 선택')}
 function customizationUI(){return `<article class="customization-hub"><div class="cutscene-top"><span>SHAPE / SOLIPISIS</span></div><div class="customization-heading"><p class="cutscene-speaker">${displayText(save.build.name)}</p><h1>커스터마이징</h1></div><div class="custom-category-grid" role="group" aria-label="커스터마이징 종류">${customCategories.map(item=>`<button type="button" class="custom-category ${item.id==='profile'?'custom-profile-wide':''}" data-action="custom-section" data-id="${item.id}" aria-haspopup="dialog" aria-controls="modal"><span class="custom-category-mark" aria-hidden="true">◇</span><strong>${item.name}</strong><span class="custom-category-english" role="img" aria-label="${item.english}">${geometricGlyphs(item.english)}</span></button>`).join('')}</div><div class="customization-footer"><button class="quiet" data-action="build-back">← 이전 장면</button><button class="primary" data-action="build-next">형성 개시 <span aria-hidden="true">→</span></button></div></article>`}
-function buildingUI(){if(save.build.completed)return `<div class="tab-heading"><span class="eyebrow">PERSONNEL FILE</span><h1>수사관의 인적 정보</h1>${playStartUI()}</div>${formationSummary()}<p class="thought-limit-archived">${thoughtUsageLabel}: ${save.build.thoughtLimit}/${thoughtMaximumUI()}</p><div class="profile-actions"><button data-action="build-reopen">인적 정보 다시 작성</button><button class="primary" data-action="player-tab" data-id="story">진술 내용으로 →</button></div>`;
+function showPostFormation(show,nod=false){
+ if(busy||!save.build.completed)return;
+ const cutscene={...save.build.cutscene,scene:show?'after-formation':'review'};
+ if(nod)cutscene.choices={...cutscene.choices,'after-formation':'nod'};
+ const next={...save,build:{...save.build,cutscene}};
+ if(!put(playerSaveKey(),next))return;
+ save=next;render();if(!nod)window.scrollTo(0,0);
+}
+function inPostFormation(){
+ return save.build.completed&&save.build.cutscene.scene==='after-formation';
+}
+function postFormationUI(){
+ const nodded=save.build.cutscene.choices?.['after-formation']==='nod';
+ return `<article class="build-cutscene has-art" aria-label="미래와의 대화">
+  <div class="cutscene-top"><span>SHAPE / 07</span></div>
+  <figure class="cutscene-art"><img src="assets/cutscene-name-8b0527f716.jpg" width="1280" height="721" alt="지하철 안에서 눈을 감고 미소 짓는 미래"></figure>
+  <div class="cutscene-body"><p class="cutscene-speaker">미래</p>
+   <h1 tabindex="-1">형성 완료</h1>
+   <p class="cutscene-prose">다행이다!
+
+${displayText('[오빠/언니]가 이제 잘 보여!')}
+앞으로는 확신이 안 든다고 그냥 눈만 감고 있지 마!</p>
+   <div class="narrative-options"><button class="choice narrative-choice ${nodded?'selected':''}" data-action="formation-nod" aria-pressed="${nodded}" ${nodded?'disabled':''}><strong>마냥 끄덕인다</strong><span class="arrow" aria-hidden="true">${nodded?'✓':'↗'}</span></button></div>
+  </div>
+  <div class="cutscene-bottom"><div class="cutscene-buttons"><button class="quiet" data-action="view-profile">← 인적 정보 보기</button></div></div>
+ </article>`;
+}
+function buildingUI(){
+ if(inPostFormation())return postFormationUI();
+ if(save.build.completed)return `<div class="tab-heading"><span class="eyebrow">PERSONNEL FILE</span><h1>수사관의 인적 정보</h1>${playStartUI()}</div>${formationSummary()}<p class="thought-limit-archived">${thoughtUsageLabel}: ${save.build.thoughtLimit}/${thoughtMaximumUI()}</p><div class="profile-actions"><button data-action="build-reopen">인적 정보 다시 작성</button><button class="primary" data-action="continue-dialogue">대화 이어가기 →</button></div>`;
  const {stages,index,stage}=buildingPosition(project,save.build),icon=investigatorTabs.find(tab=>tab.id==='building').icon;
  if(stage.type==='customization')return customizationUI();
  let controls='';
