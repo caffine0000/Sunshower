@@ -548,7 +548,12 @@ actions['race-option']('immortal');assert.equal(save.build.thoughtLimit,0);asser
  actions['cover-eyes']();
  assert.equal(decodePlayer(project,encodePlayer(project,save)).build.cutscene.choices.farewell,'cover-eyes');
  actions['view-profile']();actions['continue-dialogue']();
- assert.ok($('#app').innerHTML.includes('data-action="cover-eyes" aria-pressed="true" disabled'));
+ for(const text of ['관리청을 향하여</p>','전철...?','다음 역은 신관청역, 신관청역입니다.','신비술사 관리청','열리는 문으로.'])assert.ok($('#app').innerHTML.includes(text));
+ assert.ok(!$('#app').innerHTML.includes('cutscene-farewell.jpg'));
+ actions['exit-train']();
+ assert.equal(decodePlayer(project,encodePlayer(project,save)).build.cutscene.choices.subway,'exit-train');
+ actions['view-profile']();actions['continue-dialogue']();
+ assert.ok($('#app').innerHTML.includes('data-action="exit-train" aria-pressed="true" disabled'));
  actions['view-profile']();
  const previousCalls=confirmState.calls;
  actions['build-reopen']();assert.ok($('#modal').open);assert.equal(confirmState.calls,previousCalls);assert.ok(save.build.completed);
