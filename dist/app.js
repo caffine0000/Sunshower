@@ -821,7 +821,8 @@ const actions={
   save=next;close();render();window.scrollTo(0,0);
  },
  'continue-dialogue'(){showPostFormation(true)},
- 'formation-nod'(){if(inPostFormation())showPostFormation(true,true)},
+ 'formation-nod'(){if(inPostFormation()&&!atFarewell())showPostFormation(true,'nod')},
+ 'cover-eyes'(){if(inPostFormation()&&atFarewell())showPostFormation(true,'cover-eyes')},
  'view-profile'(){showPostFormation(false)},
  'build-image'(){exportBuildImage()},
 
@@ -2469,29 +2470,46 @@ function syncMonads(changed){
 }
 function customizationPopup(id,revealImmortal=false){const category=customCategories.find(item=>item.id===id);if(!category)return;const content={profile:profileEditorUI,race:()=>raceEditorUI(revealImmortal),identity:identityEditorUI,authorization:authorizationEditorUI,privilege:monadEditorUI};modal(`<div class="custom-popup-heading"><div><span class="custom-popup-english" role="img" aria-label="${category.english}">${geometricGlyphs(category.english).replace('<svg ','<svg preserveAspectRatio="xMinYMid" ')}</span><h2>${category.name}</h2></div><button type="button" class="quiet" data-action="close" aria-label="${category.name} 선택 창 닫기">✕</button></div><div class="custom-popup-options">${content[id]?.()??'<p>세부 항목은 아직 준비되지 않았습니다.</p>'}</div>${buildingPointsUI('popup')}`);if(id==='privilege')syncMonads();$('#modal').classList.add('customization-dialog');$('#modal').setAttribute('aria-label',category.name+' 선택')}
 function customizationUI(){return `<article class="customization-hub"><div class="cutscene-top"><span>SHAPE / SOLIPISIS</span></div><div class="customization-heading"><p class="cutscene-speaker">${displayText(save.build.name)}</p><h1>커스터마이징</h1></div><div class="custom-category-grid" role="group" aria-label="커스터마이징 종류">${customCategories.map(item=>`<button type="button" class="custom-category ${item.id==='profile'?'custom-profile-wide':''}" data-action="custom-section" data-id="${item.id}" aria-haspopup="dialog" aria-controls="modal"><span class="custom-category-mark" aria-hidden="true">◇</span><strong>${item.name}</strong><span class="custom-category-english" role="img" aria-label="${item.english}">${geometricGlyphs(item.english)}</span></button>`).join('')}</div><div class="customization-footer"><button class="quiet" data-action="build-back">← 이전 장면</button><button class="primary" data-action="build-next">형성 개시 <span aria-hidden="true">→</span></button></div></article>`}
-function showPostFormation(show,nod=false){
+function showPostFormation(show,response){
  if(busy||!save.build.completed)return;
  const cutscene={...save.build.cutscene,scene:show?'after-formation':'review'};
- if(nod)cutscene.choices={...cutscene.choices,'after-formation':'nod'};
+ if(response)cutscene.choices={...cutscene.choices,[atFarewell()?'farewell':'after-formation']:response};
  const next={...save,build:{...save.build,cutscene}};
  if(!put(playerSaveKey(),next))return;
- save=next;render();if(!nod)window.scrollTo(0,0);
+ save=next;render();if(response!=='cover-eyes')window.scrollTo(0,0);
 }
 function inPostFormation(){
  return save.build.completed&&save.build.cutscene.scene==='after-formation';
 }
+function atFarewell(){
+ return save.build.cutscene.choices?.['after-formation']==='nod';
+}
 function postFormationUI(){
- const nodded=save.build.cutscene.choices?.['after-formation']==='nod';
- return `<article class="build-cutscene has-art" aria-label="미래와의 대화">
-  <div class="cutscene-top"><span>SHAPE / 07</span></div>
-  <figure class="cutscene-art"><img src="assets/cutscene-name-8b0527f716.jpg" width="1280" height="721" alt="지하철 안에서 눈을 감고 미소 짓는 미래"></figure>
-  <div class="cutscene-body"><p class="cutscene-speaker">미래</p>
-   <h1 tabindex="-1">형성 완료</h1>
-   <p class="cutscene-prose">다행이다!
+ const farewell=atFarewell();
+ const covered=farewell&&save.build.cutscene.choices?.farewell==='cover-eyes';
+ const scene=farewell?{
+  number:'08',image:'cutscene-farewell.jpg',height:720,alt:'검은 코트를 입은 사람의 손을 잡고 유리창 너머로 손을 흔드는 미래',
+  title:'그럼 이제 가볼게!',body:`'미래'는 방금 막 반겨주러 온 듯한 검은 코트를 입은 자의 손을 잡고 내렸다.
 
-${displayText('[오빠/언니]가 이제 잘 보여!')}
-앞으로는 확신이 안 든다고 그냥 눈만 감고 있지 마!</p>
-   <div class="narrative-options"><button class="choice narrative-choice ${nodded?'selected':''}" data-action="formation-nod" aria-pressed="${nodded}" ${nodded?'disabled':''}><strong>마냥 끄덕인다</strong><span class="arrow" aria-hidden="true">${nodded?'✓':'↗'}</span></button></div>
+"빠빠이!"
+
+내리는 순간... 유리창 너머에서 빛이 쏟아져왔다.`,
+  action:'cover-eyes',label:'눈을 가린다'
+ }:{
+  number:'07',image:'cutscene-name-8b0527f716.jpg',height:721,alt:'지하철 안에서 눈을 감고 미소 짓는 미래',
+  title:'형성 완료',body:`다행이다!
+
+[오빠/언니]가 이제 잘 보여!
+앞으로는 확신이 안 든다고 그냥 눈만 감고 있지 마!`,
+  action:'formation-nod',label:'마냥 끄덕인다'
+ };
+ return `<article class="build-cutscene has-art" aria-label="미래와의 작별">
+  <div class="cutscene-top"><span>SHAPE / ${scene.number}</span></div>
+  <figure class="cutscene-art"><img src="assets/${scene.image}" width="1280" height="${scene.height}" alt="${scene.alt}"></figure>
+  <div class="cutscene-body"><p class="cutscene-speaker">미래와의 작별</p>
+   <h1 tabindex="-1">${scene.title}</h1>
+   <p class="cutscene-prose">${displayText(scene.body)}</p>
+   <div class="narrative-options"><button class="choice narrative-choice ${covered?'selected':''}" data-action="${scene.action}" aria-pressed="${covered}" ${covered?'disabled':''}><strong>${scene.label}</strong><span class="arrow" aria-hidden="true">${covered?'✓':'↗'}</span></button></div>
   </div>
   <div class="cutscene-bottom"><div class="cutscene-buttons"><button class="quiet" data-action="view-profile">← 인적 정보 보기</button></div></div>
  </article>`;

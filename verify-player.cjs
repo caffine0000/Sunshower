@@ -542,7 +542,13 @@ actions['race-option']('immortal');assert.equal(save.build.thoughtLimit,0);asser
  assert.ok(sections.every((at,i)=>at>=0&&(!i||at>sections[i-1])));
  actions['build-complete']();assert.equal(save.build.startVersion,APP_VERSION);assert.ok(save.build.startedAt>0);assert.equal(save.build.completed,true);assert.ok(!$('#app').innerHTML.includes('data-action="build-complete"'));assert.ok(!$('#app').innerHTML.includes('thought-limit-page'));assert.ok(!$('#app').innerHTML.includes('thought-collapse'));assert.ok($('#app').innerHTML.includes('thought-limit-archived">사고 용량: '+save.build.thoughtLimit+'/'));
  assert.ok(profileSummary().includes('전시할 수집품 고르기'));
- actions['continue-dialogue']();assert.ok($('#app').innerHTML.includes('언니가 이제 잘 보여!'));assert.ok($('#app').innerHTML.includes('마냥 끄덕인다'));actions['formation-nod']();assert.equal(decodePlayer(project,encodePlayer(project,save)).build.cutscene.choices['after-formation'],'nod');assert.equal(decodePlayer(project,encodePlayer(project,save)).build.cutscene.scene,'after-formation');
+ actions['continue-dialogue']();assert.ok($('#app').innerHTML.includes('언니가 이제 잘 보여!'));assert.ok($('#app').innerHTML.includes('마냥 끄덕인다'));assert.ok($('#app').innerHTML.includes('미래와의 작별</p>'));
+ actions['formation-nod']();assert.equal(decodePlayer(project,encodePlayer(project,save)).build.cutscene.choices['after-formation'],'nod');assert.equal(decodePlayer(project,encodePlayer(project,save)).build.cutscene.scene,'after-formation');
+ for(const text of ['미래와의 작별</p>','그럼 이제 가볼게!','빠빠이!','눈을 가린다','assets/cutscene-farewell.jpg'])assert.ok($('#app').innerHTML.includes(text));
+ actions['cover-eyes']();
+ assert.equal(decodePlayer(project,encodePlayer(project,save)).build.cutscene.choices.farewell,'cover-eyes');
+ actions['view-profile']();actions['continue-dialogue']();
+ assert.ok($('#app').innerHTML.includes('data-action="cover-eyes" aria-pressed="true" disabled'));
  actions['view-profile']();
  const previousCalls=confirmState.calls;
  actions['build-reopen']();assert.ok($('#modal').open);assert.equal(confirmState.calls,previousCalls);assert.ok(save.build.completed);
