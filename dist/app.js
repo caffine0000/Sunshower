@@ -824,6 +824,7 @@ const actions={
  'formation-nod'(){showPostFormation(true,'formation-nod')},
  'cover-eyes'(){showPostFormation(true,'cover-eyes')},
  'exit-train'(){showPostFormation(true,'exit-train')},
+ 'enter-agency'(){showPostFormation(true,'enter-agency')},
  'view-profile'(){showPostFormation(false)},
  'build-image'(){exportBuildImage()},
 
@@ -2499,6 +2500,15 @@ const postFormationScenes=[
 나는 '신비술사 관리청'으로 향해야 했다.
 일과 관련있는 이유였을 것이다.`,
   action:'exit-train',label:'열리는 문으로.'
+ },
+ {id:'agency-entrance',response:'enter-agency',subtitle:'관리청을 향하여',
+  number:'10',title:'관리청',body:`역의 출구로 나와 걷자 눈에 띄던 건물로 향했다.
+'관리청'이라는 건물이 이렇게나 높을 필요가 있을까?
+
+'신비'라는 단어는 도대체 뭐길래 이리도 많이 떠오르는지 모르겠다.
+
+입구로 들어가면 해결되리라고 생각하며...`,
+  action:'enter-agency',label:'문으로 들어간다'
  }
 ];
 function currentPostScene(choices){

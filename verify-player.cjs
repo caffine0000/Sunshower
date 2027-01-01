@@ -553,7 +553,11 @@ actions['race-option']('immortal');assert.equal(save.build.thoughtLimit,0);asser
  actions['exit-train']();
  assert.equal(decodePlayer(project,encodePlayer(project,save)).build.cutscene.choices.subway,'exit-train');
  actions['view-profile']();actions['continue-dialogue']();
- assert.ok($('#app').innerHTML.includes('data-action="exit-train" aria-pressed="true" disabled'));
+ for(const text of ['관리청을 향하여','역의 출구로 나와','이렇게나 높을 필요가 있을까?','입구로 들어가면 해결되리라고 생각하며...','문으로 들어간다'])assert.ok($('#app').innerHTML.includes(text));
+ actions['enter-agency']();
+ assert.equal(decodePlayer(project,encodePlayer(project,save)).build.cutscene.choices['agency-entrance'],'enter-agency');
+ actions['view-profile']();actions['continue-dialogue']();
+ assert.ok($('#app').innerHTML.includes('data-action="enter-agency" aria-pressed="true" disabled'));
  actions['view-profile']();
  const previousCalls=confirmState.calls;
  actions['build-reopen']();assert.ok($('#modal').open);assert.equal(confirmState.calls,previousCalls);assert.ok(save.build.completed);
